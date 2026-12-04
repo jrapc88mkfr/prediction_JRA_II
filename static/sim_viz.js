@@ -1,0 +1,293 @@
+// シミュレーション版 可視化プレイヤー（並行記録・代表試行のアニメーション再生）
+// window.SIM_DATA（simulation.py が生成し、race.html に埋め込まれる）から描画する。
+// コースは course_geometry.json の 1周距離・最終直線・回り方向から組み立てる。
+(function () {
+  const SIM = window.SIM_DATA;
+  if (!SIM || !SIM.trajectory) return;
+  const T = SIM.trajectory;
+  const WAKU_COLORS = {1: "#f5f5f5", 2: "#222222", 3: "#e03a3a", 4: "#2b5fc7",
+                       5: "#f2c41c", 6: "#2e9e4f", 7: "#f07d1c", 8: "#ef7fa8"};
+  const WAKU_TEXT = {1: "#222", 2: "#fff", 3: "#fff", 4: "#fff",
+                     5: "#222", 6: "#fff", 7: "#fff", 8: "#222"};
+  const NS = 'http://www.w3.org/2000/svg';
+  const lapM = T.lap_m, strM = T.final_straight_m, dist = T.distance;
+  const direction = T.direction || 'left';
+  const flip = direction === 'right';
+  const W = 900, H = 400;
+
+  // ---- コース形状（2直線＋2半円のスタジアム型。比率はジオメトリ通り） ----
+  const rM = Math.max(30, (lapM - 2 * strM) / (2 * Math.PI));
+  const widthM = strM + 2 * rM, heightM = 2 * rM;
+  const scale = Math.min(840 / widthM, 315 / heightM);
+  const strPx = strM * scale, rPx = rM * scale;
+  const cx = W / 2, cy = H / 2 + 8;
+  const x0 = cx - strPx / 2, x1 = cx + strPx / 2;
+  const yBot = cy + rPx, yTop = cy - rPx;
+  const pathD = `M ${x0} ${yBot} L ${x1} ${yBot} A ${rPx} ${rPx} 0 0 0 ${x1} ${yTop} L ${x0} ${yTop} A ${rPx} ${rPx} 0 0 0 ${x0} ${yBot} Z`;
+
+  const svg = document.getElementById('sim-track');
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const gFlip = el('g', flip ? {transform: `translate(${W},0) scale(-1,1)`} : {}, svg);
+  const lapPath = el('path', {d: pathD, fill: 'none', stroke: '#3f7a3a',
+    'stroke-width': 26, 'stroke-linecap': 'round', opacity: 0.85}, gFlip);
+  el('path', {d: pathD, fill: 'none', stroke: '#274d24', 'stroke-width': 2}, gFlip);
+  // 最後の3F（残り600m〜ゴール）のハイライト
+  const goalMargin = strM >= 400 ? 33 : Math.max(10, strM * 0.07);
+  const pGoal = strM - goalMargin;
+  const s0 = ((pGoal - 600) % lapM + lapM) % lapM;
+  let dash;
+  if (s0 + 600 <= lapM) dash = `0 ${s0} 600 ${lapM - s0 - 600}`;
+  else { const a = s0 + 600 - lapM; dash = `${a} ${lapM - 600} ${600 - a}`; }
+  el('path', {d: pathD, fill: 'none', stroke: '#f07d1c', 'stroke-width': 26,
+    opacity: 0.38, pathLength: lapM, 'stroke-dasharray': dash,
+    'pointer-events': 'none'}, gFlip);
+  const Lpx = lapPath.getTotalLength();
+  function ptAt(p) { return lapPath.getPointAtLength(((p % lapM + lapM) % lapM) / lapM * Lpx); }
+  function screenPt(p, lat) {
+    const pt = ptAt(p), pt2 = ptAt(p + 2);
+    let dx = pt2.x - pt.x, dy = pt2.y - pt.y;
+    const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    const lx = pt.x + (-dy) * lat, ly = pt.y + dx * lat;
+    return {x: flip ? W - lx : lx, y: ly};
+  }
+  function marker(p, color, width, label, labelDy) {
+    const a = ptAt(p), t = ptAt(p + 2);
+    let dx = t.x - a.x, dy = t.y - a.y;
+    const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    el('line', {x1: a.x - (-dy) * 19, y1: a.y - dx * 19,
+                x2: a.x + (-dy) * 19, y2: a.y + dx * 19,
+                stroke: color, 'stroke-width': width}, gFlip);
+    const sp = screenPt(p, 0);
+    const tx = el('text', {x: sp.x, y: sp.y + labelDy, fill: color,
+      'font-size': 12, 'text-anchor': 'middle'}, svg);
+    tx.textContent = label;
+  }
+  const pStart = ((pGoal - dist) % lapM + lapM) % lapM;
+  marker(pStart, '#9fb0c0', 3, 'スタート', -24);
+  marker(pGoal, '#e8edf2', 4, 'ゴール', -24);
+  // ラベル類
+  function label(p, text, dy, color, size) {
+    const sp = screenPt(p, 0);
+    const tx = el('text', {x: sp.x, y: sp.y + dy, fill: color || '#9fb0c0',
+      'font-size': size || 13, 'text-anchor': 'middle'}, svg);
+    tx.textContent = text;
+  }
+  label(strM / 2, 'ホームストレッチ（' + strM + 'm）', 42);
+  label(strM + Math.PI * rM + strM / 2, '向正面', -30);
+  const ctr = el('text', {x: cx, y: cy - 14, fill: '#9fb0c0', 'font-size': 13,
+    'text-anchor': 'middle'}, svg);
+  ctr.textContent = `${T.venue || ''} ${T.surface || ''}（1周 ${lapM}m・${flip ? '右回り' : '左回り'}）`;
+  const dirT = el('text', {x: cx, y: cy + 26, fill: '#e8edf2', 'font-size': 12,
+    'text-anchor': 'middle'}, svg);
+  dirT.textContent = flip ? '◀ 進行方向' : '進行方向 ▶';
+  const l3t = el('text', {x: cx, y: yBot + 62, fill: '#f07d1c', 'font-size': 12,
+    'text-anchor': 'middle'}, svg);
+  l3t.textContent = '最後の3F（残り600m〜）';
+  // 進行方向の矢印（反転グループ内）
+  const ag = el('g', {}, gFlip);
+  [0.08, 0.33, 0.58, 0.83].forEach(fr => {
+    const pt = lapPath.getPointAtLength(fr * Lpx);
+    const pt2 = lapPath.getPointAtLength(fr * Lpx + 3);
+    const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+    el('polygon', {points: '-7,-6 10,0 -7,6', fill: '#e8edf2', opacity: 0.85,
+      transform: `translate(${pt.x} ${pt.y}) rotate(${ang})`}, ag);
+  });
+
+  // ---- 馬ドット（全体コース） ----
+  const gDots = el('g', {}, svg);
+  const els = {};
+  T.horses.forEach(h => {
+    const color = WAKU_COLORS[h.waku], tc = WAKU_TEXT[h.waku];
+    const c = el('circle', {r: 13.5, fill: color, stroke: '#0c0f12', 'stroke-width': 1.5}, gDots);
+    const t = el('text', {'text-anchor': 'middle', dy: 4, 'font-size': 13,
+      'font-weight': 'bold', fill: tc}, gDots);
+    t.textContent = h.no;
+    els[h.no] = {c, t};
+  });
+  // ---- 隊列ズーム ----
+  const zg = document.getElementById('sim-zdots');
+  const zels = {};
+  T.horses.forEach(h => {
+    const color = WAKU_COLORS[h.waku], tc = WAKU_TEXT[h.waku];
+    const c = el('circle', {r: 14, fill: color, stroke: '#0c0f12', 'stroke-width': 1.5}, zg);
+    const t = el('text', {'text-anchor': 'middle', dy: 4, 'font-size': 13,
+      'font-weight': 'bold', fill: tc}, zg);
+    t.textContent = h.no;
+    zels[h.no] = {c, t};
+  });
+  let zoomW = 80;
+  function drawGrid() {
+    const grid = document.getElementById('sim-zgrid');
+    grid.innerHTML = '';
+    const step = zoomW >= 160 ? 40 : (zoomW >= 80 ? 20 : 10);
+    for (let m = step; m < zoomW; m += step) {
+      const x = 680 - (m / zoomW) * 640;
+      el('line', {x1: x, x2: x, y1: 35, y2: 155, stroke: '#2c3a46',
+        'stroke-dasharray': '3 4'}, grid);
+      const tx = el('text', {x: x, y: 186, 'text-anchor': 'middle',
+        fill: '#9fb0c0', 'font-size': 10}, grid);
+      tx.textContent = '-' + m + 'm';
+    }
+  }
+  drawGrid();
+  // ---- 順位リスト ----
+  const ordersBox = document.getElementById('sim-orders');
+  ordersBox.style.gridTemplateRows = `repeat(${Math.ceil(T.horses.length / 2)}, auto)`;
+  T.horses.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'ord'; d.id = 'sim-ord' + h.no;
+    d.innerHTML = `<span class="rk"></span><span class="chip" style="background:${WAKU_COLORS[h.waku]};color:${WAKU_TEXT[h.waku]}">${h.no}</span> ${h.name}`;
+    ordersBox.appendChild(d);
+  });
+  const nameOf = {};
+  T.horses.forEach(h => { nameOf[h.no] = h.name; });
+  document.getElementById('sim-finish-note').textContent =
+    'この試行の着順（上位5頭）：' +
+    T.finish_order.slice(0, 5).map(n => `${n} ${nameOf[n]}`).join(' → ');
+
+  // ---- 再生ロジック（試走版プレイヤーと同じ） ----
+  const NF = T.frames.length;
+  const TIMES = T.times.slice();
+  for (let i = 1; i < TIMES.length; i++) TIMES[i] = Math.max(TIMES[i], TIMES[i - 1]);
+  function timeAtFrame(f) {
+    const i = Math.max(0, Math.min(Math.floor(f), TIMES.length - 2)), k = f - i;
+    return TIMES[i] + (TIMES[i + 1] - TIMES[i]) * k;
+  }
+  function frameAtTime(t) {
+    let lo = 0, hi = TIMES.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (TIMES[mid] < t) lo = mid + 1; else hi = mid; }
+    const i = Math.max(1, lo), t1 = TIMES[i - 1], t2 = TIMES[i];
+    return (i - 1) + (t - t1) / Math.max(t2 - t1, 0.001);
+  }
+  const T_END = timeAtFrame(T.win_frame);
+  const DUR = Math.min(40, Math.max(10, dist * 22 / 2400));
+  let raceT = 0, ft = 0, playing = false, speed = 1, lastTs = null;
+  let lap1000 = null, lapL3 = null;
+  function frameAt(f) {
+    const i = Math.max(0, Math.min(Math.floor(f), NF - 2)), k = f - i;
+    return T.horses.map((h, hi) => {
+      const a = T.frames[i][hi], b = T.frames[i + 1][hi];
+      return {no: h.no, name: h.name,
+              dist: a[0] + (b[0] - a[0]) * k, lat: a[1] + (b[1] - a[1]) * k};
+    });
+  }
+  function render(f) {
+    const st = frameAt(f);
+    const sorted = [...st].sort((x, y) => y.dist - x.dist);
+    const lead = sorted[0];
+    st.forEach(s => {
+      const sp = screenPt(pStart + s.dist, s.lat);
+      els[s.no].c.setAttribute('cx', sp.x); els[s.no].c.setAttribute('cy', sp.y);
+      els[s.no].t.setAttribute('x', sp.x); els[s.no].t.setAttribute('y', sp.y);
+      const behind = lead.dist - s.dist;
+      const zx = 680 - (behind / zoomW) * 640;
+      const zy = 95 - s.lat * 4.2;
+      const vis = behind <= zoomW * 1.05;
+      zels[s.no].c.setAttribute('cx', zx); zels[s.no].c.setAttribute('cy', zy);
+      zels[s.no].t.setAttribute('x', zx); zels[s.no].t.setAttribute('y', zy);
+      zels[s.no].c.style.display = vis ? '' : 'none';
+      zels[s.no].t.style.display = vis ? '' : 'none';
+    });
+    const remainM = Math.max(0, Math.round(dist - lead.dist));
+    document.getElementById('sim-remain').textContent = remainM;
+    document.getElementById('sim-phase').textContent =
+      remainM > Math.max(600, dist - 1000) ? '序盤（隊列とペースが決まる）'
+      : (remainM > 600 ? '道中' : '最後の3F');
+    document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
+    sorted.forEach((s, i) => {
+      const elm = document.getElementById('sim-ord' + s.no);
+      elm.querySelector('.rk').textContent = (i + 1);
+      elm.style.background = i === 0 ? '#2a3644' : 'transparent';
+      ordersBox.appendChild(elm);
+    });
+    const rt = timeAtFrame(f);
+    const mm = Math.floor(rt / 60), ssv = (rt % 60).toFixed(1);
+    document.getElementById('sim-clock').textContent =
+      mm + ':' + (+ssv < 10 ? '0' : '') + ssv;
+    if (dist > 1000 && lap1000 === null && lead.dist >= 1000) lap1000 = rt;
+    if (lapL3 === null && lead.dist >= dist - 600) lapL3 = rt;
+    document.getElementById('sim-lapmsg').textContent =
+      lapL3 !== null ? `最後の3F開始（${dist - 600}m通過 ${lapL3.toFixed(1)}秒）`
+      : (lap1000 !== null ? `1000m通過 ${lap1000.toFixed(1)}秒` : '');
+    const res = document.getElementById('sim-result');
+    const wno = T.finish_order[0];
+    if (f >= T.win_frame - 0.01) {
+      T.horses.forEach(h => {
+        const win = h.no === wno;
+        els[h.no].c.setAttribute('r', win ? 20 : 13.5);
+        els[h.no].c.style.opacity = win ? 1 : 0.45;
+        els[h.no].t.style.opacity = win ? 1 : 0.45;
+        zels[h.no].c.setAttribute('r', win ? 18 : 14);
+      });
+      document.getElementById('sim-zgoal').style.display = '';
+      document.getElementById('sim-zgoal-tx').style.display = '';
+      const top3 = T.finish_order.slice(0, 3)
+        .map((no, i) => (i + 1) + '着 ' + no + ' ' + nameOf[no]).join('／');
+      const l3 = T.last3f[wno];
+      res.innerHTML = '🏆 1着 ' + wno + ' ' + nameOf[wno] +
+        (l3 ? `（上がり3F 約${l3}秒）` : '') +
+        `<br><span style="font-size:14px;font-weight:normal;">${top3}</span>`;
+      res.style.display = 'block';
+      els[wno].c.setAttribute('stroke', '#d4af37');
+      els[wno].c.setAttribute('stroke-width', '3.5');
+    } else {
+      res.style.display = 'none';
+      els[wno].c.setAttribute('stroke', '#0c0f12');
+      els[wno].c.setAttribute('stroke-width', '1.5');
+      T.horses.forEach(h => {
+        els[h.no].c.setAttribute('r', 13.5);
+        els[h.no].c.style.opacity = 1; els[h.no].t.style.opacity = 1;
+        zels[h.no].c.setAttribute('r', 14);
+      });
+      document.getElementById('sim-zgoal').style.display = 'none';
+      document.getElementById('sim-zgoal-tx').style.display = 'none';
+    }
+  }
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTs == null) lastTs = ts;
+    const leadNow = Math.max(...frameAt(ft).map(s2 => s2.dist));
+    const slow = (dist - leadNow) < 100 ? 0.35 : 1.0;
+    raceT += (ts - lastTs) / 1000 * (T_END / DUR) * speed * slow;
+    lastTs = ts;
+    if (raceT >= T_END) {
+      raceT = T_END; playing = false;
+      document.getElementById('sim-play').textContent = '▶ 再生';
+    }
+    ft = frameAtTime(raceT);
+    render(ft);
+    document.getElementById('sim-scrub').value = Math.round(raceT / T_END * 1000);
+    if (playing) requestAnimationFrame(tick);
+  }
+  const pb = document.getElementById('sim-play');
+  pb.addEventListener('click', () => {
+    if (raceT >= T_END) { raceT = 0; lap1000 = null; lapL3 = null; }
+    playing = !playing; lastTs = null;
+    pb.textContent = playing ? '⏸ 一時停止' : '▶ 再生';
+    if (playing) requestAnimationFrame(tick);
+  });
+  document.getElementById('sim-spd').addEventListener('click', (e) => {
+    speed = speed >= 4 ? 1 : speed * 2;
+    e.target.textContent = '速度 ×' + speed;
+  });
+  document.getElementById('sim-rst').addEventListener('click', () => {
+    raceT = 0; ft = 0; lap1000 = null; lapL3 = null;
+    render(0); document.getElementById('sim-scrub').value = 0;
+  });
+  document.getElementById('sim-scrub').addEventListener('input', (e) => {
+    playing = false; pb.textContent = '▶ 再生';
+    lap1000 = null; lapL3 = null;
+    raceT = e.target.value / 1000 * T_END;
+    ft = frameAtTime(raceT); render(ft);
+  });
+  document.querySelectorAll('.sim-zbtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.sim-zbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); zoomW = +b.dataset.w; drawGrid(); render(ft);
+  }));
+  render(0);
+})();
