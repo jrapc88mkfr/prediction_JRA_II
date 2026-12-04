@@ -72,6 +72,7 @@ from reporting   import predict_pace, calc_gekisou_index, make_comment
 from adjustment  import calc_mishap_bonus, calc_weight_bonus, \
                         get_max_weight, calc_adjusted_index, assign_marks
 from odds_estimate import build_formation
+from simulation import build_simulation
 
 def _calc_total_record(kisyu_text: str) -> str:
     total = [0, 0, 0, 0]
@@ -1736,6 +1737,25 @@ def build_json(race_name: str, horses: list[dict],
     # v5 candidate: 候補ランキング（公式予想には一切影響しない記録専用）
     candidate_prediction = build_candidate_prediction(prediction, horse_data, venue)
 
+    # シミュレーション版（D版）: 並行記録（公式予想には一切影響しない記録専用）
+    # 失敗しても予想生成は止めない（記録のみスキップし、ログに残す）
+    try:
+        simulation = build_simulation(
+            prediction, horse_data, rawdata, race_name,
+            summary_rows=summary_rows,
+            candidate_prediction=candidate_prediction,
+        )
+        if simulation is None:
+            print("[SIM] シミュレーション版: 入力不足のため記録なし")
+        else:
+            _s1 = simulation["horses"][0]
+            print(f"[SIM] シミュレーション版: 1位 {_s1['no']} {_s1['name']}"
+                  f" 勝率{_s1['win_rate'] * 100:.1f}%"
+                  f"（コース {simulation['course_key']}）")
+    except Exception as _sim_e:
+        print(f"[SIM] シミュレーション版の生成に失敗（記録のみスキップ）: {_sim_e}")
+        simulation = None
+
     # コース情報（JRA公式・馬場情報）— 記録専用
     course_info = get_course_info(venue)
 
@@ -1758,6 +1778,7 @@ def build_json(race_name: str, horses: list[dict],
         "prediction": prediction,
         "horse_data": horse_data,
         "candidate_prediction": candidate_prediction,
+        "simulation": simulation,
         "recommendation": recommendation,
         "prediction_params": {
             "temperature": PROB_TEMPERATURE,
