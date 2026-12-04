@@ -107,6 +107,78 @@
       <p class="pace-body">{{ pace_forecast }}</p>
     </section>
 
+    {% if race.get('simulation') %}
+    {% set sim = race.get('simulation') %}
+    <section class="sim-panel">
+      <p class="pace-title">シミュレーション版（並行記録）</p>
+      <p class="sim-note">凍結パラメータで{{ sim.n_runs }}回試走した集計です。公式予想とは別の並行記録で、買い目予想には使っていません。{% if sim.course_key %}　コース：{{ sim.course_key }}（序盤の外枠ロス係数 {{ sim.squeeze_factor }}）{% endif %}</p>
+      {% if sim.ana_flag %}
+      <p class="sim-ana">🚩 穴フラグ：{{ sim.ana_flag.no }} {{ sim.ana_flag.name }}（シミュレーション1位が、公式・勝率計算版・変更候補版いずれの上位4頭にも入っていません）</p>
+      {% endif %}
+      <table class="ci-table sim-table">
+        <tr><th>順位</th><th>馬番</th><th>馬名</th><th>勝率</th><th>複勝率</th><th>期待着順</th><th>勝率計算版</th></tr>
+        {% for h in sim.horses %}
+        <tr><td>{{ loop.index }}</td><td>{{ h.no }}</td><td style="text-align:left">{{ h.name }}</td><td>{{ (h.win_rate * 100) | round(1) }}%</td><td>{{ (h.place_rate * 100) | round(1) }}%</td><td>{{ h.exp_rank }}</td><td>{{ (h.win_prob_model * 100) | round(1) }}%</td></tr>
+        {% endfor %}
+      </table>
+      {% if sim.trajectory %}
+      <div id="sim-hud">残り <b id="sim-remain">-</b>m ／ 先頭：<b id="sim-leader">-</b> ／ <b id="sim-phase">序盤</b> ／ ⏱ <b id="sim-clock">0:00.0</b></div>
+      <div id="sim-lapmsg"></div>
+      <div>
+        <button id="sim-play" class="sim-btn">▶ 再生</button>
+        <button id="sim-spd" class="sim-btn sub">速度 ×1</button>
+        <button id="sim-rst" class="sim-btn sub">最初から</button>
+      </div>
+      <input type="range" id="sim-scrub" min="0" max="1000" value="0">
+      <div id="sim-result"></div>
+      <svg id="sim-track" viewBox="0 0 900 400" style="width:100%;max-width:760px;"></svg>
+      <p class="sim-subtitle">隊列ズーム（先頭を追跡）</p>
+      <div>
+        <button class="sim-zbtn" data-w="40">40m</button>
+        <button class="sim-zbtn on" data-w="80">80m</button>
+        <button class="sim-zbtn" data-w="160">160m</button>
+        <span class="sim-note">右端が先頭。縦は内（上）・外（下）の位置、目盛りは先頭からの距離（m）</span>
+      </div>
+      <svg id="sim-zoom" viewBox="0 0 700 190" style="width:100%;max-width:760px;display:block;margin-top:6px;">
+        <line x1="20" y1="35" x2="680" y2="35" stroke="#5a6b7a" stroke-width="2"/>
+        <line x1="20" y1="155" x2="680" y2="155" stroke="#5a6b7a" stroke-width="2"/>
+        <text x="24" y="28" fill="#9fb0c0" font-size="11">内</text>
+        <text x="24" y="172" fill="#9fb0c0" font-size="11">外</text>
+        <g id="sim-zgrid"></g>
+        <line id="sim-zgoal" x1="678" y1="30" x2="678" y2="160" stroke="#e8edf2" stroke-width="3" stroke-dasharray="6 4" style="display:none"/>
+        <text id="sim-zgoal-tx" x="672" y="24" fill="#e8edf2" font-size="11" text-anchor="end" style="display:none">ゴール</text>
+        <g id="sim-zdots"></g>
+      </svg>
+      <div id="sim-orders"></div>
+      <p class="sim-note" id="sim-finish-note"></p>
+      <script>window.SIM_DATA = {{ sim | tojson | safe }};</script>
+      <script src="{{ static_prefix }}sim_viz.js"></script>
+      {% endif %}
+    </section>
+    <style>
+      .sim-panel { margin: 18px 0; }
+      .sim-note { color: var(--c5-gray); font-size: 0.82rem; line-height: 1.6; }
+      .sim-ana { color: #ff9d9d; font-size: 0.95rem; }
+      .sim-table { margin: 8px 0 14px; }
+      .sim-table td { color: var(--c7-white); }
+      #sim-hud { font-size: 0.95rem; margin: 10px 0 4px; color: var(--c7-white); }
+      #sim-lapmsg { font-size: 0.9rem; color: var(--c10-yellow); min-height: 1.2em; }
+      .sim-btn { font-size: 0.95rem; padding: 7px 14px; border-radius: 8px; border: 0; background: #2e9e4f; color: #fff; cursor: pointer; margin: 6px 6px 6px 0; }
+      .sim-btn.sub { background: #33404c; }
+      .sim-zbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin-right: 6px; }
+      .sim-zbtn.on { background: #2e9e4f; }
+      #sim-scrub { width: min(560px, 90%); }
+      #sim-result { display: none; font-size: 1.15rem; font-weight: bold; background: #2a3644; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 14px; margin: 12px 0; line-height: 1.7; color: var(--c7-white); }
+      .sim-subtitle { color: var(--c10-yellow); font-family: var(--font-pixel); font-size: 1.0rem; margin: 14px 0 6px; }
+      #sim-orders { min-width: 210px; font-size: 0.88rem; display: grid; grid-auto-flow: column; gap: 1px 18px; margin-top: 10px; color: var(--c7-white); }
+      #sim-orders .ord { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
+      #sim-orders .rk { display: inline-block; width: 22px; color: #9fb0c0; }
+      #sim-orders .chip { display: inline-block; width: 28px; text-align: center; border-radius: 4px; font-weight: bold; font-size: 0.95rem; padding: 1px 0; }
+      #sim-zoom { background: #16202a; border-radius: 8px; }
+      #sim-zoom text, #sim-track text { user-select: none; }
+    </style>
+    {% endif %}
+
     {% if race.betting_formation and race.betting_formation.sanrenpuku %}
     <section class="bet-panel">
       <p class="bet-title">
