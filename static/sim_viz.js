@@ -112,14 +112,56 @@
   // ---- 隊列ズーム ----
   const zg = document.getElementById('sim-zdots');
   const zels = {};
-  T.horses.forEach(h => {
-    const color = WAKU_COLORS[h.waku], tc = WAKU_TEXT[h.waku];
-    const c = el('circle', {r: 14, fill: color, stroke: '#0c0f12', 'stroke-width': 1.5}, zg);
-    const t = el('text', {'text-anchor': 'middle', dy: 4, 'font-size': 13,
-      'font-weight': 'bold', fill: tc}, zg);
-    t.textContent = h.no;
-    zels[h.no] = {c, t};
+  const COATS = ['#7a4a2b', '#5d3a22', '#8a5a33', '#4a2f1d', '#96684a', '#6e4525'];
+  T.horses.forEach((h, hi) => {
+    const color = WAKU_COLORS[h.waku];
+    const coat = COATS[hi % COATS.length];
+    const g = el('g', {}, zg);
+    const halo = el('circle', {r: 17, fill: 'none', stroke: 'none'}, g);
+    const legB2 = el('line', {x1: -8, y1: 3, x2: -10, y2: 13, stroke: '#3a2716', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
+    const legF2 = el('line', {x1: 8, y1: 3, x2: 10, y2: 13, stroke: '#3a2716', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
+    el('path', {d: 'M -13 -3 q -7 1 -6 10', fill: 'none', stroke: '#2c1c0e', 'stroke-width': 2.4, 'stroke-linecap': 'round'}, g);
+    const legB = el('line', {x1: -9, y1: 3, x2: -11, y2: 13, stroke: coat, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+    const legF = el('line', {x1: 9, y1: 3, x2: 11, y2: 13, stroke: coat, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+    el('ellipse', {cx: 0, cy: 0, rx: 13, ry: 5.6, fill: coat}, g);
+    el('polygon', {points: '7,-3 16,-11 19,-7 11,1', fill: coat}, g);
+    el('polygon', {points: '15,-12 24,-10 23,-5 16,-6', fill: coat}, g);
+    el('path', {d: 'M 8 -4 L 15 -11', stroke: '#2c1c0e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
+    el('rect', {x: -4.5, y: -8.5, width: 9.5, height: 6.5, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.7}, g);
+    const nt = el('text', {x: 0.2, y: -3.2, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 'bold', fill: '#222'}, g);
+    nt.textContent = h.no;
+    el('line', {x1: -1, y1: -7, x2: 3.5, y2: -14.5, stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
+    el('line', {x1: 3.5, y1: -13, x2: 10, y2: -8.5, stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
+    el('circle', {cx: 5, cy: -16.5, r: 2.7, fill: color, stroke: '#0c0f12', 'stroke-width': 0.6}, g);
+    zels[h.no] = {g, halo, legF, legB, legF2, legB2, phaseOff: hi * 0.9};
   });
+  // ---- 高低差プロファイル（ズーム画面の左上インセット） ----
+  let elevDot = null, elevSlopeTx = null;
+  function elevAt(d) {
+    const P = T.elev_profile;
+    if (!P || P.length < 2) return 0;
+    if (d <= P[0][0]) return P[0][1];
+    for (let i = 1; i < P.length; i++) {
+      if (d <= P[i][0]) {
+        const k = (d - P[i - 1][0]) / Math.max(P[i][0] - P[i - 1][0], 0.001);
+        return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k;
+      }
+    }
+    return P[P.length - 1][1];
+  }
+  if (T.elev_profile && T.elev_profile.length > 1) {
+    const zoomSvg = document.getElementById('sim-zoom');
+    const eg = el('g', {}, zoomSvg);
+    el('rect', {x: 6, y: 6, width: 216, height: 54, rx: 5, fill: '#0d141b', opacity: 0.82}, eg);
+    const maxH = Math.max(...T.elev_profile.map(p => p[1]), 0.5);
+    const pts = T.elev_profile.map(p =>
+      (12 + p[0] / dist * 204).toFixed(1) + ',' + (50 - p[1] / maxH * 26).toFixed(1)).join(' ');
+    el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.6}, eg);
+    elevDot = el('circle', {r: 3, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
+    const et = el('text', {x: 12, y: 19, fill: '#cfe3cf', 'font-size': 10.5}, eg);
+    et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
+    elevSlopeTx = el('text', {x: 92, y: 19, fill: '#ffd94d', 'font-size': 10.5}, eg);
+  }
   let zoomW = 80;
   function drawGrid() {
     const grid = document.getElementById('sim-zgrid');
@@ -154,21 +196,36 @@
   const NF = T.frames.length;
   const TIMES = T.times.slice();
   for (let i = 1; i < TIMES.length; i++) TIMES[i] = Math.max(TIMES[i], TIMES[i - 1]);
+  const STEP_T = TIMES.length > 1 ? TIMES[TIMES.length - 1] - TIMES[TIMES.length - 2] : 0.1;
   function timeAtFrame(f) {
+    if (f > TIMES.length - 1) return TIMES[TIMES.length - 1] + (f - (TIMES.length - 1)) * STEP_T;
     const i = Math.max(0, Math.min(Math.floor(f), TIMES.length - 2)), k = f - i;
     return TIMES[i] + (TIMES[i + 1] - TIMES[i]) * k;
   }
   function frameAtTime(t) {
+    if (t > TIMES[TIMES.length - 1]) return (TIMES.length - 1) + (t - TIMES[TIMES.length - 1]) / STEP_T;
     let lo = 0, hi = TIMES.length - 1;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (TIMES[mid] < t) lo = mid + 1; else hi = mid; }
     const i = Math.max(1, lo), t1 = TIMES[i - 1], t2 = TIMES[i];
     return (i - 1) + (t - t1) / Math.max(t2 - t1, 0.001);
   }
   const T_END = timeAtFrame(T.win_frame);
+  const TAIL_FRAMES = 7;
+  const T_PLAY_END = timeAtFrame(TIMES.length - 1 + TAIL_FRAMES);
   const DUR = Math.min(40, Math.max(10, dist * 22 / 2400));
   let raceT = 0, ft = 0, playing = false, speed = 1, lastTs = null;
   let lap1000 = null, lapL3 = null;
   function frameAt(f) {
+    if (f > NF - 1) {
+      // ゴール後の余韻：最終フレームの速度から指数減衰で流す（きゅっと止めない）
+      const ex = f - (NF - 1), i0 = Math.max(0, NF - 6);
+      return T.horses.map((h, hi) => {
+        const last = T.frames[NF - 1][hi], prev = T.frames[i0][hi];
+        const v = (last[0] - prev[0]) / Math.max(NF - 1 - i0, 1);
+        const extra = v * 2.4 * (1 - Math.exp(-ex / 2.4));
+        return {no: h.no, name: h.name, dist: last[0] + extra, lat: last[1]};
+      });
+    }
     const i = Math.max(0, Math.min(Math.floor(f), NF - 2)), k = f - i;
     return T.horses.map((h, hi) => {
       const a = T.frames[i][hi], b = T.frames[i + 1][hi];
@@ -186,12 +243,19 @@
       els[s.no].t.setAttribute('x', sp.x); els[s.no].t.setAttribute('y', sp.y);
       const behind = lead.dist - s.dist;
       const zx = 680 - (behind / zoomW) * 640;
-      const zy = 95 - s.lat * 4.2;
+      const zy = 92 - s.lat * 3.4;
       const vis = behind <= zoomW * 1.05;
-      zels[s.no].c.setAttribute('cx', zx); zels[s.no].c.setAttribute('cy', zy);
-      zels[s.no].t.setAttribute('x', zx); zels[s.no].t.setAttribute('y', zy);
-      zels[s.no].c.style.display = vis ? '' : 'none';
-      zels[s.no].t.style.display = vis ? '' : 'none';
+      const ze = zels[s.no];
+      const phase = s.dist / 4.6 * Math.PI * 2 + ze.phaseOff;
+      const bob = Math.sin(phase) * 1.3;
+      const still = s.dist >= dist - 0.01 && ft >= NF - 1;
+      ze.g.setAttribute('transform', `translate(${zx} ${zy + (still ? 0 : bob)})`);
+      const sw = still ? 0 : Math.sin(phase) * 30, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 30;
+      ze.legF.setAttribute('transform', `rotate(${sw} 9 3)`);
+      ze.legB.setAttribute('transform', `rotate(${sw2} -9 3)`);
+      ze.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 8 3)`);
+      ze.legB2.setAttribute('transform', `rotate(${sw * 0.85} -8 3)`);
+      ze.g.style.display = vis ? '' : 'none';
     });
     const remainM = Math.max(0, Math.round(dist - lead.dist));
     document.getElementById('sim-remain').textContent = remainM;
@@ -199,6 +263,14 @@
       remainM > Math.max(600, dist - 1000) ? '序盤（隊列とペースが決まる）'
       : (remainM > 600 ? '道中' : '最後の3F');
     document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
+    if (elevDot) {
+      const lx = 12 + Math.min(lead.dist, dist) / dist * 204;
+      const ly = 50 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 26;
+      elevDot.setAttribute('cx', lx); elevDot.setAttribute('cy', Math.max(24, ly));
+      const grad = (elevAt(Math.min(lead.dist + 25, dist)) - elevAt(Math.max(lead.dist - 25, 0))) / 50 * 100;
+      elevSlopeTx.textContent = Math.abs(grad) < 0.15 ? '平坦' :
+        (grad > 0 ? '上り ' + grad.toFixed(1) + '%' : '下り ' + Math.abs(grad).toFixed(1) + '%');
+    }
     sorted.forEach((s, i) => {
       const elm = document.getElementById('sim-ord' + s.no);
       elm.querySelector('.rk').textContent = (i + 1);
@@ -222,7 +294,8 @@
         els[h.no].c.setAttribute('r', win ? 20 : 13.5);
         els[h.no].c.style.opacity = win ? 1 : 0.45;
         els[h.no].t.style.opacity = win ? 1 : 0.45;
-        zels[h.no].c.setAttribute('r', win ? 18 : 14);
+        zels[h.no].halo.setAttribute('stroke', win ? '#d4af37' : 'none');
+        zels[h.no].halo.setAttribute('stroke-width', win ? '2.5' : '0');
       });
       document.getElementById('sim-zgoal').style.display = '';
       document.getElementById('sim-zgoal-tx').style.display = '';
@@ -242,7 +315,7 @@
       T.horses.forEach(h => {
         els[h.no].c.setAttribute('r', 13.5);
         els[h.no].c.style.opacity = 1; els[h.no].t.style.opacity = 1;
-        zels[h.no].c.setAttribute('r', 14);
+        zels[h.no].halo.setAttribute('stroke', 'none');
       });
       document.getElementById('sim-zgoal').style.display = 'none';
       document.getElementById('sim-zgoal-tx').style.display = 'none';
@@ -252,21 +325,23 @@
     if (!playing) return;
     if (lastTs == null) lastTs = ts;
     const leadNow = Math.max(...frameAt(ft).map(s2 => s2.dist));
-    const slow = (dist - leadNow) < 100 ? 0.35 : 1.0;
-    raceT += (ts - lastTs) / 1000 * (T_END / DUR) * speed * slow;
+    const remainNow = dist - leadNow;
+    // ゴール前100mから徐々に落とし、ゴール後も全頭が通過して減速するまで流す
+    const slow = remainNow > 120 ? 1.0 : (remainNow > 0 ? 0.5 + 0.5 * (remainNow / 120) : 0.45);
+    raceT += (ts - lastTs) / 1000 * (T_PLAY_END / (DUR * 1.12)) * speed * slow;
     lastTs = ts;
-    if (raceT >= T_END) {
-      raceT = T_END; playing = false;
+    if (raceT >= T_PLAY_END) {
+      raceT = T_PLAY_END; playing = false;
       document.getElementById('sim-play').textContent = '▶ 再生';
     }
     ft = frameAtTime(raceT);
     render(ft);
-    document.getElementById('sim-scrub').value = Math.round(raceT / T_END * 1000);
+    document.getElementById('sim-scrub').value = Math.round(raceT / T_PLAY_END * 1000);
     if (playing) requestAnimationFrame(tick);
   }
   const pb = document.getElementById('sim-play');
   pb.addEventListener('click', () => {
-    if (raceT >= T_END) { raceT = 0; lap1000 = null; lapL3 = null; }
+    if (raceT >= T_PLAY_END) { raceT = 0; lap1000 = null; lapL3 = null; }
     playing = !playing; lastTs = null;
     pb.textContent = playing ? '⏸ 一時停止' : '▶ 再生';
     if (playing) requestAnimationFrame(tick);
@@ -282,7 +357,7 @@
   document.getElementById('sim-scrub').addEventListener('input', (e) => {
     playing = false; pb.textContent = '▶ 再生';
     lap1000 = null; lapL3 = null;
-    raceT = e.target.value / 1000 * T_END;
+    raceT = e.target.value / 1000 * T_PLAY_END;
     ft = frameAtTime(raceT); render(ft);
   });
   document.querySelectorAll('.sim-zbtn').forEach(b => b.addEventListener('click', () => {
