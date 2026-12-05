@@ -177,7 +177,43 @@ def _aggregate(horses, squeeze):
     return wins, top3, exp_rank
 
 
-def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze):
+def _hills_for_trajectory(course, dist_total):
+    """ジオメトリの hill 情報から、残り距離ベースの坂区間リストを作る。
+    位置が未確認の坂は最終直線に置く（中山・阪神型の直線の坂の近似）。"""
+    straight = course.get("final_straight_m") or 300.0
+    hills = []
+    for h in (course.get("hill") or []):
+        height = h.get("height_m")
+        if not height:
+            continue
+        pos = h.get("position_remaining_m")
+        if pos and len(pos) == 2:
+            hi, lo = float(pos[0]), float(pos[1])
+        else:
+            hi, lo = straight * 0.95, straight * 0.45
+        if hi > dist_total:
+            hi = dist_total * 0.98
+        if hi - lo < 30:
+            lo = max(0.0, hi - 100.0)
+        hills.append({"name": h.get("name", "坂"), "height_m": float(height),
+                      "remaining": [round(hi, 1), round(lo, 1)]})
+    return hills
+
+
+def _elev_height(remaining, hills):
+    """残り距離 remaining における標高（坂を三角型に近似）。"""
+    total = 0.0
+    for h in hills:
+        hi, lo = h["remaining"]
+        length = hi - lo
+        if lo <= remaining <= hi:
+            total += h["height_m"] * (hi - remaining) / length
+        elif lo - length * 0.7 <= remaining < lo:
+            total += h["height_m"] * (remaining - (lo - length * 0.7)) / (length * 0.7)
+    return total
+
+
+def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None):
     """代表試行の連続軌跡（sim_traj の一般化）。
     first_corner_m までは外枠ロス、残り600mからは切れ味勝負。"""
     dist_total = float(distance)
@@ -215,6 +251,12 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze):
                     v *= 1.0 + h["sharp"] * 0.016 - pressure * h["front_idx"]
                 else:
                     v *= 1.0 - pressure * h["front_idx"] * 0.5
+                if hills:
+                    rem = dist_total - dist[no]
+                    h_here = _elev_height(rem, hills)
+                    h_next = _elev_height(max(0.0, rem - STEP_M), hills)
+                    grad = (h_next - h_here) / STEP_M  # 上りが正
+                    v *= 1.0 - 6.0 * grad  # 坂係数（事前登録値・変更しない）
                 v *= 1.0 + rng.gauss(0, 0.004)
                 prev_dist = dist[no]
                 dist[no] += STEP_M * v
@@ -252,6 +294,18 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze):
         if best is None or res[0] < best[0]:
             best = res
     _, frames, finish_order, last3f, frame_times, win_frame = best
+    hills = hills or []
+    step = 25.0
+    elev_profile = []
+    d = 0.0
+    while d <= dist_total:
+        elev_profile.append([round(d, 1),
+                             round(_elev_height(dist_total - d, hills), 2)])
+        d += step
+    if elev_profile[-1][0] < dist_total:
+        elev_profile.append([dist_total,
+                             round(_elev_height(0.0, hills), 2)])
+    heights = [p[1] for p in elev_profile]
     return {
         "distance": dist_total,
         "horses": [{"no": h["no"], "name": h["name"], "waku": h["waku"]}
@@ -262,6 +316,9 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze):
         "finish_order": finish_order,
         "last3f": last3f,
         "frame_step_m": STEP_M * 2,
+        "hills": hills,
+        "elev_profile": elev_profile,
+        "elev_diff_m": round(max(heights) - min(heights), 1) if heights else 0.0,
     }
 
 
@@ -325,7 +382,8 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                 and course.get("distance_m"):
             trajectory = _trajectory(
                 horses, exp_rank, course["distance_m"],
-                course.get("start_to_first_corner_m"), squeeze)
+                course.get("start_to_first_corner_m"), squeeze,
+                hills=_hills_for_trajectory(course, course["distance_m"]))
             trajectory["lap_m"] = course["lap_m"]
             trajectory["final_straight_m"] = course["final_straight_m"]
             trajectory["direction"] = course.get("direction", "left")
