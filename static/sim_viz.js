@@ -127,8 +127,8 @@
     el('polygon', {points: '7,-3 16,-11 19,-7 11,1', fill: coat}, g);
     el('polygon', {points: '15,-12 24,-10 23,-5 16,-6', fill: coat}, g);
     el('path', {d: 'M 8 -4 L 15 -11', stroke: '#2c1c0e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    el('rect', {x: -4.5, y: -8.5, width: 9.5, height: 6.5, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.7}, g);
-    const nt = el('text', {x: 0.2, y: -3.2, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 'bold', fill: '#222'}, g);
+    el('rect', {x: -9, y: -14, width: 18, height: 11.5, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.8}, g);
+    const nt = el('text', {x: 0, y: -4.6, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
     nt.textContent = h.no;
     el('line', {x1: -1, y1: -7, x2: 3.5, y2: -14.5, stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
     el('line', {x1: 3.5, y1: -13, x2: 10, y2: -8.5, stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
@@ -210,8 +210,7 @@
     return (i - 1) + (t - t1) / Math.max(t2 - t1, 0.001);
   }
   const T_END = timeAtFrame(T.win_frame);
-  const TAIL_FRAMES = 7;
-  const T_PLAY_END = timeAtFrame(TIMES.length - 1 + TAIL_FRAMES);
+  const T_PLAY_END = T_END;  // 1着がゴールした時点で止める（最終順位の表示を乱さない）
   const DUR = Math.min(40, Math.max(10, dist * 22 / 2400));
   let raceT = 0, ft = 0, playing = false, speed = 1, lastTs = null;
   let lap1000 = null, lapL3 = null;
@@ -249,7 +248,7 @@
       const phase = s.dist / 4.6 * Math.PI * 2 + ze.phaseOff;
       const bob = Math.sin(phase) * 1.3;
       const still = s.dist >= dist - 0.01 && ft >= NF - 1;
-      ze.g.setAttribute('transform', `translate(${zx} ${zy + (still ? 0 : bob)})`);
+      ze.g.setAttribute('transform', `translate(${zx} ${zy + (still ? 0 : bob)}) scale(1.8)`);
       const sw = still ? 0 : Math.sin(phase) * 30, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 30;
       ze.legF.setAttribute('transform', `rotate(${sw} 9 3)`);
       ze.legB.setAttribute('transform', `rotate(${sw2} -9 3)`);
@@ -326,9 +325,9 @@
     if (lastTs == null) lastTs = ts;
     const leadNow = Math.max(...frameAt(ft).map(s2 => s2.dist));
     const remainNow = dist - leadNow;
-    // ゴール前100mから徐々に落とし、ゴール後も全頭が通過して減速するまで流す
-    const slow = remainNow > 120 ? 1.0 : (remainNow > 0 ? 0.5 + 0.5 * (remainNow / 120) : 0.45);
-    raceT += (ts - lastTs) / 1000 * (T_PLAY_END / (DUR * 1.12)) * speed * slow;
+    // ゴール前120mから徐々に落とす（スローの入り方を滑らかに）
+    const slow = remainNow > 120 ? 1.0 : 0.45 + 0.55 * Math.max(remainNow, 0) / 120;
+    raceT += (ts - lastTs) / 1000 * (T_END / DUR) * speed * slow;
     lastTs = ts;
     if (raceT >= T_PLAY_END) {
       raceT = T_PLAY_END; playing = false;
