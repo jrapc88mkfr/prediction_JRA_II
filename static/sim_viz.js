@@ -233,8 +233,17 @@
     });
   }
   function render(f) {
-    const st = frameAt(f);
-    const sorted = [...st].sort((x, y) => y.dist - x.dist);
+    const fe = Math.min(f, T.win_frame);
+    const st = frameAt(fe);
+    let sorted;
+    if (f >= T.win_frame - 0.01) {
+      // ゴール後は確定着順で固定する（全頭ゴール位置に張り付くと距離順が崩れるため）
+      const pos = {};
+      T.finish_order.forEach((no, i) => pos[no] = i);
+      sorted = [...st].sort((a, b) => pos[a.no] - pos[b.no]);
+    } else {
+      sorted = [...st].sort((x, y) => y.dist - x.dist);
+    }
     const lead = sorted[0];
     st.forEach(s => {
       const sp = screenPt(pStart + s.dist, s.lat);
@@ -333,7 +342,7 @@
       raceT = T_PLAY_END; playing = false;
       document.getElementById('sim-play').textContent = '▶ 再生';
     }
-    ft = frameAtTime(raceT);
+    ft = Math.min(frameAtTime(raceT), T.win_frame);
     render(ft);
     document.getElementById('sim-scrub').value = Math.round(raceT / T_PLAY_END * 1000);
     if (playing) requestAnimationFrame(tick);
@@ -357,7 +366,7 @@
     playing = false; pb.textContent = '▶ 再生';
     lap1000 = null; lapL3 = null;
     raceT = e.target.value / 1000 * T_PLAY_END;
-    ft = frameAtTime(raceT); render(ft);
+    ft = Math.min(frameAtTime(raceT), T.win_frame); render(ft);
   });
   document.querySelectorAll('.sim-zbtn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.sim-zbtn').forEach(x => x.classList.remove('on'));
