@@ -127,8 +127,8 @@
     el('polygon', {points: '7,-3 16,-11 19,-7 11,1', fill: coat}, g);
     el('polygon', {points: '15,-12 24,-10 23,-5 16,-6', fill: coat}, g);
     el('path', {d: 'M 8 -4 L 15 -11', stroke: '#2c1c0e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    el('rect', {x: -9, y: -14, width: 18, height: 11.5, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.8}, g);
-    const nt = el('text', {x: 0, y: -4.6, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
+    el('rect', {x: -9, y: -10.5, width: 18, height: 11.5, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.8}, g);
+    const nt = el('text', {x: 0, y: -1.2, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
     nt.textContent = h.no;
     el('line', {x1: -1, y1: -7, x2: 3.5, y2: -14.5, stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
     el('line', {x1: 3.5, y1: -13, x2: 10, y2: -8.5, stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
