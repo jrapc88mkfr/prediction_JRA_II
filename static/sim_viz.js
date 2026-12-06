@@ -109,34 +109,6 @@
     t.textContent = h.no;
     els[h.no] = {c, t};
   });
-  // ---- 隊列ズーム ----
-  const zg = document.getElementById('sim-zdots');
-  const zels = {};
-  const COATS = ['#7a4a2b', '#5d3a22', '#8a5a33', '#4a2f1d', '#96684a', '#6e4525'];
-  T.horses.forEach((h, hi) => {
-    const color = WAKU_COLORS[h.waku];
-    const coat = COATS[hi % COATS.length];
-    const g = el('g', {}, zg);
-    const halo = el('circle', {r: 17, fill: 'none', stroke: 'none'}, g);
-    const legB2 = el('line', {x1: -8, y1: 3, x2: -10, y2: 13, stroke: '#3a2716', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    const legF2 = el('line', {x1: 8, y1: 3, x2: 10, y2: 13, stroke: '#3a2716', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    el('path', {d: 'M -13 -3 q -7 1 -6 10', fill: 'none', stroke: '#2c1c0e', 'stroke-width': 2.4, 'stroke-linecap': 'round'}, g);
-    const legB = el('line', {x1: -9, y1: 3, x2: -11, y2: 13, stroke: coat, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
-    const legF = el('line', {x1: 9, y1: 3, x2: 11, y2: 13, stroke: coat, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
-    el('ellipse', {cx: 0, cy: 0, rx: 13, ry: 5.6, fill: coat}, g);
-    el('polygon', {points: '7,-3 16,-11 19,-7 11,1', fill: coat}, g);
-    el('polygon', {points: '15,-12 24,-10 23,-5 16,-6', fill: coat}, g);
-    el('path', {d: 'M 8 -4 L 15 -11', stroke: '#2c1c0e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    el('rect', {x: -9, y: -10.5, width: 18, height: 15, fill: '#f5f5f5', stroke: '#0c0f12', 'stroke-width': 0.8}, g);
-    const nt = el('text', {x: 0, y: 3.4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
-    nt.textContent = h.no;
-    el('line', {x1: -1, y1: -7, x2: 3.5, y2: -14.5, stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
-    el('line', {x1: 3.5, y1: -13, x2: 10, y2: -8.5, stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g);
-    el('circle', {cx: 5, cy: -16.5, r: 2.7, fill: color, stroke: '#0c0f12', 'stroke-width': 0.6}, g);
-    zels[h.no] = {g, halo, legF, legB, legF2, legB2, phaseOff: hi * 0.9};
-  });
-  // ---- 高低差プロファイル（ズーム画面の左上インセット） ----
-  let elevDot = null, elevSlopeTx = null;
   function elevAt(d) {
     const P = T.elev_profile;
     if (!P || P.length < 2) return 0;
@@ -149,23 +121,11 @@
     }
     return P[P.length - 1][1];
   }
-  if (T.elev_profile && T.elev_profile.length > 1) {
-    const zoomSvg = document.getElementById('sim-zoom');
-    const eg = el('g', {}, zoomSvg);
-    el('rect', {x: 6, y: 6, width: 216, height: 54, rx: 5, fill: '#0d141b', opacity: 0.82}, eg);
-    const maxH = Math.max(...T.elev_profile.map(p => p[1]), 0.5);
-    const pts = T.elev_profile.map(p =>
-      (12 + p[0] / dist * 204).toFixed(1) + ',' + (50 - p[1] / maxH * 26).toFixed(1)).join(' ');
-    el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.6}, eg);
-    elevDot = el('circle', {r: 3, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
-    const et = el('text', {x: 12, y: 19, fill: '#cfe3cf', 'font-size': 10.5}, eg);
-    et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
-    elevSlopeTx = el('text', {x: 92, y: 19, fill: '#ffd94d', 'font-size': 10.5}, eg);
-  }
-
+  const COATS = ['#7a4a2b', '#5d3a22', '#8a5a33', '#4a2f1d', '#96684a', '#6e4525'];
   // ---- レースビュー（横スクロール・キャラクタ） ----
   const sideSvg = document.getElementById('sim-side');
-  const PXM = 6;  // 6px = 1m（引き気味に150m幅を表示）
+  let viewW = 150;
+  let PXM = 850 / viewW;  // 表示幅(viewW m)を画面850pxに収める
   const isTurf = (T.surface || '').indexOf('芝') >= 0;
   const groundCol = isTurf ? '#4d8a3d' : '#b08954';
   const groundCol2 = isTurf ? '#3f7a3a' : '#96703f';
@@ -174,6 +134,21 @@
   el('rect', {x: 0, y: 150, width: 900, height: 210, fill: groundCol}, sideSvg);
   el('rect', {x: 0, y: 252, width: 900, height: 108, fill: groundCol2, opacity: 0.55}, sideSvg);
   const gWorld = el('g', {}, sideSvg);
+  const gGrid = el('g', {}, sideSvg);
+  function drawSideGrid() {
+    while (gGrid.firstChild) gGrid.removeChild(gGrid.firstChild);
+    const step = viewW >= 120 ? 20 : 10;
+    for (let m = step; m < viewW; m += step) {
+      const x = 610 - m * PXM;
+      if (x < 4) break;
+      el('line', {x1: x, x2: x, y1: 150, y2: 332, stroke: '#e8edf2', 'stroke-width': 1,
+        'stroke-dasharray': '3 5', opacity: 0.35}, gGrid);
+      const tx = el('text', {x: x, y: 348, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gGrid);
+      tx.textContent = '-' + m + 'm';
+    }
+  }
+  function buildWorld() {
+    while (gWorld.firstChild) gWorld.removeChild(gWorld.firstChild);
   // 木々（遠景・世界座標）
   for (let m = -60; m < dist + 240; m += 37) {
     const tx = m * PXM, th = 26 + ((m * 7919) % 13);
@@ -199,6 +174,9 @@
   el('rect', {x: gx - 34, y: 104, width: 68, height: 24, fill: '#20303e', stroke: '#e8edf2', 'stroke-width': 1.5}, gWorld);
   const gt = el('text', {x: gx, y: 121, fill: '#fff', 'font-size': 15, 'text-anchor': 'middle', 'font-weight': 'bold'}, gWorld);
   gt.textContent = 'ゴール';
+  }
+  buildWorld();
+  drawSideGrid();
   const gSideHorses = el('g', {}, sideSvg);
   function buildSideHorse(h, hi) {
     const color = WAKU_COLORS[h.waku];
@@ -249,21 +227,6 @@
     et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
     sideSlopeTx = el('text', {x: 108, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
   }
-  let zoomW = 80;
-  function drawGrid() {
-    const grid = document.getElementById('sim-zgrid');
-    grid.innerHTML = '';
-    const step = zoomW >= 160 ? 40 : (zoomW >= 80 ? 20 : 10);
-    for (let m = step; m < zoomW; m += step) {
-      const x = 680 - (m / zoomW) * 640;
-      el('line', {x1: x, x2: x, y1: 35, y2: 155, stroke: '#2c3a46',
-        'stroke-dasharray': '3 4'}, grid);
-      const tx = el('text', {x: x, y: 186, 'text-anchor': 'middle',
-        fill: '#9fb0c0', 'font-size': 10}, grid);
-      tx.textContent = '-' + m + 'm';
-    }
-  }
-  drawGrid();
   // ---- 順位リスト ----
   const ordersBox = document.getElementById('sim-orders');
   ordersBox.style.gridTemplateRows = `repeat(${Math.ceil(T.horses.length / 2)}, auto)`;
@@ -336,21 +299,6 @@
       const sp = screenPt(pStart + s.dist, s.lat);
       els[s.no].c.setAttribute('cx', sp.x); els[s.no].c.setAttribute('cy', sp.y);
       els[s.no].t.setAttribute('x', sp.x); els[s.no].t.setAttribute('y', sp.y);
-      const behind = lead.dist - s.dist;
-      const zx = 680 - (behind / zoomW) * 640;
-      const zy = 92 - s.lat * 3.4;
-      const vis = behind <= zoomW * 1.05;
-      const ze = zels[s.no];
-      const phase = s.dist / 4.6 * Math.PI * 2 + ze.phaseOff;
-      const bob = Math.sin(phase) * 1.3;
-      const still = s.dist >= dist - 0.01 && ft >= NF - 1;
-      ze.g.setAttribute('transform', `translate(${zx} ${zy + (still ? 0 : bob)}) scale(1.8)`);
-      const sw = still ? 0 : Math.sin(phase) * 30, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 30;
-      ze.legF.setAttribute('transform', `rotate(${sw} 9 3)`);
-      ze.legB.setAttribute('transform', `rotate(${sw2} -9 3)`);
-      ze.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 8 3)`);
-      ze.legB2.setAttribute('transform', `rotate(${sw * 0.85} -8 3)`);
-      ze.g.style.display = vis ? '' : 'none';
     });
     const remainM = Math.max(0, Math.round(dist - lead.dist));
     document.getElementById('sim-remain').textContent = remainM;
@@ -358,14 +306,6 @@
       remainM > Math.max(600, dist - 1000) ? '序盤（隊列とペースが決まる）'
       : (remainM > 600 ? '道中' : '最後の3F');
     document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
-    if (elevDot) {
-      const lx = 12 + Math.min(lead.dist, dist) / dist * 204;
-      const ly = 50 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 26;
-      elevDot.setAttribute('cx', lx); elevDot.setAttribute('cy', Math.max(24, ly));
-      const grad = (elevAt(Math.min(lead.dist + 25, dist)) - elevAt(Math.max(lead.dist - 25, 0))) / 50 * 100;
-      elevSlopeTx.textContent = Math.abs(grad) < 0.15 ? '平坦' :
-        (grad > 0 ? '上り ' + grad.toFixed(1) + '%' : '下り ' + Math.abs(grad).toFixed(1) + '%');
-    }
     // レースビュー描画
     {
       const camX = Math.max(-140, Math.min(lead.dist * PXM - 610, dist * PXM - 260));
@@ -375,7 +315,7 @@
         const se = sels[s2.no];
         const sx = s2.dist * PXM - camX;
         const sy = 252 - s2.lat * 5.2;
-        const sc = 0.98 + (s2.lat + 12) * 0.010;
+        const sc = 2.55 + (s2.lat + 12) * 0.035;
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
@@ -392,9 +332,9 @@
       const lx = lead.dist * PXM - camX, ly = 252 - lead.lat * 5.2;
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
-      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 92);
+      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 128);
       tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
-      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 72);
+      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 108);
       if (sideElevDot) {
         const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
         const ey = 342 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 30;
@@ -427,11 +367,7 @@
         els[h.no].c.setAttribute('r', win ? 20 : 13.5);
         els[h.no].c.style.opacity = win ? 1 : 0.45;
         els[h.no].t.style.opacity = win ? 1 : 0.45;
-        zels[h.no].halo.setAttribute('stroke', win ? '#d4af37' : 'none');
-        zels[h.no].halo.setAttribute('stroke-width', win ? '2.5' : '0');
       });
-      document.getElementById('sim-zgoal').style.display = '';
-      document.getElementById('sim-zgoal-tx').style.display = '';
       const top3 = T.finish_order.slice(0, 3)
         .map((no, i) => (i + 1) + '着 ' + no + ' ' + nameOf[no]).join('／');
       const l3 = T.last3f[wno];
@@ -448,10 +384,7 @@
       T.horses.forEach(h => {
         els[h.no].c.setAttribute('r', 13.5);
         els[h.no].c.style.opacity = 1; els[h.no].t.style.opacity = 1;
-        zels[h.no].halo.setAttribute('stroke', 'none');
       });
-      document.getElementById('sim-zgoal').style.display = 'none';
-      document.getElementById('sim-zgoal-tx').style.display = 'none';
     }
   }
   function tick(ts) {
@@ -493,9 +426,10 @@
     raceT = e.target.value / 1000 * T_PLAY_END;
     ft = Math.min(frameAtTime(raceT), T.win_frame); render(ft);
   });
-  document.querySelectorAll('.sim-zbtn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.sim-zbtn').forEach(x => x.classList.remove('on'));
-    b.classList.add('on'); zoomW = +b.dataset.w; drawGrid(); render(ft);
+  document.querySelectorAll('.sim-sbtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.sim-sbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); viewW = +b.dataset.w; PXM = 850 / viewW;
+    buildWorld(); drawSideGrid(); render(ft);
   }));
   render(0);
 })();
