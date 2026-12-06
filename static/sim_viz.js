@@ -354,7 +354,10 @@
       };
       mk('代表試行', SIM.trajectory);
       keys.forEach(k => mk(`${k} ${nameOf[k]} が勝つ展開`, Object.assign(
-        {horses: SIM.trajectory.horses, distance: SIM.trajectory.distance}, scn[k])));
+        {horses: SIM.trajectory.horses, distance: SIM.trajectory.distance,
+         surface: SIM.trajectory.surface, venue: SIM.trajectory.venue,
+         direction: SIM.trajectory.direction, lap_m: SIM.trajectory.lap_m,
+         final_straight_m: SIM.trajectory.final_straight_m}, scn[k])));
     }
   }
   function frameAt(f) {
