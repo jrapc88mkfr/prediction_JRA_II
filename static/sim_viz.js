@@ -165,7 +165,7 @@
 
   // ---- レースビュー（横スクロール・キャラクタ） ----
   const sideSvg = document.getElementById('sim-side');
-  const PXM = 9;  // 9px = 1m
+  const PXM = 6;  // 6px = 1m（引き気味に150m幅を表示）
   const isTurf = (T.surface || '').indexOf('芝') >= 0;
   const groundCol = isTurf ? '#4d8a3d' : '#b08954';
   const groundCol2 = isTurf ? '#3f7a3a' : '#96703f';
@@ -323,7 +323,7 @@
     const fe = Math.min(f, T.win_frame);
     const st = frameAt(fe);
     let sorted;
-    if (f >= T.win_frame - 0.01) {
+    if (f >= T.win_frame - 0.6) {
       // ゴール後は確定着順で固定する（全頭ゴール位置に張り付くと距離順が崩れるため）
       const pos = {};
       T.finish_order.forEach((no, i) => pos[no] = i);
@@ -375,7 +375,7 @@
         const se = sels[s2.no];
         const sx = s2.dist * PXM - camX;
         const sy = 252 - s2.lat * 5.2;
-        const sc = 1.12 + (s2.lat + 12) * 0.012;
+        const sc = 0.98 + (s2.lat + 12) * 0.010;
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
@@ -421,7 +421,7 @@
       : (lap1000 !== null ? `1000m通過 ${lap1000.toFixed(1)}秒` : '');
     const res = document.getElementById('sim-result');
     const wno = T.finish_order[0];
-    if (f >= T.win_frame - 0.01) {
+    if (f >= T.win_frame - 0.6) {
       T.horses.forEach(h => {
         const win = h.no === wno;
         els[h.no].c.setAttribute('r', win ? 20 : 13.5);
