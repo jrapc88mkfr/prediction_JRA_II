@@ -286,6 +286,18 @@
   const gRoad = chaseSvg ? el('g', {}, chaseSvg) : null;
   const gChaseHorses = chaseSvg ? el('g', {}, chaseSvg) : null;
   if (chaseSvg) T.horses.forEach((h, hi) => { const ce = buildChaseHorse(h, hi); gChaseHorses.appendChild(ce.g); cels[h.no] = ce; });
+  let chaseElevDot = null, chaseSlopeTx = null;
+  if (chaseSvg && T.elev_profile && T.elev_profile.length > 1) {
+    const eg = el('g', {}, chaseSvg);
+    el('rect', {x: 10, y: 262, width: 250, height: 56, rx: 6, fill: '#0c0f12', opacity: 0.62}, eg);
+    const prof = T.elev_profile, maxH = Math.max(...prof.map(p => p[1]));
+    const pts = prof.map(p => (16 + p[0] / dist * 234).toFixed(1) + ',' + (306 - p[1] / maxH * 26).toFixed(1)).join(' ');
+    el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.8}, eg);
+    chaseElevDot = el('circle', {r: 3.4, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
+    const et = el('text', {x: 16, y: 296, fill: '#cfe3cf', 'font-size': 13}, eg);
+    et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
+    chaseSlopeTx = el('text', {x: 108, y: 296, fill: '#ffd94d', 'font-size': 13}, eg);
+  }
   const chaseTag = chaseSvg ? (() => {
     const r = el('rect', {rx: 7, fill: '#10151a', opacity: 0.88, height: 24}, chaseSvg);
     const t = el('text', {fill: '#fff', 'font-size': 14.5, 'text-anchor': 'middle', 'font-weight': 'bold'}, chaseSvg);
@@ -387,9 +399,15 @@
     });
     const remainM = Math.max(0, Math.round(dist - lead.dist));
     document.getElementById('sim-remain').textContent = remainM;
-    document.getElementById('sim-phase').textContent =
-      remainM > Math.max(600, dist - 1000) ? '序盤（隊列とペースが決まる）'
-      : (remainM > 600 ? '道中' : '最後の3F');
+    {
+      const arcM2 = Math.PI * rM;
+      const q = (((pStart + lead.dist) % lapM) + lapM) % lapM;
+      document.getElementById('sim-phase').textContent =
+        q < strM ? '最後の直線'
+        : q < strM + arcM2 ? '1・2コーナー'
+        : q < 2 * strM + arcM2 ? '向正面'
+        : '3・4コーナー';
+    }
     document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
     // レースビュー描画
     {
@@ -450,7 +468,7 @@
       const ptsL = [], ptsR = [], railIn = [], railOut = [];
       for (let d = 0; d <= 115; d += 9.2) {
         const off = centerOff(camP, d) * 16 * persp(d);
-        const cxp = 450 + off, hw = 13.5 * 16 * persp(d), y = yGround(d);
+        const cxp = 450 + off, hw = 15 * 16 * persp(d), y = yGround(d);
         ptsL.push(`${cxp - hw},${y}`); ptsR.unshift(`${cxp + hw},${y}`);
         railIn.push(`${cxp + (flip ? hw : -hw)},${y}`); railOut.push(`${cxp + (flip ? -hw : hw)},${y}`);
       }
@@ -466,6 +484,14 @@
         const gt = el('text', {x: gx, y: gy - 126 * gs, 'text-anchor': 'middle', fill: '#fff',
           'font-size': Math.max(9, 30 * gs), 'font-weight': 'bold'}, gRoad);
         gt.textContent = 'ゴール';
+      }
+      if (chaseElevDot) {
+        const e0 = elevAt(lead.dist), e1 = elevAt(Math.min(dist, lead.dist + 50));
+        const grad = (e1 - e0) / 50 * 100;
+        const lx2 = 16 + lead.dist / dist * 234;
+        chaseElevDot.setAttribute('cx', lx2);
+        chaseElevDot.setAttribute('cy', 306 - e0 / Math.max(0.5, T.elev_diff_m || 1) * 26);
+        chaseSlopeTx.textContent = Math.abs(grad) < 0.3 ? '平坦' : (grad > 0 ? '上り ' : '下り ') + Math.abs(grad).toFixed(1) + '%';
       }
       const sortedC = [...st].sort((a, b) => b.dist - a.dist);
       sortedC.forEach(s2 => {
