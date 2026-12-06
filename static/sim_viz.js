@@ -205,6 +205,7 @@
   }
   buildWorld();
   drawSideGrid();
+  const gBend = el('g', {}, sideSvg);
   const gSideHorses = el('g', {}, sideSvg);
   const labIn = el('text', {x: 10, y: 208, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
   labIn.textContent = '内';
@@ -259,67 +260,11 @@
     et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
     sideSlopeTx = el('text', {x: 108, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
   }
-  // ---- チェイスビュー（先頭後方からの疑似3D） ----
-  const chaseSvg = document.getElementById('sim-chase');
-  function buildChaseHorse(h, hi) {
-    const g = el('g', {}, chaseSvg);
-    const coat = COATS[hi % COATS.length], silk = WAKU_COLORS[h.waku] || '#888';
-    const legL = el('line', {x1: -7, y1: 16, x2: -10, y2: 30, stroke: coat, 'stroke-width': 4.4, 'stroke-linecap': 'round'}, g);
-    const legR = el('line', {x1: 7, y1: 16, x2: 10, y2: 30, stroke: coat, 'stroke-width': 4.4, 'stroke-linecap': 'round'}, g);
-    el('path', {d: 'M0 2 q3 10 1 20 q-1 6 -4 8 M0 2 q-3 10 -1 20 q1 6 4 8', stroke: '#2e2119', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round'}, g);
-    el('ellipse', {cx: 0, cy: 4, rx: 13.5, ry: 15, fill: coat}, g);
-    el('ellipse', {cx: -13, cy: -4, rx: 3.4, ry: 6.5, fill: coat, transform: 'rotate(24 -13 -4)'}, g);
-    el('ellipse', {cx: 13, cy: -4, rx: 3.4, ry: 6.5, fill: coat, transform: 'rotate(-24 13 -4)'}, g);
-    el('rect', {x: -11, y: 2, width: 22, height: 13, rx: 2, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.7}, g);
-    const num = el('text', {x: 0, y: 13.5, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
-    num.textContent = h.no;
-    el('path', {d: 'M-8 -6 q8 -9 16 0 l2 12 q-10 5 -20 0 z', fill: silk}, g);
-    el('circle', {cx: 0, cy: -13, r: 5.6, fill: '#e8b48c'}, g);
-    el('path', {d: 'M-5.8 -14.5 a6 6 0 0 1 11.6 0 z', fill: silk}, g);
-    return {g, legL, legR, phaseOff: hi * 0.8};
-  }
-  const cels = {};
-  if (chaseSvg) {
-    el('rect', {x: 0, y: 0, width: 900, height: 150, fill: '#8fc3e8'}, chaseSvg);
-    el('rect', {x: 0, y: 148, width: 900, height: 212, fill: T.surface === 'ダート' ? '#7d9b52' : '#69a854'}, chaseSvg);
-  }
-  const gRoad = chaseSvg ? el('g', {}, chaseSvg) : null;
-  const gChaseHorses = chaseSvg ? el('g', {}, chaseSvg) : null;
-  if (chaseSvg) T.horses.forEach((h, hi) => { const ce = buildChaseHorse(h, hi); gChaseHorses.appendChild(ce.g); cels[h.no] = ce; });
-  let chaseElevDot = null, chaseSlopeTx = null;
-  if (chaseSvg && T.elev_profile && T.elev_profile.length > 1) {
-    const eg = el('g', {}, chaseSvg);
-    el('rect', {x: 10, y: 262, width: 250, height: 56, rx: 6, fill: '#0c0f12', opacity: 0.62}, eg);
-    const prof = T.elev_profile, maxH = Math.max(...prof.map(p => p[1]));
-    const pts = prof.map(p => (16 + p[0] / dist * 234).toFixed(1) + ',' + (306 - p[1] / maxH * 26).toFixed(1)).join(' ');
-    el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.8}, eg);
-    chaseElevDot = el('circle', {r: 3.4, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
-    const et = el('text', {x: 16, y: 296, fill: '#cfe3cf', 'font-size': 13}, eg);
-    et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
-    chaseSlopeTx = el('text', {x: 108, y: 296, fill: '#ffd94d', 'font-size': 13}, eg);
-  }
-  const chaseTag = chaseSvg ? (() => {
-    const r = el('rect', {rx: 7, fill: '#10151a', opacity: 0.88, height: 24}, chaseSvg);
-    const t = el('text', {fill: '#fff', 'font-size': 14.5, 'text-anchor': 'middle', 'font-weight': 'bold'}, chaseSvg);
-    return {r, t};
-  })() : null;
   function kappaAt(q) {
     const arcM = Math.PI * rM;
     const inArc = (q >= strM && q <= strM + arcM) || (q >= 2 * strM + arcM);
     return inArc ? (flip ? 1 : -1) / rM : 0;
   }
-  function centerOff(p, d) {
-    let head = 0, lat = 0;
-    const step = 10;
-    for (let x = 0; x < d; x += step) {
-      const k = kappaAt(((p + x) % lapM + lapM) % lapM);
-      head += k * step; lat += Math.sin(head) * step;
-    }
-    return lat;
-  }
-  const persp = d => 1 / (1 + d / 55);
-  const yGround = d => 150 + 202 * persp(d);
-
   // ---- 順位リスト ----
   const ordersBox = document.getElementById('sim-orders');
   ordersBox.style.gridTemplateRows = `repeat(${Math.ceil(T.horses.length / 2)}, auto)`;
@@ -409,36 +354,109 @@
         : '3・4コーナー';
     }
     document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
-    // レースビュー描画
+    // レースビュー描画（コースの曲がりに合わせて路面が曲がる）
     {
-      const camX = Math.max(-140, Math.min(lead.dist * PXM - 610, dist * PXM - 260));
-      gWorld.setAttribute('transform', `translate(${-camX} 0)`);
+      if (gWorld.parentNode) { gWorld.remove(); gGrid.remove(); }
+      const latPx = Math.min(5.2 * PXM / (850 / 150), 9);
+      const camD = lead.dist - viewW * 0.30;
+      const stepM = 4, leaderU = viewW * 0.30;
+      const nBack = Math.ceil((leaderU + viewW * 0.78) / stepM);
+      const nFwd = Math.ceil((viewW * 0.36) / stepM);
+      const N = nBack + nFwd + 1, iL = nBack;
+      const px = new Array(N), py = new Array(N), ph = new Array(N);
+      px[iL] = 610; py[iL] = 258; ph[iL] = 0;
+      for (let i = iL + 1; i < N; i++) {
+        const u = leaderU + (i - iL - 0.5) * stepM;
+        const k = kappaAt(((pStart + camD + u) % lapM + lapM) % lapM);
+        ph[i] = ph[i - 1] + k * stepM;
+        const pm = (ph[i] + ph[i - 1]) / 2;
+        px[i] = px[i - 1] + stepM * PXM * Math.cos(pm);
+        py[i] = py[i - 1] + stepM * PXM * Math.sin(pm);
+      }
+      for (let i = iL - 1; i >= 0; i--) {
+        const u = leaderU + (i - iL + 0.5) * stepM;
+        const k = kappaAt(((pStart + camD + u) % lapM + lapM) % lapM);
+        ph[i] = ph[i + 1] - k * stepM;
+        const pm = (ph[i] + ph[i + 1]) / 2;
+        px[i] = px[i + 1] - stepM * PXM * Math.cos(pm);
+        py[i] = py[i + 1] - stepM * PXM * Math.sin(pm);
+      }
+      const ptU = u => {
+        const fi = (u - leaderU) / stepM + iL;
+        const i0 = Math.max(0, Math.min(N - 2, Math.floor(fi))), fr = Math.max(0, Math.min(1, fi - i0));
+        return {x: px[i0] + (px[i0 + 1] - px[i0]) * fr,
+                y: py[i0] + (py[i0 + 1] - py[i0]) * fr,
+                phi: ph[i0] + (ph[i0 + 1] - ph[i0]) * fr};
+      };
+      const nIn = phi => ({x: Math.sin(phi), y: -Math.cos(phi)});
+      while (gBend.firstChild) gBend.removeChild(gBend.firstChild);
+      const line = (pts, attrs) => el('polyline', Object.assign({points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', 'stroke-linecap': 'round'}, attrs), gBend);
+      const bandC = [], grassC = [], fenceC = [];
+      for (let i = 0; i < N; i++) {
+        const n = nIn(ph[i]);
+        bandC.push([px[i] + n.x * 34, py[i] + n.y * 34]);
+        grassC.push([px[i] + n.x * 118, py[i] + n.y * 118]);
+        fenceC.push([px[i] + n.x * 88, py[i] + n.y * 88]);
+      }
+      line(grassC, {stroke: '#5d9450', 'stroke-width': 52});
+      line(bandC, {stroke: T.surface === 'ダート' ? '#c8a06a' : '#79b264', 'stroke-width': 128});
+      line(fenceC, {stroke: '#eef3f7', 'stroke-width': 3});
+      // 木（内側の遠景）
+      [-52, -16, 22].forEach((uu, ti) => {
+        if (uu < -viewW * 0.78 || uu > viewW * 0.34) return;
+        const pt = ptU(uu), n = nIn(pt.phi);
+        const tx = pt.x + n.x * 168, ty = pt.y + n.y * 168;
+        if (tx < -30 || tx > 930) return;
+        el('rect', {x: tx - 2, y: ty - 6, width: 4, height: 16, fill: '#5a4632'}, gBend);
+        el('circle', {cx: tx, cy: ty - 16, r: 15 + ti * 3, fill: '#3e6b34'}, gBend);
+      });
+      // 先頭からの距離グリッド
+      const gStep = viewW >= 120 ? 20 : 10;
+      for (let m = gStep; m < viewW; m += gStep) {
+        const pt = ptU(leaderU - m), n = nIn(pt.phi);
+        if (pt.x < 6) break;
+        el('line', {x1: pt.x + n.x * 88, y1: pt.y + n.y * 88, x2: pt.x - n.x * 26, y2: pt.y - n.y * 26,
+          stroke: '#e8edf2', 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: 0.35}, gBend);
+        const tx2 = el('text', {x: pt.x, y: pt.y + 56, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gBend);
+        tx2.textContent = '-' + m + 'm';
+      }
+      // ゴール板
+      if (dist - camD > 0 && dist - camD < viewW * 1.05) {
+        const pt = ptU(dist - camD), n = nIn(pt.phi);
+        el('line', {x1: pt.x + n.x * 96, y1: pt.y + n.y * 96, x2: pt.x - n.x * 28, y2: pt.y - n.y * 28,
+          stroke: '#2b5fc7', 'stroke-width': 5}, gBend);
+        const gt = el('text', {x: pt.x + n.x * 108, y: pt.y + n.y * 108, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 'bold'}, gBend);
+        gt.textContent = 'ゴール';
+      }
       const order = [...st].sort((a, b) => a.lat - b.lat);
       order.forEach(s2 => {
         const se = sels[s2.no];
-        const sx = s2.dist * PXM - camX;
+        const u = s2.dist - camD;
+        if (u < -viewW * 0.80 || u > viewW * 0.38) { se.g.style.display = 'none'; return; }
+        se.g.style.display = '';
+        const pt = ptU(u);
         const sc = PXM * 0.117 + (s2.lat + 12) * 0.004;
-        const sy = sideY(s2.lat, sc);
+        const sy = pt.y + s2.lat * latPx - (34 * sc - 24);
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
-        const pitch = still ? 0 : Math.sin(phase) * 2.2;
-        se.g.setAttribute('transform', `translate(${sx} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
+        const pitch = (still ? 0 : Math.sin(phase) * 2.2) + pt.phi * 180 / Math.PI;
+        se.g.setAttribute('transform', `translate(${pt.x} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
         const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
         se.legF.setAttribute('transform', `rotate(${sw} 14 6)`);
         se.legB.setAttribute('transform', `rotate(${sw2} -14 6)`);
         se.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 13 6)`);
         se.legB2.setAttribute('transform', `rotate(${sw * 0.85} -13 6)`);
         se.tail.setAttribute('transform', `rotate(${still ? 0 : Math.sin(phase * 0.5) * 7} -24 -6)`);
-        se.g.style.display = (sx > -220 && sx < 1120) ? '' : 'none';
       });
       const leadSc = PXM * 0.117 + (lead.lat + 12) * 0.004;
-      const lx = lead.dist * PXM - camX, ly = sideY(lead.lat, leadSc);
+      const lpt = ptU(leaderU);
+      const lx = lpt.x, ly = lpt.y + lead.lat * latPx - (34 * leadSc - 24);
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
-      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 128);
+      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 52 * leadSc - 30);
       tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
-      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 108);
+      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 52 * leadSc - 10);
       if (sideElevDot) {
         const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
         const ey = 342 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 30;
@@ -460,62 +478,6 @@
       mm + ':' + (+ssv < 10 ? '0' : '') + ssv;
     if (dist > 1000 && lap1000 === null && lead.dist >= 1000) lap1000 = rt;
     if (lapL3 === null && lead.dist >= dist - 600) lapL3 = rt;
-    // チェイスビュー描画
-    if (chaseSvg) {
-      while (gRoad.firstChild) gRoad.removeChild(gRoad.firstChild);
-      const camPos = Math.max(lead.dist - 100, -8);
-      const camP = pStart + camPos;
-      const ptsL = [], ptsR = [], railIn = [], railOut = [];
-      for (let d = 0; d <= 115; d += 9.2) {
-        const off = centerOff(camP, d) * 16 * persp(d);
-        const cxp = 450 + off, hw = 15 * 16 * persp(d), y = yGround(d);
-        ptsL.push(`${cxp - hw},${y}`); ptsR.unshift(`${cxp + hw},${y}`);
-        railIn.push(`${cxp + (flip ? hw : -hw)},${y}`); railOut.push(`${cxp + (flip ? -hw : hw)},${y}`);
-      }
-      el('polygon', {points: ptsL.concat(ptsR).join(' '),
-        fill: T.surface === 'ダート' ? '#c8a06a' : '#79b264'}, gRoad);
-      el('polyline', {points: railIn.join(' '), fill: 'none', stroke: '#eef3f7', 'stroke-width': 2.4}, gRoad);
-      el('polyline', {points: railOut.join(' '), fill: 'none', stroke: '#d7dfe6', 'stroke-width': 1.6}, gRoad);
-      const remainC = dist - camPos;
-      if (remainC < 118) {
-        const d = remainC, off = centerOff(camP, d) * 16 * persp(d);
-        const gx = 450 + off, gy = yGround(d), gs = persp(d);
-        el('rect', {x: gx - 4 * gs, y: gy - 120 * gs, width: 8 * gs, height: 120 * gs, fill: '#2b5fc7'}, gRoad);
-        const gt = el('text', {x: gx, y: gy - 126 * gs, 'text-anchor': 'middle', fill: '#fff',
-          'font-size': Math.max(9, 30 * gs), 'font-weight': 'bold'}, gRoad);
-        gt.textContent = 'ゴール';
-      }
-      if (chaseElevDot) {
-        const e0 = elevAt(lead.dist), e1 = elevAt(Math.min(dist, lead.dist + 50));
-        const grad = (e1 - e0) / 50 * 100;
-        const lx2 = 16 + lead.dist / dist * 234;
-        chaseElevDot.setAttribute('cx', lx2);
-        chaseElevDot.setAttribute('cy', 306 - e0 / Math.max(0.5, T.elev_diff_m || 1) * 26);
-        chaseSlopeTx.textContent = Math.abs(grad) < 0.3 ? '平坦' : (grad > 0 ? '上り ' : '下り ') + Math.abs(grad).toFixed(1) + '%';
-      }
-      const sortedC = [...st].sort((a, b) => b.dist - a.dist);
-      sortedC.forEach(s2 => {
-        const ce = cels[s2.no];
-        const d = s2.dist - camPos;
-        if (d < 2 || d > 118) { ce.g.style.display = 'none'; return; }
-        ce.g.style.display = '';
-        const p = persp(d);
-        const sx = 450 + (centerOff(camP, d) + s2.lat * 1.05) * 16 * p;
-        const sy = yGround(d);
-        const sc2 = 2.7 * p;
-        const ph = ft * 9 + ce.phaseOff;
-        const sw = Math.sin(ph) * 5;
-        ce.legL.setAttribute('x2', -10 + sw); ce.legR.setAttribute('x2', 10 - sw);
-        ce.g.setAttribute('transform', `translate(${sx} ${sy - 30 * sc2 - Math.abs(Math.sin(ph)) * 2}) scale(${sc2})`);
-        if (s2.no === lead.no && chaseTag) {
-          const tw = lead.name.length * 16 + 22;
-          chaseTag.r.setAttribute('x', sx - tw / 2); chaseTag.r.setAttribute('y', sy - 92 * sc2 - 28);
-          chaseTag.r.setAttribute('width', tw);
-          chaseTag.t.setAttribute('x', sx); chaseTag.t.setAttribute('y', sy - 92 * sc2 - 10);
-          chaseTag.t.textContent = lead.name;
-        }
-      });
-    }
     document.getElementById('sim-lapmsg').textContent =
       lapL3 !== null ? `最後の3F開始（${dist - 600}m通過 ${lapL3.toFixed(1)}秒）`
       : (lap1000 !== null ? `1000m通過 ${lap1000.toFixed(1)}秒` : '');
