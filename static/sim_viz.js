@@ -247,21 +247,21 @@
     el('rect', {x: -1.2, y: 5, width: 3.2, height: 5.5, rx: 1.1, fill: '#1c1c1c', transform: 'rotate(8 0.4 8)'}, g);
     el('circle', {cx: 6.5, cy: -25, r: 4.8, fill: '#e8b48c'}, g);
     el('path', {d: 'M1.5 -26.5 a5.2 5.2 0 0 1 10.5 -1 l1.6 1.6 l-12.5 0.5 z', fill: silk}, g);
-    // 大きな頭
-    el('path', {d: 'M14 -24 l-1 -7.5 l5 4.5 z', fill: coat}, g);
-    el('path', {d: 'M22 -26 l1 -7.5 l4.5 5 z', fill: coat}, g);
-    el('path', {d: 'M13 -27 q4 -5 8 -1 q4 -4 7 0 q-7 3 -15 0 z', fill: '#2e2119'}, g);
-    el('circle', {cx: 24, cy: -13, r: 13, fill: coat}, g);
-    el('ellipse', {cx: 34.5, cy: -7.5, rx: 8, ry: 6.4, fill: '#d9b48f'}, g);
-    el('circle', {cx: 37.5, cy: -8.5, r: 1.2, fill: '#5a4632'}, g);
-    el('circle', {cx: 33, cy: -5.5, r: 1, fill: '#5a4632'}, g);
-    el('path', {d: 'M13 -18 q10 7 24 3', stroke: '#241a12', 'stroke-width': 2.6, fill: 'none'}, g);
-    el('path', {d: 'M29 -25 q1 8 -1.5 14', stroke: '#241a12', 'stroke-width': 2.2, fill: 'none'}, g);
-    el('circle', {cx: 26, cy: -16, r: 3.4, fill: '#fff'}, g);
-    el('circle', {cx: 26.8, cy: -16, r: 2.1, fill: '#14100c'}, g);
-    el('circle', {cx: 27.6, cy: -17, r: 0.8, fill: '#fff'}, g);
-    el('circle', {cx: 18.5, cy: -8, r: 2.6, fill: '#f2a0a0', opacity: 0.65}, g);
-    el('path', {d: 'M16 -24 Q21 -30 27 -25 Q22 -27.5 16 -24 Z', fill: mid, opacity: 0.6}, g);
+    // 大きな頭（縦長にして馬らしく）
+    el('path', {d: 'M8 -8 Q14 -20 20 -24 L27 -18 Q22 -6 14 0 Q8 -2 8 -8 Z', fill: coat}, g);
+    el('path', {d: 'M15 -25 Q10 -14 7 -4 L3 -6 Q7 -18 12 -27 Z', fill: '#2e2119', opacity: 0.9}, g);
+    el('path', {d: 'M17 -27 l-0.5 -8 l5 5 z', fill: coat}, g);
+    el('path', {d: 'M24 -28.5 l1.5 -8 l4 6 z', fill: coat}, g);
+    el('path', {d: 'M16 -28.5 q5 -4.5 9 -0.5 q-4.5 2.5 -9 0.5 z', fill: '#2e2119'}, g);
+    el('ellipse', {cx: 31, cy: -17, rx: 15.5, ry: 8.6, fill: coat, transform: 'rotate(32 31 -17)'}, g);
+    el('ellipse', {cx: 42.5, cy: -9, rx: 5.6, ry: 4.2, fill: '#c9a87f', transform: 'rotate(32 42.5 -9)'}, g);
+    el('circle', {cx: 45, cy: -8, r: 1.05, fill: '#5a4632'}, g);
+    el('path', {d: 'M39 -3.5 q3.5 1 6.5 -0.5', stroke: '#5a4632', 'stroke-width': 1.1, fill: 'none'}, g);
+    el('path', {d: 'M22 -24.5 q7 6.5 16 8.5', stroke: '#241a12', 'stroke-width': 2.4, fill: 'none'}, g);
+    el('path', {d: 'M36.5 -15.5 q1.5 4.5 0.5 8.5', stroke: '#241a12', 'stroke-width': 2, fill: 'none'}, g);
+    el('ellipse', {cx: 27.5, cy: -20.5, rx: 2.1, ry: 3.1, fill: '#fff', transform: 'rotate(18 27.5 -20.5)'}, g);
+    el('ellipse', {cx: 28.2, cy: -20.3, rx: 1.3, ry: 2.1, fill: '#14100c', transform: 'rotate(18 28.2 -20.3)'}, g);
+    el('circle', {cx: 28.8, cy: -21.4, r: 0.62, fill: '#fff'}, g);
     const legFe = leg(15, 13.5, coat), legBe = leg(-17, 13.5, coat);
     return {g, legF: {el: legFe, x: 15, y: 13.5}, legB: {el: legBe, x: -17, y: 13.5},
             legF2: {el: legF2, x: 8, y: 14.5}, legB2: {el: legB2, x: -11, y: 14},
