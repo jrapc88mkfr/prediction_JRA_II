@@ -315,7 +315,7 @@
         const se = sels[s2.no];
         const sx = s2.dist * PXM - camX;
         const sy = 252 - s2.lat * 5.2;
-        const sc = 2.55 + (s2.lat + 12) * 0.035;
+        const sc = PXM * 0.117 + (s2.lat + 12) * 0.004;
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
@@ -327,7 +327,7 @@
         se.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 13 6)`);
         se.legB2.setAttribute('transform', `rotate(${sw * 0.85} -13 6)`);
         se.tail.setAttribute('transform', `rotate(${still ? 0 : Math.sin(phase * 0.5) * 7} -24 -6)`);
-        se.g.style.display = (sx > -130 && sx < 1030) ? '' : 'none';
+        se.g.style.display = (sx > -220 && sx < 1120) ? '' : 'none';
       });
       const lx = lead.dist * PXM - camX, ly = 252 - lead.lat * 5.2;
       tagTx.textContent = lead.name;
