@@ -227,7 +227,14 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
         front_n = sum(1 for h in horses if h["front_idx"] > 0.6)
         pressure = max(0.0, front_n - 2) * 0.010
         dist = {h["no"]: 0.0 for h in horses}
-        lane0 = {h["no"]: rng.uniform(-1, 1) for h in horses}
+        # レーン（横位置）: スタートは枠順の位置（外枠ほど外）から。
+        # 逃げ・先行馬は内へ切れ込んでコースロスを避け、後方馬は外めを回る。
+        lat = {h["no"]: (h["waku"] - 4.5) * 2.0 + rng.uniform(-1, 1)
+               for h in horses}
+        lat_want = {h["no"]: -7.0 + (1.0 - h["front_idx"]) * 6.0
+                    + rng.uniform(-1.5, 1.5) for h in horses}
+        spd = {h["no"]: 1.0 for h in horses}
+        blocked = {h["no"]: 0 for h in horses}
         frames, frame_times = [], []
         finished = {}
         elapsed = {h["no"]: 0.0 for h in horses}
@@ -257,9 +264,35 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
                     h_next = _elev_height(max(0.0, rem - STEP_M), hills)
                     grad = (h_next - h_here) / STEP_M  # 上りが正
                     v *= 1.0 - 6.0 * grad  # 坂係数（事前登録値・変更しない）
+                # 前の馬に詰まったら減速（壁）。詰まりが続くと内/外へ進路を探す
+                front = None
+                for o in horses:
+                    if o["no"] == no or o["no"] in finished:
+                        continue
+                    gap = dist[o["no"]] - dist[no]
+                    if 0 < gap < 7.0 and abs(lat[o["no"]] - lat[no]) < 3.5:
+                        if front is None or gap < front[0]:
+                            front = (gap, o["no"])
+                if front is not None:
+                    v = min(v, spd[front[1]])
+                    blocked[no] += 1
+                    if blocked[no] >= 3:
+                        inward_free = all(
+                            not (0 < dist[o["no"]] - dist[no] < 9.0
+                                 and abs((lat[no] - 4.5) - lat[o["no"]]) < 3.5)
+                            for o in horses if o["no"] != no)
+                        lat_want[no] = (max(-10.0, lat[no] - 4.5) if inward_free
+                                        else min(10.0, lat[no] + 4.5))
+                        blocked[no] = 0
+                else:
+                    blocked[no] = 0
                 v *= 1.0 + rng.gauss(0, 0.004)
+                spd[no] = v
                 prev_dist = dist[no]
                 dist[no] += STEP_M * v
+                # レーンは少しずつ希望位置へ寄る（切れ込み・進路変更の表現）
+                dl = lat_want[no] - lat[no]
+                lat[no] += max(-0.35, min(0.35, dl))
                 elapsed[no] += (STEP_M / BASE_SPEED) / v
                 if no not in t_last3f and dist[no] >= last3f_start:
                     t_last3f[no] = elapsed[no]
@@ -272,8 +305,7 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
                 order = sorted(dist, key=lambda no: -dist[no])
                 rank = {no: i for i, no in enumerate(order)}
                 frames.append([[round(min(dist[h["no"]], dist_total), 1),
-                                round(lane0[h["no"]] * 6
-                                      + (rank[h["no"]] % 4 - 1.5) * 5, 1)]
+                                round(lat[h["no"]], 1)]
                                for h in horses])
                 frame_times.append(round(elapsed[order[0]], 2))
             if len(finished) == len(horses):
