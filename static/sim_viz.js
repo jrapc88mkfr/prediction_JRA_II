@@ -162,6 +162,93 @@
     et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
     elevSlopeTx = el('text', {x: 92, y: 19, fill: '#ffd94d', 'font-size': 10.5}, eg);
   }
+
+  // ---- レースビュー（横スクロール・キャラクタ） ----
+  const sideSvg = document.getElementById('sim-side');
+  const PXM = 9;  // 9px = 1m
+  const isTurf = (T.surface || '').indexOf('芝') >= 0;
+  const groundCol = isTurf ? '#4d8a3d' : '#b08954';
+  const groundCol2 = isTurf ? '#3f7a3a' : '#96703f';
+  el('rect', {x: 0, y: 0, width: 900, height: 150, fill: '#79a6d8'}, sideSvg);
+  el('rect', {x: 0, y: 118, width: 900, height: 34, fill: '#5d8a4a'}, sideSvg);
+  el('rect', {x: 0, y: 150, width: 900, height: 210, fill: groundCol}, sideSvg);
+  el('rect', {x: 0, y: 252, width: 900, height: 108, fill: groundCol2, opacity: 0.55}, sideSvg);
+  const gWorld = el('g', {}, sideSvg);
+  // 木々（遠景・世界座標）
+  for (let m = -60; m < dist + 240; m += 37) {
+    const tx = m * PXM, th = 26 + ((m * 7919) % 13);
+    el('rect', {x: tx + 8, y: 118 - th + 18, width: 4, height: th - 12, fill: '#5a4632'}, gWorld);
+    el('circle', {cx: tx + 10, cy: 118 - th + 14, r: th * 0.62, fill: '#3e6b34'}, gWorld);
+  }
+  // ラチ（柵）: 支柱と横棒
+  for (let m = -50; m < dist + 200; m += 10) {
+    el('rect', {x: m * PXM, y: 196, width: 3, height: 62, fill: '#dfe6ec'}, gWorld);
+  }
+  el('rect', {x: -50 * PXM, y: 196, width: (dist + 250) * PXM, height: 4, fill: '#eef3f7'}, gWorld);
+  el('rect', {x: -50 * PXM, y: 226, width: (dist + 250) * PXM, height: 3, fill: '#d7dfe6'}, gWorld);
+  // 距離標（200mごと）
+  for (let m = 200; m < dist; m += 200) {
+    const bx = m * PXM;
+    el('rect', {x: bx, y: 286, width: 3, height: 30, fill: '#e8edf2'}, gWorld);
+    const bt = el('text', {x: bx + 5, y: 300, fill: '#e8edf2', 'font-size': 15}, gWorld);
+    bt.textContent = (dist - m) + '';
+  }
+  // ゴール板
+  const gx = dist * PXM;
+  el('rect', {x: gx - 5, y: 120, width: 10, height: 196, fill: '#2b5fc7'}, gWorld);
+  el('rect', {x: gx - 34, y: 104, width: 68, height: 24, fill: '#20303e', stroke: '#e8edf2', 'stroke-width': 1.5}, gWorld);
+  const gt = el('text', {x: gx, y: 121, fill: '#fff', 'font-size': 15, 'text-anchor': 'middle', 'font-weight': 'bold'}, gWorld);
+  gt.textContent = 'ゴール';
+  const gSideHorses = el('g', {}, sideSvg);
+  function buildSideHorse(h, hi) {
+    const color = WAKU_COLORS[h.waku];
+    const coat = COATS[hi % COATS.length];
+    const g = el('g', {}, gSideHorses);
+    const legB2 = el('path', {d: 'M -13 6 L -19 20 L -13 33', fill: 'none', stroke: '#3a2716', 'stroke-width': 3.4, 'stroke-linecap': 'round'}, g);
+    const legF2 = el('path', {d: 'M 13 6 L 19 20 L 13 33', fill: 'none', stroke: '#3a2716', 'stroke-width': 3.4, 'stroke-linecap': 'round'}, g);
+    const tail = el('path', {d: 'M -24 -6 q -10 4 -8 18', fill: 'none', stroke: '#2c1c0e', 'stroke-width': 4, 'stroke-linecap': 'round'}, g);
+    const legB = el('path', {d: 'M -14 6 L -21 20 L -15 34', fill: 'none', stroke: coat, 'stroke-width': 4.2, 'stroke-linecap': 'round'}, g);
+    const legF = el('path', {d: 'M 14 6 L 21 20 L 15 34', fill: 'none', stroke: coat, 'stroke-width': 4.2, 'stroke-linecap': 'round'}, g);
+    el('ellipse', {cx: 0, cy: 0, rx: 24, ry: 10.5, fill: coat}, g);
+    el('ellipse', {cx: -14, cy: -1, rx: 11, ry: 9.5, fill: coat}, g);
+    el('polygon', {points: '12,-6 26,-20 31,-14 20,2', fill: coat}, g);
+    el('polygon', {points: '24,-22 36,-19 34,-11 25,-13', fill: coat}, g);
+    el('polygon', {points: '25,-22 27,-27 30,-21', fill: coat}, g);
+    el('path', {d: 'M 14 -8 L 25 -20', stroke: '#2c1c0e', 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
+    el('circle', {cx: 31, cy: -16, r: 1.6, fill: '#14100b'}, g);
+    el('path', {d: 'M 27 -12 L 35 -13', stroke: '#8a8f96', 'stroke-width': 1.6}, g);
+    // ゼッケン（大きめ・騎手の手より下に番号）
+    el('rect', {x: -13, y: -13, width: 25, height: 19, fill: '#f7f7f7', stroke: '#0c0f12', 'stroke-width': 1.1}, g);
+    const nt = el('text', {x: -0.5, y: 2.5, 'text-anchor': 'middle', 'font-size': 15.5, 'font-weight': 'bold', fill: '#16181c'}, g);
+    nt.textContent = h.no;
+    // 騎手（前傾・勝負服は枠色）
+    el('path', {d: 'M -6 -12 L 2 -24 L 13 -21', fill: 'none', stroke: color, 'stroke-width': 6, 'stroke-linecap': 'round'}, g);
+    el('path', {d: 'M 9 -22 L 24 -14', fill: 'none', stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
+    el('path', {d: 'M -4 -13 L -8 0 L -2 8', fill: 'none', stroke: '#e8e4da', 'stroke-width': 3.8, 'stroke-linecap': 'round'}, g);
+    el('circle', {cx: 5, cy: -28, r: 4.6, fill: color, stroke: '#0c0f12', 'stroke-width': 0.8}, g);
+    el('path', {d: 'M 1 -29 L 10 -30', stroke: '#0c0f12', 'stroke-width': 1.6}, g);
+    return {g, legF, legB, legF2, legB2, tail, phaseOff: hi * 0.9};
+  }
+  const sels = {};
+  T.horses.forEach((h, hi) => { sels[h.no] = buildSideHorse(h, hi); });
+  // 先頭馬の名前タグ
+  const tagG = el('g', {}, sideSvg);
+  const tagRect = el('rect', {rx: 7, fill: '#141a21', opacity: 0.88}, tagG);
+  const tagTx = el('text', {fill: '#fff', 'font-size': 17, 'font-weight': 'bold', 'text-anchor': 'middle'}, tagG);
+  // 高低差インセット（レースビュー左下）
+  let sideElevDot = null, sideSlopeTx = null;
+  if (T.elev_profile && T.elev_profile.length > 1) {
+    const eg = el('g', {}, sideSvg);
+    el('rect', {x: 8, y: 292, width: 250, height: 60, rx: 6, fill: '#0d141b', opacity: 0.85}, eg);
+    const maxH = Math.max(...T.elev_profile.map(p => p[1]), 0.5);
+    const pts = T.elev_profile.map(p =>
+      (16 + p[0] / dist * 234).toFixed(1) + ',' + (342 - p[1] / maxH * 30).toFixed(1)).join(' ');
+    el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.8}, eg);
+    sideElevDot = el('circle', {r: 3.4, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
+    const et = el('text', {x: 16, y: 310, fill: '#cfe3cf', 'font-size': 13}, eg);
+    et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
+    sideSlopeTx = el('text', {x: 108, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
+  }
   let zoomW = 80;
   function drawGrid() {
     const grid = document.getElementById('sim-zgrid');
@@ -278,6 +365,44 @@
       const grad = (elevAt(Math.min(lead.dist + 25, dist)) - elevAt(Math.max(lead.dist - 25, 0))) / 50 * 100;
       elevSlopeTx.textContent = Math.abs(grad) < 0.15 ? '平坦' :
         (grad > 0 ? '上り ' + grad.toFixed(1) + '%' : '下り ' + Math.abs(grad).toFixed(1) + '%');
+    }
+    // レースビュー描画
+    {
+      const camX = Math.max(-140, Math.min(lead.dist * PXM - 610, dist * PXM - 260));
+      gWorld.setAttribute('transform', `translate(${-camX} 0)`);
+      const order = [...st].sort((a, b) => a.lat - b.lat);
+      order.forEach(s2 => {
+        const se = sels[s2.no];
+        const sx = s2.dist * PXM - camX;
+        const sy = 252 - s2.lat * 5.2;
+        const sc = 2.55 + (s2.lat + 12) * 0.035;
+        const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
+        const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
+        const bob = still ? 0 : Math.sin(phase) * 1.6;
+        const pitch = still ? 0 : Math.sin(phase) * 2.2;
+        se.g.setAttribute('transform', `translate(${sx} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
+        const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
+        se.legF.setAttribute('transform', `rotate(${sw} 14 6)`);
+        se.legB.setAttribute('transform', `rotate(${sw2} -14 6)`);
+        se.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 13 6)`);
+        se.legB2.setAttribute('transform', `rotate(${sw * 0.85} -13 6)`);
+        se.tail.setAttribute('transform', `rotate(${still ? 0 : Math.sin(phase * 0.5) * 7} -24 -6)`);
+        se.g.style.display = (sx > -130 && sx < 1030) ? '' : 'none';
+      });
+      const lx = lead.dist * PXM - camX, ly = 252 - lead.lat * 5.2;
+      tagTx.textContent = lead.name;
+      const tw = lead.name.length * 18 + 22;
+      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 128);
+      tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
+      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 108);
+      if (sideElevDot) {
+        const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
+        const ey = 342 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 30;
+        sideElevDot.setAttribute('cx', ex); sideElevDot.setAttribute('cy', Math.max(316, ey));
+        const grad = (elevAt(Math.min(lead.dist + 25, dist)) - elevAt(Math.max(lead.dist - 25, 0))) / 50 * 100;
+        sideSlopeTx.textContent = Math.abs(grad) < 0.15 ? '平坦' :
+          (grad > 0 ? '上り ' + grad.toFixed(1) + '%' : '下り ' + Math.abs(grad).toFixed(1) + '%');
+      }
     }
     sorted.forEach((s, i) => {
       const elm = document.getElementById('sim-ord' + s.no);
