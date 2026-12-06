@@ -178,6 +178,10 @@
   buildWorld();
   drawSideGrid();
   const gSideHorses = el('g', {}, sideSvg);
+  const labIn = el('text', {x: 10, y: 208, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
+  labIn.textContent = '内';
+  const labOut = el('text', {x: 10, y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
+  labOut.textContent = '外';
   function buildSideHorse(h, hi) {
     const color = WAKU_COLORS[h.waku];
     const coat = COATS[hi % COATS.length];
@@ -295,6 +299,10 @@
       sorted = [...st].sort((x, y) => y.dist - x.dist);
     }
     const lead = sorted[0];
+    // ズーム連動：縦のレーン間隔も表示幅に連動させる（150m時は従来通り5.2px/m）。
+    // 上限9px/mで画面内に収める。足元が地面ライン（y≈357）に来るよう馬の大きさ分だけ持ち上げる。
+    const latPx = Math.min(5.2 * PXM / (850 / 150), 9);
+    const sideY = (lat, sc) => 252 + lat * latPx - (34 * sc - 24);
     st.forEach(s => {
       const sp = screenPt(pStart + s.dist, s.lat);
       els[s.no].c.setAttribute('cx', sp.x); els[s.no].c.setAttribute('cy', sp.y);
@@ -314,8 +322,8 @@
       order.forEach(s2 => {
         const se = sels[s2.no];
         const sx = s2.dist * PXM - camX;
-        const sy = 252 - s2.lat * 5.2;
         const sc = PXM * 0.117 + (s2.lat + 12) * 0.004;
+        const sy = sideY(s2.lat, sc);
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
@@ -329,7 +337,8 @@
         se.tail.setAttribute('transform', `rotate(${still ? 0 : Math.sin(phase * 0.5) * 7} -24 -6)`);
         se.g.style.display = (sx > -220 && sx < 1120) ? '' : 'none';
       });
-      const lx = lead.dist * PXM - camX, ly = 252 - lead.lat * 5.2;
+      const leadSc = PXM * 0.117 + (lead.lat + 12) * 0.004;
+      const lx = lead.dist * PXM - camX, ly = sideY(lead.lat, leadSc);
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
       tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 128);
