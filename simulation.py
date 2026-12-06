@@ -214,7 +214,7 @@ def _elev_height(remaining, hills):
 
 
 def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
-                straight_m=None):
+                straight_m=None, win_rates=None):
     """代表試行の連続軌跡（sim_traj の一般化）。
     first_corner_m までは外枠ロス、残り600mからは切れ味勝負。"""
     dist_total = float(distance)
@@ -243,6 +243,8 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
         blocked = {h["no"]: 0 for h in horses}
         frames, frame_times = [], []
         finished = {}
+        finish_elapsed = {}
+        t1000 = None
         elapsed = {h["no"]: 0.0 for h in horses}
         t_last3f = {}
         last3f_start = dist_total - 600
@@ -312,8 +314,15 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
                 if dist[no] >= dist_total and no not in finished:
                     xfrac = (dist_total - prev_dist) / (STEP_M * v)
                     finished[no] = t + xfrac
+                    finish_elapsed[no] = elapsed[no] - max(
+                        0.0, dist[no] - dist_total) / (BASE_SPEED * v)
                     if no not in t_last3f:
                         t_last3f[no] = elapsed[no]
+            if t1000 is None:
+                lead_no = max(dist, key=lambda no: dist[no])
+                if dist[lead_no] >= 1000.0:
+                    t1000 = elapsed[lead_no] - max(
+                        0.0, dist[lead_no] - 1000.0) / (BASE_SPEED * spd[lead_no])
             if t % 2 == 0 or len(finished) == len(horses):
                 order = sorted(dist, key=lambda no: -dist[no])
                 rank = {no: i for i, no in enumerate(order)}
@@ -330,7 +339,13 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
         last3f = {no: round(elapsed[no] - t_last3f[no], 1)
                   for no in finish_order if no in t_last3f}
         win_frame = finished[finish_order[0]] / 2.0
-        return dist_score, frames, finish_order, last3f, frame_times, win_frame
+        race_times = {
+            "total": round(finish_elapsed[finish_order[0]], 1),
+            "pass1000": round(t1000, 1) if t1000 is not None else None,
+            "winner_last3f": last3f.get(finish_order[0]),
+        }
+        return (dist_score, frames, finish_order, last3f, frame_times,
+                win_frame, race_times)
 
     best = None
     for seed in range(TRAJ_SEEDS):
@@ -338,7 +353,29 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
         res = one_run(rng)
         if best is None or res[0] < best[0]:
             best = res
-    _, frames, finish_order, last3f, frame_times, win_frame = best
+    (_, frames, finish_order, last3f, frame_times, win_frame,
+     race_times) = best
+
+    # 勝ち馬シナリオ: 集計勝率5%以上の馬について、その馬が勝つ試行も探す
+    scenarios = {}
+    if win_rates:
+        cands = sorted((no for no, r in win_rates.items() if r >= 0.05),
+                       key=lambda no: -win_rates[no])
+        for ci, target in enumerate(cands):
+            if target == finish_order[0] or len(scenarios) >= 4:
+                continue
+            sbest = None
+            for i in range(150):
+                rng = random.Random(5000 + ci * 1000 + i)
+                res = one_run(rng)
+                if res[2][0] == target and (sbest is None or res[0] < sbest[0]):
+                    sbest = res
+            if sbest is not None:
+                scenarios[target] = {
+                    "frames": sbest[1], "times": sbest[4],
+                    "win_frame": sbest[5], "finish_order": sbest[2],
+                    "last3f": sbest[3], "race_times": sbest[6],
+                }
     hills = hills or []
     step = 25.0
     elev_profile = []
@@ -351,6 +388,10 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
         elev_profile.append([dist_total,
                              round(_elev_height(0.0, hills), 2)])
     heights = [p[1] for p in elev_profile]
+    for sc in scenarios.values():
+        sc["elev_profile"] = elev_profile
+        sc["elev_diff_m"] = round(max(heights) - min(heights), 1) if heights else 0.0
+        sc["hills"] = hills
     return {
         "distance": dist_total,
         "horses": [{"no": h["no"], "name": h["name"], "waku": h["waku"]}
@@ -360,6 +401,8 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
         "win_frame": win_frame,
         "finish_order": finish_order,
         "last3f": last3f,
+        "race_times": race_times,
+        "scenarios": scenarios,
         "frame_step_m": STEP_M * 2,
         "hills": hills,
         "elev_profile": elev_profile,
@@ -429,7 +472,8 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                 horses, exp_rank, course["distance_m"],
                 course.get("start_to_first_corner_m"), squeeze,
                 hills=_hills_for_trajectory(course, course["distance_m"]),
-                straight_m=course.get("final_straight_m"))
+                straight_m=course.get("final_straight_m"),
+                win_rates={no: wins[no] / N_RUNS for no in wins})
             trajectory["lap_m"] = course["lap_m"]
             trajectory["final_straight_m"] = course["final_straight_m"]
             trajectory["direction"] = course.get("direction", "left")
