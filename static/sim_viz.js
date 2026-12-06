@@ -219,45 +219,52 @@
   function buildSideHorse(h, hi) {
     const g = el('g', {}, sideSvg);
     const coat = COATS[hi % COATS.length];
-    const dark = shade(coat, 0.62), mid = shade(coat, 0.8);
+    const dark = shade(coat, 0.62), mid = shade(coat, 0.82);
     const silk = WAKU_COLORS[h.waku] || '#888';
     function leg(pivotX, pivotY, colr) {
       const lg = el('g', {transform: `translate(${pivotX} ${pivotY})`}, g);
-      el('line', {x1: 0, y1: 0, x2: 1.5, y2: 13, stroke: colr, 'stroke-width': 5.6, 'stroke-linecap': 'round'}, lg);
-      el('line', {x1: 1.5, y1: 13, x2: 0.5, y2: 25, stroke: colr, 'stroke-width': 3.4, 'stroke-linecap': 'round'}, lg);
-      el('rect', {x: -1.5, y: 24.5, width: 6.5, height: 3.2, rx: 1.2, fill: '#241a12'}, lg);
+      el('line', {x1: 0, y1: 0, x2: 0.8, y2: 8, stroke: colr, 'stroke-width': 6, 'stroke-linecap': 'round'}, lg);
+      el('line', {x1: 0.8, y1: 8, x2: 0.2, y2: 15, stroke: colr, 'stroke-width': 4.2, 'stroke-linecap': 'round'}, lg);
+      el('rect', {x: -2, y: 14.5, width: 7, height: 3.4, rx: 1.4, fill: '#241a12'}, lg);
       return lg;
     }
-    const legB2 = leg(-13, 5, dark), legF2 = leg(11, 5, dark);
-    // 尾（付け根が原点）
-    const tail = el('g', {transform: 'translate(-24 -6)'}, g);
-    el('path', {d: 'M0 0 q-7 8 -8 20 q-0.5 8 2.5 13 q-5 -16 -2 -26 q1.5 -6 8 -7 z', fill: '#2e2119'}, tail);
-    // 体幹
-    el('path', {d: 'M-27 -7 Q-14 -13 4 -12 Q22 -12 28 -6 Q33 1 27 7 Q12 13 -8 11 Q-24 9 -28 2 Q-30 -3 -27 -7 Z', fill: coat}, g);
-    el('path', {d: 'M-24 4 Q0 11 24 5 Q12 12 -8 11 Q-20 9 -24 4 Z', fill: mid, opacity: 0.55}, g);
-    el('ellipse', {cx: -19, cy: -1, rx: 8.5, ry: 7.5, fill: mid, opacity: 0.5}, g);
-    // 首と頭
-    el('path', {d: 'M16 -10 Q26 -22 34 -28 Q38 -30 40 -26 L38 -12 Q30 -2 20 0 Q14 -4 16 -10 Z', fill: coat}, g);
-    el('path', {d: 'M34 -28 Q44 -30 52 -24 L55 -19 Q55 -15 50 -14.5 L40 -16 Q34 -20 34 -28 Z', fill: coat}, g);
-    el('path', {d: 'M36 -29 l1.5 -6 l3.5 4.5 z', fill: coat}, g);
-    el('path', {d: 'M33 -27 Q26 -18 20 -8 Q28 -20 36 -25 Z', fill: '#2e2119', opacity: 0.85}, g);
-    el('circle', {cx: 44, cy: -22, r: 1.5, fill: '#14100c'}, g);
-    el('circle', {cx: 52.5, cy: -17.5, r: 1.1, fill: '#14100c'}, g);
-    // ゼッケン（騎手の手より下）
-    el('rect', {x: -5, y: 0.5, width: 21, height: 14.5, rx: 2, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.7}, g);
-    const num = el('text', {x: 5.5, y: 12.3, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
+    const legB2 = leg(-11, 14, dark), legF2 = leg(8, 14.5, dark);
+    // 尾
+    const tail = el('g', {transform: 'translate(-23 -4)'}, g);
+    el('path', {d: 'M0 0 q-8 6 -9 16 q-0.5 7 2 11 q-4 -13 -1.5 -22 q1 -5 7.5 -5 z', fill: '#2e2119'}, tail);
+    // 丸い体
+    el('ellipse', {cx: -2, cy: 1, rx: 24, ry: 17.5, fill: coat}, g);
+    el('ellipse', {cx: -4, cy: 8, rx: 17, ry: 9, fill: mid, opacity: 0.5}, g);
+    // ゼッケン
+    el('rect', {x: -9, y: -3, width: 23, height: 16, rx: 3, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.8}, g);
+    const num = el('text', {x: 2.5, y: 10.5, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#222'}, g);
     num.textContent = h.no;
-    // 騎手（前傾・鐙）
-    el('path', {d: 'M-2 -8 L10 -20 Q13 -23 16 -20 L14 -12 L4 -4 Z', fill: silk}, g);
-    el('path', {d: 'M12 -19 L30 -13 L31.5 -10.5 L13 -14.5 Z', fill: silk}, g);
-    el('line', {x1: 30, y1: -12, x2: 47, y2: -17.5, stroke: '#3a2c1c', 'stroke-width': 1.6}, g);
-    el('path', {d: 'M0 -6 L8 2 L6.5 12 L3 12 L3.5 3 L-3 -3 Z', fill: '#e8e4da'}, g);
-    el('rect', {x: 2.2, y: 10.5, width: 3.4, height: 6.5, rx: 1.2, fill: '#1c1c1c', transform: 'rotate(8 4 13)'}, g);
-    el('circle', {cx: 13.5, cy: -24.5, r: 5.2, fill: '#e8b48c'}, g);
-    el('path', {d: 'M8 -26 a5.6 5.6 0 0 1 11 -1.5 l1.8 1.8 l-13.5 0.6 z', fill: silk}, g);
-    const legFe = leg(17, 4, coat), legBe = leg(-18, 4, coat);
-    return {g, legF: {el: legFe, x: 17, y: 4}, legB: {el: legBe, x: -18, y: 4},
-            legF2: {el: legF2, x: 11, y: 5}, legB2: {el: legB2, x: -13, y: 5},
+    // 騎手（小さめ・ちょこんと）
+    el('path', {d: 'M-6 -12 L4 -21 Q7 -23.5 9.5 -21 L8 -14 L-1 -8 Z', fill: silk}, g);
+    el('path', {d: 'M7 -20 L20 -15 L21 -12.5 L8 -16 Z', fill: silk}, g);
+    el('line', {x1: 20, y1: -14, x2: 30, y2: -15, stroke: '#3a2c1c', 'stroke-width': 1.5}, g);
+    el('path', {d: 'M-3 -9 L3 -2 L2 6 L-0.5 6 L-0.5 -1 L-5.5 -6 Z', fill: '#e8e4da'}, g);
+    el('rect', {x: -1.2, y: 5, width: 3.2, height: 5.5, rx: 1.1, fill: '#1c1c1c', transform: 'rotate(8 0.4 8)'}, g);
+    el('circle', {cx: 6.5, cy: -25, r: 4.8, fill: '#e8b48c'}, g);
+    el('path', {d: 'M1.5 -26.5 a5.2 5.2 0 0 1 10.5 -1 l1.6 1.6 l-12.5 0.5 z', fill: silk}, g);
+    // 大きな頭
+    el('path', {d: 'M14 -24 l-1 -7.5 l5 4.5 z', fill: coat}, g);
+    el('path', {d: 'M22 -26 l1 -7.5 l4.5 5 z', fill: coat}, g);
+    el('path', {d: 'M13 -27 q4 -5 8 -1 q4 -4 7 0 q-7 3 -15 0 z', fill: '#2e2119'}, g);
+    el('circle', {cx: 24, cy: -13, r: 13, fill: coat}, g);
+    el('ellipse', {cx: 34.5, cy: -7.5, rx: 8, ry: 6.4, fill: '#d9b48f'}, g);
+    el('circle', {cx: 37.5, cy: -8.5, r: 1.2, fill: '#5a4632'}, g);
+    el('circle', {cx: 33, cy: -5.5, r: 1, fill: '#5a4632'}, g);
+    el('path', {d: 'M13 -18 q10 7 24 3', stroke: '#241a12', 'stroke-width': 2.6, fill: 'none'}, g);
+    el('path', {d: 'M29 -25 q1 8 -1.5 14', stroke: '#241a12', 'stroke-width': 2.2, fill: 'none'}, g);
+    el('circle', {cx: 26, cy: -16, r: 3.4, fill: '#fff'}, g);
+    el('circle', {cx: 26.8, cy: -16, r: 2.1, fill: '#14100c'}, g);
+    el('circle', {cx: 27.6, cy: -17, r: 0.8, fill: '#fff'}, g);
+    el('circle', {cx: 18.5, cy: -8, r: 2.6, fill: '#f2a0a0', opacity: 0.65}, g);
+    el('path', {d: 'M16 -24 Q21 -30 27 -25 Q22 -27.5 16 -24 Z', fill: mid, opacity: 0.6}, g);
+    const legFe = leg(15, 13.5, coat), legBe = leg(-17, 13.5, coat);
+    return {g, legF: {el: legFe, x: 15, y: 13.5}, legB: {el: legBe, x: -17, y: 13.5},
+            legF2: {el: legF2, x: 8, y: 14.5}, legB2: {el: legB2, x: -11, y: 14},
             tail: {el: tail}, phaseOff: hi * 0.9};
   }
   const sels = {};
