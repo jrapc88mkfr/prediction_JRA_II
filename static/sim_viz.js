@@ -61,7 +61,7 @@
       const pt = ptAt(p);
       let x = flip ? W - pt.x : pt.x, y = pt.y;
       const ox = x - cx, oy = y - cy, m = Math.hypot(ox, oy) || 1;
-      const t = el('text', {x: x + ox / m * 34, y: y + oy / m * 34 + 4, 'text-anchor': 'middle',
+      const t = el('text', {x: Math.max(46, Math.min(854, x - ox / m * 36)), y: y - oy / m * 36 + 4, 'text-anchor': 'middle',
         fill: '#9fb0c0', 'font-size': 12.5}, svg);
       t.textContent = label;
     });
@@ -445,7 +445,8 @@
     // チェイスビュー描画
     if (chaseSvg) {
       while (gRoad.firstChild) gRoad.removeChild(gRoad.firstChild);
-      const camP = pStart + lead.dist;
+      const camPos = lead.dist - 118;
+      const camP = pStart + camPos;
       const ptsL = [], ptsR = [], railIn = [], railOut = [];
       for (let d = 0; d <= 115; d += 9.2) {
         const off = centerOff(camP, d) * 16 * persp(d);
@@ -457,20 +458,20 @@
         fill: T.surface === 'ダート' ? '#c8a06a' : '#79b264'}, gRoad);
       el('polyline', {points: railIn.join(' '), fill: 'none', stroke: '#eef3f7', 'stroke-width': 2.4}, gRoad);
       el('polyline', {points: railOut.join(' '), fill: 'none', stroke: '#d7dfe6', 'stroke-width': 1.6}, gRoad);
-      const remainC = dist - lead.dist;
-      if (remainC < 105) {
-        const d = remainC + 12, off = centerOff(camP, d) * 16 * persp(d);
+      const remainC = dist - camPos;
+      if (remainC < 118) {
+        const d = remainC, off = centerOff(camP, d) * 16 * persp(d);
         const gx = 450 + off, gy = yGround(d), gs = persp(d);
         el('rect', {x: gx - 4 * gs, y: gy - 120 * gs, width: 8 * gs, height: 120 * gs, fill: '#2b5fc7'}, gRoad);
         const gt = el('text', {x: gx, y: gy - 126 * gs, 'text-anchor': 'middle', fill: '#fff',
           'font-size': Math.max(9, 30 * gs), 'font-weight': 'bold'}, gRoad);
         gt.textContent = 'ゴール';
       }
-      const sortedC = [...st].sort((a, b) => a.dist - b.dist);
+      const sortedC = [...st].sort((a, b) => b.dist - a.dist);
       sortedC.forEach(s2 => {
         const ce = cels[s2.no];
-        const d = (lead.dist - s2.dist) + 12;
-        if (d > 118) { ce.g.style.display = 'none'; return; }
+        const d = s2.dist - camPos;
+        if (d < 2 || d > 118) { ce.g.style.display = 'none'; return; }
         ce.g.style.display = '';
         const p = persp(d);
         const sx = 450 + (centerOff(camP, d) + s2.lat * 1.05) * 16 * p;
