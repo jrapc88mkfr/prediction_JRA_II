@@ -4,7 +4,7 @@
 (function () {
   const SIM = window.SIM_DATA;
   if (!SIM || !SIM.trajectory) return;
-  const T = SIM.trajectory;
+  let T = SIM.trajectory;
   const WAKU_COLORS = {1: "#f5f5f5", 2: "#222222", 3: "#e03a3a", 4: "#2b5fc7",
                        5: "#f2c41c", 6: "#2e9e4f", 7: "#f07d1c", 8: "#ef7fa8"};
   const WAKU_TEXT = {1: "#222", 2: "#fff", 3: "#fff", 4: "#fff",
@@ -296,15 +296,21 @@
   });
   const nameOf = {};
   T.horses.forEach(h => { nameOf[h.no] = h.name; });
-  document.getElementById('sim-finish-note').textContent =
-    'この試行の着順（上位5頭）：' +
-    T.finish_order.slice(0, 5).map(n => `${n} ${nameOf[n]}`).join(' → ');
 
   // ---- 再生ロジック（試走版プレイヤーと同じ） ----
-  const NF = T.frames.length;
-  const TIMES = T.times.slice();
-  for (let i = 1; i < TIMES.length; i++) TIMES[i] = Math.max(TIMES[i], TIMES[i - 1]);
-  const STEP_T = TIMES.length > 1 ? TIMES[TIMES.length - 1] - TIMES[TIMES.length - 2] : 0.1;
+  let NF = 0, TIMES = [], STEP_T = 0.1, T_END = 0, T_PLAY_END = 0;
+  function loadTraj(traj) {
+    T = traj;
+    NF = T.frames.length;
+    TIMES = T.times.slice();
+    for (let i = 1; i < TIMES.length; i++) TIMES[i] = Math.max(TIMES[i], TIMES[i - 1]);
+    STEP_T = TIMES.length > 1 ? TIMES[TIMES.length - 1] - TIMES[TIMES.length - 2] : 0.1;
+    T_END = timeAtFrame(T.win_frame);
+    T_PLAY_END = T_END;
+    document.getElementById('sim-finish-note').textContent =
+      'この試行の着順（上位5頭）：' +
+      T.finish_order.slice(0, 5).map(n => `${n} ${nameOf[n]}`).join(' → ');
+  }
   function timeAtFrame(f) {
     if (f > TIMES.length - 1) return TIMES[TIMES.length - 1] + (f - (TIMES.length - 1)) * STEP_T;
     const i = Math.max(0, Math.min(Math.floor(f), TIMES.length - 2)), k = f - i;
@@ -317,11 +323,40 @@
     const i = Math.max(1, lo), t1 = TIMES[i - 1], t2 = TIMES[i];
     return (i - 1) + (t - t1) / Math.max(t2 - t1, 0.001);
   }
-  const T_END = timeAtFrame(T.win_frame);
-  const T_PLAY_END = T_END;  // 1着がゴールした時点で止める（最終順位の表示を乱さない）
   const DUR = Math.min(40, Math.max(10, dist * 22 / 2400));
   let raceT = 0, ft = 0, playing = false, speed = 1, lastTs = null;
   let lap1000 = null, lapL3 = null;
+  loadTraj(SIM.trajectory);
+  // 勝ち馬シナリオの切り替え
+  {
+    const box = document.getElementById('sim-scenarios');
+    const scn = (SIM.trajectory && SIM.trajectory.scenarios) || {};
+    const keys = Object.keys(scn);
+    if (box && keys.length) {
+      const lab = document.createElement('span');
+      lab.textContent = '勝ち馬シナリオ：';
+      lab.style.cssText = 'font-size:13px;color:#9fb0c0;margin-right:6px;';
+      box.appendChild(lab);
+      const mk = (label, traj) => {
+        const b = document.createElement('button');
+        b.className = 'sim-scbtn' + (traj === SIM.trajectory ? ' on' : '');
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          box.querySelectorAll('.sim-scbtn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          loadTraj(traj);
+          raceT = 0; ft = 0; lap1000 = null; lapL3 = null;
+          playing = false;
+          document.getElementById('sim-play').textContent = '▶ 再生';
+          render(0);
+        });
+        box.appendChild(b);
+      };
+      mk('代表試行', SIM.trajectory);
+      keys.forEach(k => mk(`${k} ${nameOf[k]} が勝つ展開`, Object.assign(
+        {horses: SIM.trajectory.horses, distance: SIM.trajectory.distance}, scn[k])));
+    }
+  }
   function frameAt(f) {
     if (f > NF - 1) {
       // ゴール後の余韻：最終フレームの速度から指数減衰で流す（きゅっと止めない）
@@ -513,9 +548,12 @@
       const top3 = T.finish_order.slice(0, 3)
         .map((no, i) => (i + 1) + '着 ' + no + ' ' + nameOf[no]).join('／');
       const l3 = T.last3f[wno];
+      const fmtT = t => t == null ? '-' : Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
+      const rt2 = T.race_times || {};
       res.innerHTML = '🏆 1着 ' + wno + ' ' + nameOf[wno] +
         (l3 ? `（上がり3F 約${l3}秒）` : '') +
-        `<br><span style="font-size:14px;font-weight:normal;">${top3}</span>`;
+        `<br><span style="font-size:14px;font-weight:normal;">${top3}</span>` +
+        (rt2.total ? `<br><span style="font-size:13.5px;font-weight:normal;">勝ち時計 ${fmtT(rt2.total)} ／ 1000m通過 ${fmtT(rt2.pass1000)} ／ 勝ち馬の上がり3F ${rt2.winner_last3f != null ? rt2.winner_last3f.toFixed(1) + '秒' : '-'}</span>` : '');
       res.style.display = 'block';
       els[wno].c.setAttribute('stroke', '#d4af37');
       els[wno].c.setAttribute('stroke-width', '3.5');
