@@ -463,7 +463,7 @@
     // チェイスビュー描画
     if (chaseSvg) {
       while (gRoad.firstChild) gRoad.removeChild(gRoad.firstChild);
-      const camPos = lead.dist - 118;
+      const camPos = Math.max(lead.dist - 100, -8);
       const camP = pStart + camPos;
       const ptsL = [], ptsR = [], railIn = [], railOut = [];
       for (let d = 0; d <= 115; d += 9.2) {
