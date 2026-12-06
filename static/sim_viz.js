@@ -375,7 +375,7 @@
         const se = sels[s2.no];
         const sx = s2.dist * PXM - camX;
         const sy = 252 - s2.lat * 5.2;
-        const sc = 2.55 + (s2.lat + 12) * 0.035;
+        const sc = 1.12 + (s2.lat + 12) * 0.012;
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
@@ -392,9 +392,9 @@
       const lx = lead.dist * PXM - camX, ly = 252 - lead.lat * 5.2;
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
-      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 128);
+      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 92);
       tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
-      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 108);
+      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 72);
       if (sideElevDot) {
         const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
         const ey = 342 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 30;
