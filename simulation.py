@@ -233,6 +233,8 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
                for h in horses}
         lat_want = {h["no"]: -7.0 + (1.0 - h["front_idx"]) * 6.0
                     + rng.uniform(-1.5, 1.5) for h in horses}
+        lat_base = dict(lat_want)
+        evade = {h["no"]: 0.0 for h in horses}
         spd = {h["no"]: 1.0 for h in horses}
         blocked = {h["no"]: 0 for h in horses}
         frames, frame_times = [], []
@@ -281,11 +283,12 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
                             not (0 < dist[o["no"]] - dist[no] < 9.0
                                  and abs((lat[no] - 4.5) - lat[o["no"]]) < 3.5)
                             for o in horses if o["no"] != no)
-                        lat_want[no] = (max(-10.0, lat[no] - 4.5) if inward_free
-                                        else min(10.0, lat[no] + 4.5))
+                        evade[no] = (-4.5 if inward_free else 4.5)
                         blocked[no] = 0
                 else:
                     blocked[no] = 0
+                    evade[no] *= 0.97  # 詰まりが解ければ元の希望レーンへ戻る
+                lat_want[no] = max(-9.0, min(9.0, lat_base[no] + evade[no]))
                 v *= 1.0 + rng.gauss(0, 0.004)
                 spd[no] = v
                 prev_dist = dist[no]
