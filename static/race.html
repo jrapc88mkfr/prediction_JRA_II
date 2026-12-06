@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>{{ race.race_name }}｜3ハロンVII</title>
+{% if inline_css %}<style>{{ inline_css }}</style>{% else %}<link rel="stylesheet" href="{{ static_prefix }}style.css">{% endif %}
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 一覧画面 ============ -->
+  <div id="screen-list">
+    <div class="race-topbar">
+      <a class="btn-pixel ghost" href="{{ index_href }}">←レース選択</a>
+      <div class="race-title">{{ race.date }}_{{ race.course }}{{ race.distance }}　{{ race.race_name }}</div>
+      <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
+    </div>
+
+    <div class="horse-cards">
+      <div class="hc-legend">
+        <span>印</span><span>馬名</span><span>オッズ／馬齢／脚質／鞍上</span>
+      </div>
+      {% for h in horses %}
+      <div class="h-card {{ 'h-odd' if loop.index0 % 2 == 0 else 'h-even' }}"
+           data-no="{{ h.no }}"
+           data-odds="{{ h.odds_val if h.odds_val is not none else 9999 }}"
+           data-index="{{ h.index if h.index is not none else 0 }}"
+           onclick="showDetail({{ h.no }})">
+        <div class="hc-row1">
+          <span class="mark-cell {{ h.mark_class }}">{{ h.mark }}</span>
+          <span class="hc-name">
+            <span class="no">{{ h.no }}</span><span class="nm">{{ h.name }}</span>
+          </span>
+          <span class="hc-odds {{ h.odds_class }}">{{ h.odds_disp }}</span>
+          <span class="hc-age c-white">{{ h.sex }}</span>
+          <span class="hc-style {{ h.style_class }}">{{ h.style }}</span>
+          <span class="hc-jockey c-white">{{ h.jockey }}</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx {{ h.index_class }}">{{ h.index_disp }}</span>
+          <span class="l2-bar-track"><span class="l2-bar {{ h.index_class }}" style="width:{{ h.index_bar_pct }}%"></span></span>
+          <span class="l2-weight">{{ h.weight }}</span>
+          {% if h.prev_comment %}<span class="l2-comment"><i>前コメ</i>{{ h.prev_comment }}</span>{% endif %}
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="{{ h.prev1_class }}">{{ h.prev1 }}</b></span>
+          <span><i>前々</i><b class="{{ h.prev2_class }}">{{ h.prev2 }}</b></span>
+          <span><i>3走</i><b class="{{ h.prev3_class }}">{{ h.prev3 }}</b></span>
+          <span><i>上3F</i><b class="{{ h.last3f_class }}">{{ h.last3f }}</b></span>
+          <span><i>調1F</i><b class="{{ h.train1f_class }}">{{ h.train1f }}</b></span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if race.get('course_info') or waku %}
+    <section class="ci-panel">
+      <p class="pace-title">コース・馬場情報</p>
+      {% set ci = race.get('course_info') or {} %}
+      {% if ci %}
+      <div class="ci-body">
+        {% if ci.get('使用コース') %}
+        <p><b>使用コース</b>　{{ ci.get('使用コース') }}コース{% if ci.get('使用コース備考') %}（{{ ci.get('使用コース備考') }}）{% endif %}</p>
+        {% endif %}
+        {% if ci.get('芝の状態') %}
+        <p><b>芝の状態</b>　{{ ci.get('芝の状態') }}</p>
+        {% endif %}
+        {% if ci.get('芝馬場状態') %}
+        <p><b>馬場状態</b>　芝：{{ ci.get('芝馬場状態') }}／ダート：{{ ci.get('ダート馬場状態') }}{% if ci.get('馬場状態基準') %}（{{ ci.get('馬場状態基準') }}時点）{% endif %}</p>
+        {% endif %}
+        {% if ci.get('含水率') %}
+        <p><b>含水率</b>　芝 ゴール前{{ ci.get('含水率').get('芝', {}).get('ゴール前') }}%・4コーナー{{ ci.get('含水率').get('芝', {}).get('4コーナー') }}%／ダート ゴール前{{ ci.get('含水率').get('ダート', {}).get('ゴール前') }}%・4コーナー{{ ci.get('含水率').get('ダート', {}).get('4コーナー') }}%</p>
+        {% endif %}
+        {% if ci.get('芝丈') %}
+        <p><b>芝丈</b>　野芝 {{ ci.get('芝丈').get('野芝', '') | replace('から', '〜') }}cm／洋芝 {{ ci.get('芝丈').get('洋芝', '') | replace('から', '〜') }}cm</p>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if waku %}
+      <p class="ci-sub">枠順の有利不利（{{ waku_key }}・公表統計の長期平均）</p>
+      <table class="ci-table">
+        <tr><th>枠</th>{% for n in range(1, 9) %}<th>{{ n }}</th>{% endfor %}</tr>
+        <tr><td>複勝率%</td>{% for n in range(1, 9) %}{% set f = waku.get(n|string) %}<td>{{ ('%.1f' % f.get('複勝率')) if f else '-' }}</td>{% endfor %}</tr>
+        <tr><td>偏差</td>{% for n in range(1, 9) %}{% set f = waku.get(n|string) %}<td class="{{ 'ci-plus' if f and f.get('複勝率偏差', 0) > 0 else ('ci-minus' if f and f.get('複勝率偏差', 0) < 0 else '') }}">{{ ('%+.1f' % f.get('複勝率偏差')) if f else '-' }}</td>{% endfor %}</tr>
+      </table>
+      <p class="ci-note">偏差は全枠平均との差（ポイント）。集計 {{ waku_total }}頭。</p>
+      {% endif %}
+    </section>
+    <style>
+      .ci-panel { background: var(--c0-black); border-top: 1px solid var(--c5-gray); border-bottom: 1px solid var(--c5-gray); padding: 14px 16px 18px; font-family: var(--font-ui); }
+      .ci-panel .pace-title { color: var(--c10-yellow); font-family: var(--font-pixel); font-size: 1.05rem; margin: 0 0 10px; }
+      .ci-body p { color: var(--c7-white); font-size: 0.92rem; line-height: 1.8; margin: 0 0 4px; }
+      .ci-body b { color: var(--c10-yellow); font-weight: normal; }
+      .ci-sub { color: var(--c7-white); font-size: 0.92rem; margin: 12px 0 6px; }
+      .ci-table { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 0.88rem; }
+      .ci-table th, .ci-table td { border: 1px solid var(--c5-gray); padding: 4px 2px; text-align: center; color: var(--c7-white); }
+      .ci-table th { color: var(--c10-yellow); font-weight: normal; }
+      .ci-plus { color: #ff9d9d; }
+      .ci-minus { color: #9db8ff; }
+      .ci-note { color: var(--c5-gray); font-size: 0.8rem; margin: 6px 0 0; }
+    </style>
+    {% endif %}
+
+    <section class="pace-panel">
+      <p class="pace-title">展開予想</p>
+      <p class="pace-body">{{ pace_forecast }}</p>
+    </section>
+
+    {% if race.get('simulation') %}
+    {% set sim = race.get('simulation') %}
+    <section class="sim-panel">
+      <p class="pace-title">シミュレーション版（並行記録）</p>
+      <p class="sim-note">凍結パラメータで{{ sim.n_runs }}回試走した集計です。公式予想とは別の並行記録で、買い目予想には使っていません。{% if sim.course_key %}　コース：{{ sim.course_key }}（序盤の外枠ロス係数 {{ sim.squeeze_factor }}）{% endif %}</p>
+      {% if sim.ana_flag %}
+      <p class="sim-ana">🚩 穴フラグ：{{ sim.ana_flag.no }} {{ sim.ana_flag.name }}（シミュレーション1位が、公式・勝率計算版・変更候補版いずれの上位4頭にも入っていません）</p>
+      {% endif %}
+      <table class="ci-table sim-table">
+        <tr><th>順位</th><th>馬番</th><th>馬名</th><th>勝率</th><th>複勝率</th><th>期待着順</th><th>勝率計算版</th></tr>
+        {% for h in sim.horses %}
+        <tr><td>{{ loop.index }}</td><td>{{ h.no }}</td><td style="text-align:left">{{ h.name }}</td><td>{{ (h.win_rate * 100) | round(1) }}%</td><td>{{ (h.place_rate * 100) | round(1) }}%</td><td>{{ h.exp_rank }}</td><td>{{ (h.win_prob_model * 100) | round(1) }}%</td></tr>
+        {% endfor %}
+      </table>
+      {% if sim.trajectory %}
+      <div id="sim-hud">残り <b id="sim-remain">-</b>m ／ 先頭：<b id="sim-leader">-</b> ／ <b id="sim-phase">序盤</b> ／ ⏱ <b id="sim-clock">0:00.0</b></div>
+      <div id="sim-lapmsg"></div>
+      <div>
+        <button id="sim-play" class="sim-btn">▶ 再生</button>
+        <button id="sim-spd" class="sim-btn sub">速度 ×1</button>
+        <button id="sim-rst" class="sim-btn sub">最初から</button>
+      </div>
+      <input type="range" id="sim-scrub" min="0" max="1000" value="0">
+      <div id="sim-result"></div>
+      <p class="sim-subtitle">レースビュー（先頭を追う横スクロール）</p>
+      <div>
+        <button class="sim-sbtn" data-w="40">40m</button>
+        <button class="sim-sbtn" data-w="80">80m</button>
+        <button class="sim-sbtn on" data-w="150">150m</button>
+        <span class="sim-note">表示幅（先頭を追跡）。縦の位置は内・外を表します</span>
+      </div>
+      <svg id="sim-side" viewBox="0 0 900 360" style="width:100%;max-width:760px;display:block;background:#16202a;border-radius:8px;margin-top:6px;"></svg>
+      <svg id="sim-track" viewBox="0 0 900 400" style="width:100%;max-width:760px;display:block;"></svg>
+      <div id="sim-orders"></div>
+      <p class="sim-note" id="sim-finish-note"></p>
+      <script>window.SIM_DATA = {{ sim | tojson | safe }};</script>
+      <script src="{{ static_prefix }}sim_viz.js"></script>
+      {% endif %}
+    </section>
+    <style>
+      .sim-panel { margin: 18px 0; }
+      .sim-note { color: var(--c5-gray); font-size: 0.82rem; line-height: 1.6; }
+      .sim-ana { color: #ff9d9d; font-size: 0.95rem; }
+      .sim-table { margin: 8px 0 14px; }
+      .sim-table td { color: var(--c7-white); }
+      #sim-hud { font-size: 0.95rem; margin: 10px 0 4px; color: var(--c7-white); }
+      #sim-lapmsg { font-size: 0.9rem; color: var(--c10-yellow); min-height: 1.2em; }
+      .sim-btn { font-size: 0.95rem; padding: 7px 14px; border-radius: 8px; border: 0; background: #2e9e4f; color: #fff; cursor: pointer; margin: 6px 6px 6px 0; }
+      .sim-btn.sub { background: #33404c; }
+      .sim-sbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin-right: 6px; }
+      .sim-sbtn.on { background: #2e9e4f; }
+      .sim-zbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin-right: 6px; }
+      .sim-zbtn.on { background: #2e9e4f; }
+      #sim-scrub { width: min(560px, 90%); }
+      #sim-result { display: none; font-size: 1.15rem; font-weight: bold; background: #2a3644; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 14px; margin: 12px 0; line-height: 1.7; color: var(--c7-white); }
+      .sim-subtitle { color: var(--c10-yellow); font-family: var(--font-pixel); font-size: 1.0rem; margin: 14px 0 6px; }
+      #sim-orders { min-width: 210px; font-size: 0.88rem; display: grid; grid-auto-flow: column; gap: 1px 18px; margin-top: 10px; color: var(--c7-white); }
+      #sim-orders .ord { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
+      #sim-orders .rk { display: inline-block; width: 22px; color: #9fb0c0; }
+      #sim-orders .chip { display: inline-block; width: 28px; text-align: center; border-radius: 4px; font-weight: bold; font-size: 0.95rem; padding: 1px 0; }
+      #sim-zoom { background: #16202a; border-radius: 8px; }
+      #sim-zoom text, #sim-track text { user-select: none; }
+    </style>
+    {% endif %}
+
+    {% if race.betting_formation and race.betting_formation.sanrenpuku %}
+    <section class="bet-panel">
+      <p class="bet-title">
+        買い目予想（想定）
+        {% if race.race_shape and race.race_shape.label and race.race_shape.label != '判定不能' %}
+        <span class="idx-shape shape-{{ race.race_shape_class }}">{{ race.race_shape.label }}</span>
+        {% endif %}
+      </p>
+      {% if race.race_shape and race.race_shape.label and race.race_shape.label != '判定不能' %}
+      <p class="bet-explain">
+        「堅い/やや堅い/やや荒れる/荒れる」は、総合指数1位と6位の差を1位の値に対する比率で見た目安です。
+        差が大きいほど上位馬の地力差が大きく「堅い」決着になりやすく、差が小さいほど上位が入れ替わりやすい
+        「荒れる」レースと判定しています（しきい値は経験則の初期値で、実績データによる検証はまだ行っていません）。
+      </p>
+      {% endif %}
+
+      {% set honmei = (horses|selectattr('mark','equalto','◎')|list|first) if (horses|selectattr('mark','equalto','◎')|list) else none %}
+      {% if honmei %}
+      <div class="bet-group">
+        <p class="bet-group-title">◎の単勝・複勝　2点</p>
+        <div class="bet-grid">
+          <span class="bet-chip">単勝 {{ honmei.no }} {{ honmei.name }}</span>
+          <span class="bet-chip">複勝 {{ honmei.no }} {{ honmei.name }}</span>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="bet-group">
+        <p class="bet-group-title">馬連BOX（補正指数1〜3位）　{{ race.betting_formation.umaren|length }}点</p>
+        <div class="bet-grid">
+          {% for combo in race.betting_formation.umaren %}
+          <span class="bet-chip">
+            {{ combo|join('-') }}
+            {% if race.betting_estimate and race.betting_estimate.umaren %}
+            <b class="c-yellow">{{ race.betting_estimate.umaren.get(combo|join('-'), '-') }}</b>
+            {% endif %}
+          </span>
+          {% endfor %}
+        </div>
+        {% if race.betting_estimate and race.betting_estimate.umaren_avg %}
+        <p class="bet-avg">想定平均：<b class="c-green">{{ race.betting_estimate.umaren_avg }}倍</b></p>
+        {% endif %}
+      </div>
+
+      <div class="bet-group">
+        <p class="bet-group-title">3連複フォーメーション（1列目1-2位／2列目1-3位／3列目1-6位）　{{ race.betting_formation.sanrenpuku|length }}点</p>
+        <div class="bet-grid">
+          {% for combo in race.betting_formation.sanrenpuku %}
+          <span class="bet-chip">
+            {{ combo|join('-') }}
+            {% if race.betting_estimate and race.betting_estimate.sanrenpuku %}
+            <b class="c-yellow">{{ race.betting_estimate.sanrenpuku.get(combo|join('-'), '-') }}</b>
+            {% endif %}
+          </span>
+          {% endfor %}
+        </div>
+        {% if race.betting_estimate and race.betting_estimate.sanrenpuku_avg %}
+        <p class="bet-avg">
+          3連複10点の想定平均：<b class="c-green">{{ race.betting_estimate.sanrenpuku_avg }}倍</b>
+          {% if race.betting_estimate.expected_value %}
+          　想定期待値：<b class="c-orange">{{ race.betting_estimate.expected_value }}倍</b>
+          {% endif %}
+        </p>
+        <p class="bet-explain">
+          「3連複10点の想定平均」は、この10点それぞれの想定オッズ（単勝オッズからの理論値）を単純平均した値です。
+          {% if race.betting_estimate.expected_value %}
+          「想定期待値」は、そこに「{{ race.race_shape.label }}」ラベルに対応する想定的中率（参考値：{{ (race.betting_estimate.assumed_hit_rate * 100)|round(0) }}%）を掛けたものです。
+          この的中率は指数のばらつきから仮に置いた経験則で、実績データによる検証はまだ行っていません。目安としてご覧ください。
+          {% endif %}
+        </p>
+        {% endif %}
+      </div>
+
+      <p class="bet-note">※単勝オッズから逆算した理論値（Harville法）。実際の市場オッズとは異なる場合があります。</p>
+    </section>
+    {% endif %}
+
+    <section class="result-panel">
+      <p class="rp-title">レース結果</p>
+      {% if result and result.confirmed %}
+        <div class="rp-top3">
+          {% for r in result.top3 %}
+          <div class="rp-rank">
+            <span class="rp-label">{{ r.rank }}着</span>
+            <span class="rp-name">{{ r.no }} {{ r.name }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="rp-payout">
+          {% if result.tansho %}
+          <div><span class="p-label">単勝</span><span class="p-value">{% for t in result.tansho %}{{ t.no }}　{{ t.payout }}{% if not loop.last %} / {% endif %}{% endfor %}</span></div>
+          {% endif %}
+          {% if result.fukusho %}
+          <div><span class="p-label">複勝</span><span class="p-value">{% for t in result.fukusho %}{{ t.no }}　{{ t.payout }}{% if not loop.last %} / {% endif %}{% endfor %}</span></div>
+          {% endif %}
+          <div><span class="p-label">馬連</span><span class="p-value">{{ result.umaren or '---' }}</span></div>
+          <div><span class="p-label">3連複</span><span class="p-value">{{ result.sanrenpuku or '---' }}</span></div>
+        </div>
+      {% else %}
+        <p class="result-pending">未確定（レース前、または結果データ未取得）</p>
+      {% endif %}
+    </section>
+
+    <p class="footer-help">馬名タップ：詳細　/　右上ボタン：並び替え</p>
+  </div>
+
+  <!-- ============ 詳細画面（馬ごと・馬名クリックで表示切替） ============ -->
+  <div id="screen-detail" class="hidden">
+    {% for h in horses %}
+    <div class="detail-screen hidden" id="detail-{{ h.no }}">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark {{ h.mark_class }}">{{ h.mark }}</span>
+        <span class="dh-name">{{ h.no }} {{ h.name }}</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="{{ h.odds_class }}">{{ h.odds_disp }}{{ h.record }}</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">{{ h.sex }} {{ h.weight }}</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">{{ h.jockey }}</span></div>
+          <div class="stat"><b>脚質</b><span class="{{ h.style_class }}">{{ h.style }}</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="{{ h.index_class }}">{{ h.index_disp }}</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">{{ h.prev1 }} / {{ h.prev2 }} / {{ h.prev3 }}</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">{{ h.last3f }} / {{ h.train1f }}</span></div>
+        </div>
+
+        {% if h.rawdata %}
+        <p class="d-section-title">近走成績</p>
+        {% for key in ['前走','前々走','3走前'] %}
+          {% if h.rawdata.get(key) %}
+          <div class="d-past"><span class="pr-label">{{ key }}</span>{{ h.rawdata.get(key) }}</div>
+          {% endif %}
+        {% endfor %}
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>{{ h.rawdata.get('調教場所・馬場','-') }}</span>
+          <span>{{ h.rawdata.get('時計','-') }}</span>
+          {% if h.rawdata.get('内容') %}<span>（{{ h.rawdata.get('内容') }}）</span>{% endif %}
+        </div>
+        {% if h.rawdata.get('休養情報') %}
+        <div class="d-work" style="margin-top:4px;">☞ {{ h.rawdata.get('休養情報') }}</div>
+        {% endif %}
+        {% endif %}
+
+        {% if h.summary %}
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="{{ h.index_class }}">{{ h.breakdown.total_disp }}</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">{{ h.breakdown.ability_disp }}</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">{{ h.breakdown.trend_disp }}</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">{{ h.breakdown.mishap_disp }}</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">{{ h.breakdown.weight_disp }}</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">{{ h.breakdown.gekisou_disp }}</span></div>
+        </div>
+        {% if h.summary.get('追切評価') %}
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">{{ h.summary.get('追切評価','-') }}</span></div>
+        </div>
+        {% endif %}
+        {% if h.summary.get('新聞コメント') %}<div class="d-comment">{{ h.summary.get('新聞コメント') }}</div>{% endif %}
+        {% if h.summary.get('前走コメント') %}<div class="d-comment sub">前走メモ：{{ h.summary.get('前走コメント') }}</div>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% if inline_js %}<script>{{ inline_js }}</script>{% else %}<script src="{{ static_prefix }}script.js"></script>{% endif %}
+</body>
+</html>
