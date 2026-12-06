@@ -213,7 +213,8 @@ def _elev_height(remaining, hills):
     return total
 
 
-def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None):
+def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
+                straight_m=None):
     """代表試行の連続軌跡（sim_traj の一般化）。
     first_corner_m までは外枠ロス、残り600mからは切れ味勝負。"""
     dist_total = float(distance)
@@ -231,10 +232,13 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
         # 逃げ・先行馬は内へ切れ込んでコースロスを避け、後方馬は外めを回る。
         lat = {h["no"]: (h["waku"] - 4.5) * 2.0 + rng.uniform(-1, 1)
                for h in horses}
-        lat_want = {h["no"]: -7.0 + (1.0 - h["front_idx"]) * 6.0
-                    + rng.uniform(-1.5, 1.5) for h in horses}
-        lat_base = dict(lat_want)
+        # 希望レーンの考え方（競馬の原則）:
+        #  4コーナーまでは内がコースロスなし → 全馬が内志向（先行馬ほど内寄り）。
+        #  直線に入ると、差し馬は荒れた内を避けて外へ進路を求める（先行馬は内をキープ）。
+        lat_jit = {h["no"]: rng.uniform(-1.5, 1.5) for h in horses}
+        lat_want = {h["no"]: 0.0 for h in horses}
         evade = {h["no"]: 0.0 for h in horses}
+        straight = straight_m if straight_m else distance * 0.25
         spd = {h["no"]: 1.0 for h in horses}
         blocked = {h["no"]: 0 for h in horses}
         frames, frame_times = [], []
@@ -288,7 +292,13 @@ def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None)
                 else:
                     blocked[no] = 0
                     evade[no] *= 0.97  # 詰まりが解ければ元の希望レーンへ戻る
-                lat_want[no] = max(-9.0, min(9.0, lat_base[no] + evade[no]))
+                if dist[no] < dist_total - straight:
+                    base_want = -8.0 + (1.0 - h["front_idx"]) * 2.0 + lat_jit[no]
+                elif h["front_idx"] > 0.55:
+                    base_want = -6.5 + lat_jit[no]
+                else:
+                    base_want = -1.0 + (1.0 - h["front_idx"]) * 6.0 + lat_jit[no]
+                lat_want[no] = max(-9.0, min(9.0, base_want + evade[no]))
                 v *= 1.0 + rng.gauss(0, 0.004)
                 spd[no] = v
                 prev_dist = dist[no]
@@ -418,7 +428,8 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
             trajectory = _trajectory(
                 horses, exp_rank, course["distance_m"],
                 course.get("start_to_first_corner_m"), squeeze,
-                hills=_hills_for_trajectory(course, course["distance_m"]))
+                hills=_hills_for_trajectory(course, course["distance_m"]),
+                straight_m=course.get("final_straight_m"))
             trajectory["lap_m"] = course["lap_m"]
             trajectory["final_straight_m"] = course["final_straight_m"]
             trajectory["direction"] = course.get("direction", "left")
