@@ -211,34 +211,54 @@
   labIn.textContent = '内';
   const labOut = el('text', {x: 10, y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
   labOut.textContent = '外';
+  function shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.round(((n >> 16) & 255) * f), gg = Math.round(((n >> 8) & 255) * f), bb = Math.round((n & 255) * f);
+    return `rgb(${r},${gg},${bb})`;
+  }
   function buildSideHorse(h, hi) {
-    const color = WAKU_COLORS[h.waku];
+    const g = el('g', {}, sideSvg);
     const coat = COATS[hi % COATS.length];
-    const g = el('g', {}, gSideHorses);
-    const legB2 = el('path', {d: 'M -13 6 L -19 20 L -13 33', fill: 'none', stroke: '#3a2716', 'stroke-width': 3.4, 'stroke-linecap': 'round'}, g);
-    const legF2 = el('path', {d: 'M 13 6 L 19 20 L 13 33', fill: 'none', stroke: '#3a2716', 'stroke-width': 3.4, 'stroke-linecap': 'round'}, g);
-    const tail = el('path', {d: 'M -24 -6 q -10 4 -8 18', fill: 'none', stroke: '#2c1c0e', 'stroke-width': 4, 'stroke-linecap': 'round'}, g);
-    const legB = el('path', {d: 'M -14 6 L -21 20 L -15 34', fill: 'none', stroke: coat, 'stroke-width': 4.2, 'stroke-linecap': 'round'}, g);
-    const legF = el('path', {d: 'M 14 6 L 21 20 L 15 34', fill: 'none', stroke: coat, 'stroke-width': 4.2, 'stroke-linecap': 'round'}, g);
-    el('ellipse', {cx: 0, cy: 0, rx: 24, ry: 10.5, fill: coat}, g);
-    el('ellipse', {cx: -14, cy: -1, rx: 11, ry: 9.5, fill: coat}, g);
-    el('polygon', {points: '12,-6 26,-20 31,-14 20,2', fill: coat}, g);
-    el('polygon', {points: '24,-22 36,-19 34,-11 25,-13', fill: coat}, g);
-    el('polygon', {points: '25,-22 27,-27 30,-21', fill: coat}, g);
-    el('path', {d: 'M 14 -8 L 25 -20', stroke: '#2c1c0e', 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
-    el('circle', {cx: 31, cy: -16, r: 1.6, fill: '#14100b'}, g);
-    el('path', {d: 'M 27 -12 L 35 -13', stroke: '#8a8f96', 'stroke-width': 1.6}, g);
-    // ゼッケン（大きめ・騎手の手より下に番号）
-    el('rect', {x: -13, y: -13, width: 25, height: 19, fill: '#f7f7f7', stroke: '#0c0f12', 'stroke-width': 1.1}, g);
-    const nt = el('text', {x: -0.5, y: 2.5, 'text-anchor': 'middle', 'font-size': 15.5, 'font-weight': 'bold', fill: '#16181c'}, g);
-    nt.textContent = h.no;
-    // 騎手（前傾・勝負服は枠色）
-    el('path', {d: 'M -6 -12 L 2 -24 L 13 -21', fill: 'none', stroke: color, 'stroke-width': 6, 'stroke-linecap': 'round'}, g);
-    el('path', {d: 'M 9 -22 L 24 -14', fill: 'none', stroke: color, 'stroke-width': 3.6, 'stroke-linecap': 'round'}, g);
-    el('path', {d: 'M -4 -13 L -8 0 L -2 8', fill: 'none', stroke: '#e8e4da', 'stroke-width': 3.8, 'stroke-linecap': 'round'}, g);
-    el('circle', {cx: 5, cy: -28, r: 4.6, fill: color, stroke: '#0c0f12', 'stroke-width': 0.8}, g);
-    el('path', {d: 'M 1 -29 L 10 -30', stroke: '#0c0f12', 'stroke-width': 1.6}, g);
-    return {g, legF, legB, legF2, legB2, tail, phaseOff: hi * 0.9};
+    const dark = shade(coat, 0.62), mid = shade(coat, 0.8);
+    const silk = WAKU_COLORS[h.waku] || '#888';
+    function leg(pivotX, pivotY, colr) {
+      const lg = el('g', {transform: `translate(${pivotX} ${pivotY})`}, g);
+      el('line', {x1: 0, y1: 0, x2: 1.5, y2: 13, stroke: colr, 'stroke-width': 5.6, 'stroke-linecap': 'round'}, lg);
+      el('line', {x1: 1.5, y1: 13, x2: 0.5, y2: 25, stroke: colr, 'stroke-width': 3.4, 'stroke-linecap': 'round'}, lg);
+      el('rect', {x: -1.5, y: 24.5, width: 6.5, height: 3.2, rx: 1.2, fill: '#241a12'}, lg);
+      return lg;
+    }
+    const legB2 = leg(-13, 5, dark), legF2 = leg(11, 5, dark);
+    // 尾（付け根が原点）
+    const tail = el('g', {transform: 'translate(-24 -6)'}, g);
+    el('path', {d: 'M0 0 q-7 8 -8 20 q-0.5 8 2.5 13 q-5 -16 -2 -26 q1.5 -6 8 -7 z', fill: '#2e2119'}, tail);
+    // 体幹
+    el('path', {d: 'M-27 -7 Q-14 -13 4 -12 Q22 -12 28 -6 Q33 1 27 7 Q12 13 -8 11 Q-24 9 -28 2 Q-30 -3 -27 -7 Z', fill: coat}, g);
+    el('path', {d: 'M-24 4 Q0 11 24 5 Q12 12 -8 11 Q-20 9 -24 4 Z', fill: mid, opacity: 0.55}, g);
+    el('ellipse', {cx: -19, cy: -1, rx: 8.5, ry: 7.5, fill: mid, opacity: 0.5}, g);
+    // 首と頭
+    el('path', {d: 'M16 -10 Q26 -22 34 -28 Q38 -30 40 -26 L38 -12 Q30 -2 20 0 Q14 -4 16 -10 Z', fill: coat}, g);
+    el('path', {d: 'M34 -28 Q44 -30 52 -24 L55 -19 Q55 -15 50 -14.5 L40 -16 Q34 -20 34 -28 Z', fill: coat}, g);
+    el('path', {d: 'M36 -29 l1.5 -6 l3.5 4.5 z', fill: coat}, g);
+    el('path', {d: 'M33 -27 Q26 -18 20 -8 Q28 -20 36 -25 Z', fill: '#2e2119', opacity: 0.85}, g);
+    el('circle', {cx: 44, cy: -22, r: 1.5, fill: '#14100c'}, g);
+    el('circle', {cx: 52.5, cy: -17.5, r: 1.1, fill: '#14100c'}, g);
+    // ゼッケン（騎手の手より下）
+    el('rect', {x: -5, y: 0.5, width: 21, height: 14.5, rx: 2, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.7}, g);
+    const num = el('text', {x: 5.5, y: 12.3, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#222'}, g);
+    num.textContent = h.no;
+    // 騎手（前傾・鐙）
+    el('path', {d: 'M-2 -8 L10 -20 Q13 -23 16 -20 L14 -12 L4 -4 Z', fill: silk}, g);
+    el('path', {d: 'M12 -19 L30 -13 L31.5 -10.5 L13 -14.5 Z', fill: silk}, g);
+    el('line', {x1: 30, y1: -12, x2: 47, y2: -17.5, stroke: '#3a2c1c', 'stroke-width': 1.6}, g);
+    el('path', {d: 'M0 -6 L8 2 L6.5 12 L3 12 L3.5 3 L-3 -3 Z', fill: '#e8e4da'}, g);
+    el('rect', {x: 2.2, y: 10.5, width: 3.4, height: 6.5, rx: 1.2, fill: '#1c1c1c', transform: 'rotate(8 4 13)'}, g);
+    el('circle', {cx: 13.5, cy: -24.5, r: 5.2, fill: '#e8b48c'}, g);
+    el('path', {d: 'M8 -26 a5.6 5.6 0 0 1 11 -1.5 l1.8 1.8 l-13.5 0.6 z', fill: silk}, g);
+    const legFe = leg(17, 4, coat), legBe = leg(-18, 4, coat);
+    return {g, legF: {el: legFe, x: 17, y: 4}, legB: {el: legBe, x: -18, y: 4},
+            legF2: {el: legF2, x: 11, y: 5}, legB2: {el: legB2, x: -13, y: 5},
+            tail: {el: tail}, phaseOff: hi * 0.9};
   }
   const sels = {};
   T.horses.forEach((h, hi) => { sels[h.no] = buildSideHorse(h, hi); });
@@ -443,11 +463,11 @@
         const pitch = (still ? 0 : Math.sin(phase) * 2.2) + pt.phi * 180 / Math.PI;
         se.g.setAttribute('transform', `translate(${pt.x} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
         const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
-        se.legF.setAttribute('transform', `rotate(${sw} 14 6)`);
-        se.legB.setAttribute('transform', `rotate(${sw2} -14 6)`);
-        se.legF2.setAttribute('transform', `rotate(${sw2 * 0.85} 13 6)`);
-        se.legB2.setAttribute('transform', `rotate(${sw * 0.85} -13 6)`);
-        se.tail.setAttribute('transform', `rotate(${still ? 0 : Math.sin(phase * 0.5) * 7} -24 -6)`);
+        se.legF.el.setAttribute('transform', `translate(${se.legF.x} ${se.legF.y}) rotate(${sw})`);
+        se.legB.el.setAttribute('transform', `translate(${se.legB.x} ${se.legB.y}) rotate(${sw2})`);
+        se.legF2.el.setAttribute('transform', `translate(${se.legF2.x} ${se.legF2.y}) rotate(${sw2 * 0.85})`);
+        se.legB2.el.setAttribute('transform', `translate(${se.legB2.x} ${se.legB2.y}) rotate(${sw * 0.85})`);
+        se.tail.el.setAttribute('transform', `translate(-24 -6) rotate(${still ? 0 : Math.sin(phase * 0.5) * 7})`);
       });
       const leadSc = PXM * 0.117 + (lead.lat + 12) * 0.004;
       const lpt = ptU(leaderU);
