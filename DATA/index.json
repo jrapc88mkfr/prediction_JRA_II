@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T10:44:10",
+  "generated_at": "2026-12-06T11:26:47",
   "races": [
     {
       "file": "races/261206_中京_チャンピオンズカップ.html",
@@ -34,7 +34,29 @@
         "gap_ratio": 0.247
       },
       "race_shape_class": "yaya-kata",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "5-11": 6.4,
+          "11-13": 5.1,
+          "11-12": 7.6
+        },
+        "umaren_avg": 6.4,
+        "sanrenpuku": {
+          "11-13-15": 86,
+          "11-12-13": 11,
+          "11-12-15": 133,
+          "5-11-13": 9.1,
+          "5-11-12": 14,
+          "5-11-15": 111,
+          "5-10-11": 18,
+          "10-11-13": 14,
+          "10-11-12": 21,
+          "10-11-15": 170
+        },
+        "sanrenpuku_avg": 59,
+        "assumed_hit_rate": 0.4,
+        "expected_value": 24
+      }
     },
     {
       "file": "races/261205_中山_ステイヤーズステークス.html",
@@ -69,7 +91,29 @@
         "gap_ratio": 0.085
       },
       "race_shape_class": "are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "1-3": 40,
+          "3-13": 8.5,
+          "3-11": 13
+        },
+        "umaren_avg": 21,
+        "sanrenpuku": {
+          "3-11-13": 11,
+          "3-11-12": 73,
+          "3-9-13": 12,
+          "3-9-11": 20,
+          "3-9-12": 84,
+          "3-12-13": 46,
+          "1-3-13": 36,
+          "1-3-11": 59,
+          "1-3-9": 67,
+          "1-3-12": 247
+        },
+        "sanrenpuku_avg": 65,
+        "assumed_hit_rate": 0.18,
+        "expected_value": 12
+      }
     },
     {
       "file": "races/261129_東京_ジャパンカップ.html",
