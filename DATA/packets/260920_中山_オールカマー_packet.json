@@ -1,0 +1,86 @@
+{
+ "race_file": "260920_中山_オールカマー.json",
+ "race_name": "オールカマー",
+ "date": "2026/9/20",
+ "course": "中山",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 8,
+   "name": "メイショウゲキリン"
+  },
+  {
+   "no": 1,
+   "name": "キャントウェイト"
+  },
+  {
+   "no": 4,
+   "name": "ヴーレヴー"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "やや荒れる",
+   "gap_ratio": 0.167
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "補正後指数": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "激走指数": {
+   "winner_rank": 11,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "総合指数": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "前走": {
+   "winner_rank": 11,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "前々": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 8,
+   "field": 13,
+   "top4_cover_of_top3": 0
+  },
+  "調1F": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  }
+ },
+ "correction_delta": {
+  "base_rank": 10,
+  "adjusted_rank": 10,
+  "direction": "same"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": 37.1,
+  "win_time": "2:16.9",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202606040611）から取得 2026-12-08（未取得：lap_pace,passing_4c,race_day_going）"
+ },
+ "mismatch_types": []
+}

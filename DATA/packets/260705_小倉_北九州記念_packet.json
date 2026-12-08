@@ -1,0 +1,86 @@
+{
+ "race_file": "260705_小倉_北九州記念.json",
+ "race_name": "北九州記念",
+ "date": "2026/7/5",
+ "course": "小倉",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 12,
+   "name": "フリッカージャブ"
+  },
+  {
+   "no": 2,
+   "name": "ジェニファー"
+  },
+  {
+   "no": 9,
+   "name": "ヨシノイースター"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "荒れる",
+   "gap_ratio": 0.096
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "補正後指数": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "激走指数": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "総合指数": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "前走": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 3,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "調1F": {
+   "winner_rank": 6,
+   "field": 12,
+   "top4_cover_of_top3": 0
+  }
+ },
+ "correction_delta": {
+  "base_rank": 2,
+  "adjusted_rank": 2,
+  "direction": "same"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": 34.8,
+  "win_time": "1:08.0",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202610020411）から取得 2026-12-08（未取得：lap_pace,passing_4c,race_day_going）"
+ },
+ "mismatch_types": []
+}

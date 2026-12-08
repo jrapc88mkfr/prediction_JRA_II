@@ -1,0 +1,86 @@
+{
+ "race_file": "261004_京都_京都大賞典.json",
+ "race_name": "京都大賞典",
+ "date": "2026/10/4",
+ "course": "京都",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 12,
+   "name": "エコロディノス"
+  },
+  {
+   "no": 10,
+   "name": "マイネルエンペラー"
+  },
+  {
+   "no": 6,
+   "name": "アクアヴァーナル"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Sペース",
+  "race_shape": {
+   "label": "やや荒れる",
+   "gap_ratio": 0.147
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 5,
+   "field": 18,
+   "top4_cover_of_top3": 1
+  },
+  "補正後指数": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 2
+  },
+  "激走指数": {
+   "winner_rank": 6,
+   "field": 18,
+   "top4_cover_of_top3": 1
+  },
+  "総合指数": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 2
+  },
+  "前走": {
+   "winner_rank": 3,
+   "field": 18,
+   "top4_cover_of_top3": 2
+  },
+  "前々": {
+   "winner_rank": null,
+   "field": 17,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 8,
+   "field": 18,
+   "top4_cover_of_top3": 0
+  },
+  "調1F": {
+   "winner_rank": 13,
+   "field": 18,
+   "top4_cover_of_top3": 1
+  }
+ },
+ "correction_delta": {
+  "base_rank": 5,
+  "adjusted_rank": 4,
+  "direction": "up"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": 34.9,
+  "win_time": "2:24.0",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202608040211）から取得 2026-12-08（未取得：lap_pace,passing_4c,race_day_going）"
+ },
+ "mismatch_types": []
+}

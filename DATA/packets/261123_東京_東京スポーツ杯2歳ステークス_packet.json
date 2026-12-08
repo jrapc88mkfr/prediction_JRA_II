@@ -1,0 +1,101 @@
+{
+ "race_file": "261123_東京_東京スポーツ杯2歳ステークス.json",
+ "race_name": "東京スポーツ杯2歳ステークス",
+ "date": "2026/11/23",
+ "course": "東京",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 1,
+   "name": "オンユアマークス"
+  },
+  {
+   "no": 4,
+   "name": "ショウナンガレオン"
+  },
+  {
+   "no": 3,
+   "name": "コラリオン"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "やや荒れる",
+   "gap_ratio": 0.192
+  },
+  "friday_going": "稍重",
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 4,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "補正後指数": {
+   "winner_rank": 4,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "激走指数": {
+   "winner_rank": 7,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "クラススコア": {
+   "winner_rank": 10,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "class_score": {
+   "winner_rank": 10,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "model_prob": {
+   "winner_rank": 10,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "win_prob": {
+   "winner_rank": 10,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "総合指数": {
+   "winner_rank": 4,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "前走": {
+   "winner_rank": 4,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 4,
+   "field": 8,
+   "top4_cover_of_top3": 3
+  },
+  "調1F": {
+   "winner_rank": 11,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  }
+ },
+ "correction_delta": {
+  "base_rank": 4,
+  "adjusted_rank": 4,
+  "direction": "same"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

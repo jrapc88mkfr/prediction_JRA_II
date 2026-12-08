@@ -1,0 +1,86 @@
+{
+ "race_file": "260926_阪神_シリウスステークス.json",
+ "race_name": "シリウスステークス",
+ "date": "2026/9/26",
+ "course": "阪神",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 11,
+   "name": "ヴァルツァーシャル"
+  },
+  {
+   "no": 9,
+   "name": "ルシュヴァルドール"
+  },
+  {
+   "no": 12,
+   "name": "マイノワール"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Sペース",
+  "race_shape": {
+   "label": "やや堅い",
+   "gap_ratio": 0.247
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 9,
+   "field": 16,
+   "top4_cover_of_top3": 0
+  },
+  "補正後指数": {
+   "winner_rank": 11,
+   "field": 16,
+   "top4_cover_of_top3": 0
+  },
+  "激走指数": {
+   "winner_rank": 14,
+   "field": 16,
+   "top4_cover_of_top3": 1
+  },
+  "総合指数": {
+   "winner_rank": 11,
+   "field": 16,
+   "top4_cover_of_top3": 0
+  },
+  "前走": {
+   "winner_rank": 7,
+   "field": 16,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 7,
+   "field": 16,
+   "top4_cover_of_top3": 0
+  },
+  "3走": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 1
+  },
+  "調1F": {
+   "winner_rank": 12,
+   "field": 16,
+   "top4_cover_of_top3": 0
+  }
+ },
+ "correction_delta": {
+  "base_rank": 9,
+  "adjusted_rank": 11,
+  "direction": "down"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

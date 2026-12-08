@@ -1,0 +1,111 @@
+{
+ "race_file": "261205_中山_ステイヤーズステークス.json",
+ "race_name": "ステイヤーズステークス",
+ "date": "2026/12/5",
+ "course": "中山",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 9,
+   "name": "ローシャムパーク"
+  },
+  {
+   "no": 8,
+   "name": "チャックネイト"
+  },
+  {
+   "no": 12,
+   "name": "パンジャ"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Sペース",
+  "race_shape": {
+   "label": "荒れる",
+   "gap_ratio": 0.085
+  },
+  "friday_going": "良",
+  "sim_expected_win_time": 214.9
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 5,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "補正後指数": {
+   "winner_rank": 6,
+   "field": 15,
+   "top4_cover_of_top3": 0
+  },
+  "激走指数": {
+   "winner_rank": 8,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "クラススコア": {
+   "winner_rank": 4,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "class_score": {
+   "winner_rank": 4,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "model_prob": {
+   "winner_rank": 4,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "market_prob": {
+   "winner_rank": 4,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "win_prob": {
+   "winner_rank": 5,
+   "field": 15,
+   "top4_cover_of_top3": 0
+  },
+  "総合指数": {
+   "winner_rank": 6,
+   "field": 15,
+   "top4_cover_of_top3": 0
+  },
+  "前走": {
+   "winner_rank": 1,
+   "field": 15,
+   "top4_cover_of_top3": 2
+  },
+  "前々": {
+   "winner_rank": 13,
+   "field": 14,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 4,
+   "field": 15,
+   "top4_cover_of_top3": 1
+  },
+  "調1F": {
+   "winner_rank": 1,
+   "field": 15,
+   "top4_cover_of_top3": 2
+  }
+ },
+ "correction_delta": {
+  "base_rank": 5,
+  "adjusted_rank": 6,
+  "direction": "down"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

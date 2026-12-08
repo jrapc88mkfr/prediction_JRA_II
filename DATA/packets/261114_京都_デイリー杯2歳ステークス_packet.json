@@ -1,0 +1,111 @@
+{
+ "race_file": "261114_京都_デイリー杯2歳ステークス.json",
+ "race_name": "デイリー杯2歳ステークス",
+ "date": "2026/11/14",
+ "course": "京都",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 5,
+   "name": "ブラッドバローズ"
+  },
+  {
+   "no": 11,
+   "name": "シェフザーデ"
+  },
+  {
+   "no": 7,
+   "name": "リュウトウコヤク"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "やや荒れる",
+   "gap_ratio": 0.182
+  },
+  "friday_going": "良",
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 8,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "補正後指数": {
+   "winner_rank": 7,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "激走指数": {
+   "winner_rank": 4,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "クラススコア": {
+   "winner_rank": 1,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "class_score": {
+   "winner_rank": 1,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "model_prob": {
+   "winner_rank": 1,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "market_prob": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "win_prob": {
+   "winner_rank": 2,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  },
+  "総合指数": {
+   "winner_rank": 7,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "前走": {
+   "winner_rank": 6,
+   "field": 13,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 6,
+   "field": 8,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": null,
+   "field": 4,
+   "top4_cover_of_top3": 0
+  },
+  "調1F": {
+   "winner_rank": 4,
+   "field": 13,
+   "top4_cover_of_top3": 2
+  }
+ },
+ "correction_delta": {
+  "base_rank": 8,
+  "adjusted_rank": 7,
+  "direction": "up"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

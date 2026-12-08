@@ -1,0 +1,111 @@
+{
+ "race_file": "261031_京都_ファンタジーステークス.json",
+ "race_name": "ファンタジーステークス",
+ "date": "2026/10/31",
+ "course": "京都",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 4,
+   "name": "ニクスルーナ"
+  },
+  {
+   "no": 10,
+   "name": "フェリチタ"
+  },
+  {
+   "no": 5,
+   "name": "バタフライ"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "やや荒れる",
+   "gap_ratio": 0.119
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 7,
+   "field": 11,
+   "top4_cover_of_top3": 0
+  },
+  "補正後指数": {
+   "winner_rank": 4,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "激走指数": {
+   "winner_rank": 2,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "クラススコア": {
+   "winner_rank": 8,
+   "field": 11,
+   "top4_cover_of_top3": 0
+  },
+  "class_score": {
+   "winner_rank": 8,
+   "field": 11,
+   "top4_cover_of_top3": 0
+  },
+  "model_prob": {
+   "winner_rank": 8,
+   "field": 11,
+   "top4_cover_of_top3": 0
+  },
+  "market_prob": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "win_prob": {
+   "winner_rank": 4,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "総合指数": {
+   "winner_rank": 4,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "前走": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 2,
+   "field": 7,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 3,
+   "field": 3,
+   "top4_cover_of_top3": 2
+  },
+  "調1F": {
+   "winner_rank": null,
+   "field": 9,
+   "top4_cover_of_top3": 0
+  }
+ },
+ "correction_delta": {
+  "base_rank": 7,
+  "adjusted_rank": 4,
+  "direction": "up"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

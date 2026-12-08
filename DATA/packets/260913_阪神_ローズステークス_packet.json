@@ -1,0 +1,86 @@
+{
+ "race_file": "260913_阪神_ローズステークス.json",
+ "race_name": "ローズステークス",
+ "date": "2026/9/13",
+ "course": "阪神",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 7,
+   "name": "モンローウォーク"
+  },
+  {
+   "no": 2,
+   "name": "エンネ"
+  },
+  {
+   "no": 6,
+   "name": "イクシード"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Mペース",
+  "race_shape": {
+   "label": "荒れる",
+   "gap_ratio": 0.064
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 8,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "補正後指数": {
+   "winner_rank": 6,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "激走指数": {
+   "winner_rank": 9,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "総合指数": {
+   "winner_rank": 6,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "前走": {
+   "winner_rank": 8,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  },
+  "前々": {
+   "winner_rank": 7,
+   "field": 12,
+   "top4_cover_of_top3": 2
+  },
+  "3走": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "調1F": {
+   "winner_rank": 2,
+   "field": 12,
+   "top4_cover_of_top3": 1
+  }
+ },
+ "correction_delta": {
+  "base_rank": 8,
+  "adjusted_rank": 6,
+  "direction": "up"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": null,
+  "win_time": null,
+  "race_day_going": null,
+  "note": "未取得（週次収集で公開情報から取得して埋める）"
+ },
+ "mismatch_types": []
+}

@@ -1,0 +1,86 @@
+{
+ "race_file": "260830_新潟_新潟記念.json",
+ "race_name": "新潟記念",
+ "date": "2026/8/30",
+ "course": "新潟",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 5,
+   "name": "ゾロアストロ"
+  },
+  {
+   "no": 3,
+   "name": "ロデオドライブ"
+  },
+  {
+   "no": 8,
+   "name": "ダノンシーマ"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Mペース",
+  "race_shape": {
+   "label": "やや堅い",
+   "gap_ratio": 0.273
+  },
+  "friday_going": null,
+  "sim_expected_win_time": null
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "補正後指数": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "激走指数": {
+   "winner_rank": 4,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "総合指数": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "前走": {
+   "winner_rank": 4,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "前々": {
+   "winner_rank": 9,
+   "field": 11,
+   "top4_cover_of_top3": 1
+  },
+  "3走": {
+   "winner_rank": 2,
+   "field": 11,
+   "top4_cover_of_top3": 3
+  },
+  "調1F": {
+   "winner_rank": 1,
+   "field": 11,
+   "top4_cover_of_top3": 2
+  }
+ },
+ "correction_delta": {
+  "base_rank": 3,
+  "adjusted_rank": 3,
+  "direction": "same"
+ },
+ "actual_race_packet": {
+  "lap_pace": null,
+  "passing_4c": null,
+  "winner_last3f": 33.8,
+  "win_time": "1:59.6",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202604030408）から取得 2026-12-08（未取得：lap_pace,passing_4c,race_day_going）"
+ },
+ "mismatch_types": []
+}
