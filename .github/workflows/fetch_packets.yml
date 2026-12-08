@@ -1,0 +1,55 @@
+name: パケット生成・実レース取得
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "30 3 * * 1"   # 毎週月曜 12:30 JST (= 03:30 UTC)。結果取得(12:00)の後
+  push:
+    branches: [main]
+    paths:
+      - "DATA/results/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-packets
+  cancel-in-progress: false
+
+jobs:
+  packets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Pull latest
+        run: git pull origin main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Generate packets for new races (既存パケットは上書きしない)
+        run: python scripts/make_packets.py . DATA/packets
+
+      - name: Fetch actual race data (未取得ぶんのみ)
+        run: python scripts/fetch_actual_packet.py . DATA/packets
+
+      - name: Commit packet files
+        run: |
+          git add DATA/packets
+          git diff --staged --quiet || git commit -m "chore: update race packets"
+          git push
