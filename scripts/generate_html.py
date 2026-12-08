@@ -25,11 +25,17 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 from common import build_horses, evaluate_race_bet, summarize_bets, generate_pace_forecast  # noqa: E402
 
+try:
+    from packet_review import build_review  # noqa: E402
+except ImportError:  # packet_review.py が無い環境でも生成自体は止めない
+    build_review = None
+
 from jinja2 import Environment, FileSystemLoader
 
 DATA_DIR = os.path.join(BASE, "DATA")
 RACES_DIR = os.path.join(DATA_DIR, "races")
 RESULTS_DIR = os.path.join(DATA_DIR, "results")
+PACKETS_DIR = os.path.join(DATA_DIR, "packets")
 TEMPLATES_DIR = os.path.join(BASE, "templates")
 STATIC_DIR = os.path.join(BASE, "static")
 PUBLIC_DIR = os.path.join(BASE, "public")
@@ -93,6 +99,13 @@ def build_all():
         if os.path.exists(rpath):
             result = load_json(rpath)
 
+        # レース後検証: パケットがあり実レースデータが入っている場合だけ作る
+        review = None
+        if build_review is not None:
+            ppath = os.path.join(PACKETS_DIR, f"{stem}_packet.json")
+            if os.path.exists(ppath):
+                review = build_review(race, load_json(ppath))
+
         horses = build_horses(race)
         pace_forecast = generate_pace_forecast(horses, race)
 
@@ -109,6 +122,7 @@ def build_all():
             race=race,
             horses=horses,
             result=result,
+            review=review,
             pace_forecast=pace_forecast,
             waku=waku,
             waku_key=waku_key,
