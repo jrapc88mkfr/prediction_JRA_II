@@ -278,6 +278,37 @@
       {% endif %}
     </section>
 
+    {% if review %}
+    <section class="review-panel">
+      <p class="pace-title">レース後検証</p>
+      <table class="ci-table review-table">
+        <tr><th>項目</th><th>想定</th><th>実際</th><th>判定</th></tr>
+        {% for row in review.rows %}
+        <tr>
+          <td style="text-align:left">{{ row.label }}</td>
+          <td>{{ row.pred }}</td>
+          <td>{{ row.actual }}</td>
+          <td>{{ row.note }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if review.passing_4c %}
+      <p class="review-line"><b>4コーナー通過順</b>　{{ review.passing_4c }}</p>
+      {% endif %}
+      <p class="review-line"><b>ズレの型</b>　{% if review.mismatch_types %}{{ review.mismatch_types|join('／') }}{% else %}なし{% endif %}</p>
+      <p class="review-comment">{{ review.comment }}</p>
+      <p class="ci-note">パケット（DATA/packets）の記録とシミュレーション代表試行の想定値を、レース後に自動で突き合わせたものです。</p>
+    </section>
+    <style>
+      .review-panel { margin: 18px 0; }
+      .review-table { margin: 8px 0 10px; }
+      .review-table td { color: var(--c7-white); }
+      .review-line { color: var(--c7-white); font-size: 0.9rem; line-height: 1.7; margin: 4px 0; word-break: break-all; }
+      .review-line b { color: var(--c10-yellow); font-weight: normal; }
+      .review-comment { color: var(--c7-white); font-size: 0.95rem; line-height: 1.8; margin: 10px 0 6px; }
+    </style>
+    {% endif %}
+
     <p class="footer-help">馬名タップ：詳細　/　右上ボタン：並び替え</p>
   </div>
 
