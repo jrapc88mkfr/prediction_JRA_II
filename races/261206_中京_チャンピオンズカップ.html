@@ -841,6 +841,58 @@
       
     </section>
 
+    
+    <section class="review-panel">
+      <p class="pace-title">レース後検証</p>
+      <table class="ci-table review-table">
+        <tr><th>項目</th><th>想定</th><th>実際</th><th>判定</th></tr>
+        
+        <tr>
+          <td style="text-align:left">ペース</td>
+          <td>Hペース</td>
+          <td>Mペース</td>
+          <td>読み違い</td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">勝ち時計</td>
+          <td>1:55.0</td>
+          <td>1:50.0</td>
+          <td></td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">1000m通過</td>
+          <td>1:01.6</td>
+          <td>1:01.0</td>
+          <td></td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">勝ち馬の上がり3F</td>
+          <td>36.9</td>
+          <td>35.8</td>
+          <td></td>
+        </tr>
+        
+      </table>
+      
+      <p class="review-line"><b>4コーナー通過順</b>　(*4,10)(16,13,7)11(5,8)(12,15)(2,3)(6,1,14)9</p>
+      
+      <p class="review-line"><b>ズレの型</b>　ペース読み違い（想定Hペース→実際M）／時計のズレ（シミュ想定115.0秒→実際110.0秒）</p>
+      <p class="review-comment">想定はHペースでしたが、実際はMペース（1000m通過は想定1:01.6→実際1:01.0）。勝ち時計は想定1:55.0に対し実際1:50.0と5.0秒速く、勝ち馬の上がり3Fも想定36.9→実際35.8と、全体に想定より速い流れでした。ペースの読み違いが出たレースです。</p>
+      <p class="ci-note">パケット（DATA/packets）の記録とシミュレーション代表試行の想定値を、レース後に自動で突き合わせたものです。</p>
+    </section>
+    <style>
+      .review-panel { margin: 18px 0; }
+      .review-table { margin: 8px 0 10px; }
+      .review-table td { color: var(--c7-white); }
+      .review-line { color: var(--c7-white); font-size: 0.9rem; line-height: 1.7; margin: 4px 0; word-break: break-all; }
+      .review-line b { color: var(--c10-yellow); font-weight: normal; }
+      .review-comment { color: var(--c7-white); font-size: 0.95rem; line-height: 1.8; margin: 10px 0 6px; }
+    </style>
+    
+
     <p class="footer-help">馬名タップ：詳細　/　右上ボタン：並び替え</p>
   </div>
 
