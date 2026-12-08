@@ -89,6 +89,21 @@ def _norm(s):
     return re.sub(r"[\s　()（）「」『』・･\-]", "", unicodedata.normalize("NFKC", str(s)))
 
 
+def _name_key(s):
+    """レース名照合用のキー。netkeibaのタイトルは略称（ステイヤーズS、
+    チャンピオンズC、東スポ杯）を使うため、両側を同じ形に寄せる。"""
+    t = _norm(s)
+    t = t.replace("東京スポーツ杯", "東スポ杯").replace("スポーツ杯", "スポ杯")
+    t = t.replace("ステークス", "S").replace("カップ", "C")
+    return t
+
+
+def _title_matches(race_name, title):
+    if not race_name:
+        return True
+    return _name_key(race_name) in _name_key(title)
+
+
 def _table_with_headers(soup, *wanted):
     """見出し行に指定の語をすべて含む table を探す（クラス名に依存しない）。"""
     for table in soup.find_all("table"):
@@ -128,22 +143,30 @@ def parse_result_page(html):
                 break
 
     # --- 4コーナー通過順位：「4コーナー」の行のセル ---
-    corner_txt = soup.find(string=re.compile(r"4コーナー"))
-    if corner_txt:
-        tr = corner_txt.find_parent("tr")
-        if tr:
-            cells = [c.get_text(strip=True) for c in tr.find_all(["th", "td"])]
-            vals = [c for c in cells if c and c != "4コーナー"]
+    # 実ページでは「4」が別要素に分かれていて文字列ノード単体では
+    # 「4コーナー」にならないため、行全体のテキストで照合する。
+    for tr in soup.find_all("tr"):
+        cells = [c.get_text(strip=True) for c in tr.find_all(["th", "td"])]
+        if cells and _norm(cells[0]) == "4コーナー":
+            vals = [c for c in cells[1:] if c]
             if vals:
                 out["passing_4c"] = vals[-1]
+            break
 
     # --- ラップタイム：「ラップタイム」見出しの後ろにある表 ---
     # 見出しは h2 等で、表はその後ろの兄弟要素にあるため、文書順で次を探す。
     lap_head = soup.find(string=re.compile(r"ラップタイム"))
-    if lap_head:
+    if lap_head is None:
+        # 見出しが要素内の部分文字列になっている場合のフォールバック
+        for tag in soup.find_all(["h2", "h3", "h4", "dt", "div", "span"]):
+            if tag.get_text(strip=True) == "ラップタイム":
+                lap_head = tag
+                break
+    m = None
+    splits = []
+    if lap_head is not None:
         pace_txt = lap_head.find_next(string=PACE_RE)
         m = PACE_RE.search(pace_txt) if pace_txt else None
-        splits = []
         table = lap_head.find_next("table")
         if table:
             for tr in table.find_all("tr"):
@@ -152,16 +175,24 @@ def parse_result_page(html):
                 if len(cells) >= 4 and all(SPLIT_RE.match(c) for c in cells):
                     splits = cells
                     break
-        if m and splits:
-            out["lap_pace"] = f"{m.group(1)}（netkeiba判定）ラップ " + "-".join(splits)
-        elif m:
-            out["lap_pace"] = f"{m.group(1)}（netkeiba判定）"
+    if m is None:
+        # ペース表示が別要素に分かれている場合：本文全体から探す
+        m = PACE_RE.search(soup.get_text(" ", strip=True))
+    if m and splits:
+        out["lap_pace"] = f"{m.group(1)}（netkeiba判定）ラップ " + "-".join(splits)
+    elif m:
+        out["lap_pace"] = f"{m.group(1)}（netkeiba判定）"
 
     # --- 当日馬場：ページ上部の「芝：良」「ダート：稍重」表示（あれば）---
     body_txt = soup.get_text(" ", strip=True)
     goings = GOING_RE.findall(body_txt)
     if goings:
         out["race_day_going"] = "／".join(f"{s}{g}" for s, g in dict(goings).items())
+    else:
+        # 「馬場：稍重」のように面の表記がない場合のフォールバック
+        m2 = re.search(r"馬場\s*[：:]\s*(良|稍重|重|不良)", body_txt)
+        if m2:
+            out["race_day_going"] = m2.group(1)
 
     return out
 
@@ -184,7 +215,7 @@ def fetch_actual_packet(session, date8, track, race_no, race_name):
     html = _http_get(session, url)
     soup = BeautifulSoup(html, "html.parser")
     title = soup.title.get_text(strip=True) if soup.title else ""
-    if race_name and race_name not in title and _norm(race_name) not in _norm(title):
+    if race_name and not _title_matches(race_name, title):
         return None, f"ページタイトルに対象レース名がありません（race_id={race_id}、タイトル={title}）"
     parsed = parse_result_page(html)
     parsed["_race_id"] = race_id
@@ -311,6 +342,23 @@ def self_test():
     assert any("時計のズレ" in m for m in mism), mism
     assert not any("馬場の変化" in m for m in mism), mism  # 金曜も当日も稍重なので変化なし
     assert time_to_seconds("1:50.0") == 110.0
+    # タイトル照合：netkeibaの略称タイトルでも一致すること（2026-12-09の実失敗5件）
+    title_cases = [
+        ("東京スポーツ杯2歳ステークス", "東スポ杯２歳Ｓ(G2) 結果・払戻 | 2026年11月23日 東京11R"),
+        ("京都2歳ステークス", "京都２歳Ｓ(G3) 結果・払戻 | 2026年11月28日 京都11R"),
+        ("ジャパンカップ", "ジャパンＣ(G1) 結果・払戻 | 2026年11月29日 東京12R"),
+        ("ステイヤーズステークス", "ステイヤーズＳ(G2) 結果・払戻 | 2026年12月5日 中山11R"),
+        ("チャンピオンズカップ", "チャンピオンズＣ(G1) 結果・払戻 | 2026年12月6日 中京11R"),
+        ("天皇賞秋", "天皇賞（秋）(G1) 結果・払戻 | 2026年11月1日 東京11R"),
+        ("マイルCS", "マイルＣＳ(G1) 結果・払戻 | 2026年11月22日 京都11R"),
+    ]
+    for name, title in title_cases:
+        assert _title_matches(name, title), (name, title)
+    assert not _title_matches("ジャパンカップ", "チャンピオンズＣ(G1) 結果・払戻")
+    # 4コーナー行：「4」が別要素に分かれた実ページ型でも拾えること
+    split_html = _FIXTURE_HTML.replace("<th>4コーナー</th>", "<th><b>4</b>コーナー</th>")
+    parsed2 = parse_result_page(split_html)
+    assert parsed2["passing_4c"] == parsed["passing_4c"], parsed2
     print("self-test OK: パーサとズレ判定がチャンピオンズCの実績値と一致しました")
     print("  取得値:", {k: v for k, v in parsed.items()})
     print("  ズレ判定:", mism)
