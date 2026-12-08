@@ -100,12 +100,14 @@
   "direction": "up"
  },
  "actual_race_packet": {
-  "lap_pace": null,
-  "passing_4c": null,
+  "lap_pace": "S（netkeiba判定）ラップ 12.7-11.4-12.6-13.0-12.5-13.1-13.0-11.8-11.4-11.5-11.7",
+  "passing_4c": "10-7(6,16)9(1,2,13)17(8,14)(5,18)(12,15)-(11,4)-3",
   "winner_last3f": 33.3,
   "win_time": "2:14.7",
   "race_day_going": null,
-  "note": "netkeiba結果ページ（race_id 202608050411）から取得 2026-12-08（未取得：lap_pace,passing_4c,race_day_going）"
+  "note": "netkeiba結果ページ（race_id 202608050411）から取得 2026-12-08（未取得：race_day_going）"
  },
- "mismatch_types": []
+ "mismatch_types": [
+  "ペース読み違い（想定Hペース→実際S）"
+ ]
 }
