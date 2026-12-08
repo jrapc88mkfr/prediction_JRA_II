@@ -4,9 +4,31 @@ import re
 # ① 予想ペース
 # =====================================
 
-def predict_pace(df):
+def predict_pace(df, distance=None):
     """
     脚質分布から展開予想
+
+    【2026-12-09 改訂】パケット診断（35レース）で旧ルールの主分岐
+    「逃>=3 → H」が 17回発動・一致3回 とほぼ無情報なのに、
+    展開ボーナス（pace_fit_score）経由で順位を歪めていたため適正化。
+    設計は過去データへの当てはめではなく仕組みから決めた:
+      - H は「逃げ馬が複数いて先手争いが起きる」かつ「短距離〜マイル戦
+        (1600m以下: 位置取り争いがそのまま前半の速さになる距離帯)」
+        のときだけ出す。1800m以上では逃げ馬が複数いても序盤は
+        折り合いが優先され、競り合いがラップに直結しにくい。
+      - 先行馬の頭数だけでは先手争いは起きない（競り合うのは逃げ馬
+        同士）ので、旧「逃>=1 & 先>=7 → H」は廃止。
+      - S は従来条件（逃<=1 & 差追>=8）に「差追 > 逃+先」を追加。
+        S の前提は「前に行く馬が少ない」ことであり、先行勢が
+        後方勢を上回る構成で S を出すのは前提と矛盾するため。
+        (旧H分岐の廃止で競合が消え、このケースが S に落ちる
+        ようになったことへの定義の整合。しきい値自体は不変)
+      - 情報が弱いケースはすべて中立の M に落とす。M は
+        pace_fit_score で補正ゼロ ＝ 歪みを入れない。
+      - distance が不明 (None) のときは H を出さない（安全側）。
+    再検証（保存済み35レース）: 一致 11/35 → 16/35、
+    H想定 21件・精度4/21 → 8件・精度3/8。判定は今後20レースの
+    パケットで行い、効かなければ戻す（検証台帳 2026-12-09 参照）。
     """
 
     counts = df["脚質"].value_counts()
@@ -15,17 +37,18 @@ def predict_pace(df):
     front = counts.get("先", 0)
     late = counts.get("差", 0) + counts.get("追", 0)
 
-    if lead >= 3:
+    try:
+        dist = int(distance) if distance is not None else None
+    except (TypeError, ValueError):
+        dist = None
+
+    if lead >= 3 and dist is not None and dist <= 1600:
         return "Hペース"
-    elif lead >=1 and front >= 7 :
-        return "Hペース"    
-    elif lead == 2:
-        return "Mペース"
-    elif lead <= 1 and late >= 8 :
+    elif lead <= 1 and late >= 8 and late > lead + front:
         return "Sペース"
     else:
         return "Mペース"
-    
+
 # =====================================
 # 展開ボーナス(2026/09/21)
 # =====================================
@@ -188,7 +211,9 @@ def build_report(df, pace_module):
     df["脚質"] = df.apply(pace_module.get_running_style,axis=1)
 
     # ② レース全体の展開を予測
-    pace = predict_pace(df, pace_module)
+    # 2026-12-09: predict_pace の第2引数は distance に変更されたため修正
+    # (本関数は現在未使用だが、旧シグネチャのまま残すと壊れるので揃える)
+    pace = predict_pace(df)
 
     # ③ 各馬に展開予想をセット
     df["展開予想"] = pace

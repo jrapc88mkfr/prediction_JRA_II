@@ -1567,7 +1567,9 @@ def build_json(race_name: str, horses: list[dict],
 
     # ---- Step2: 展開予想（全馬の脚質が揃ってから） ----
     df_pace = pd.DataFrame(rows)
-    pace = predict_pace(df_pace)
+    # 2026-12-09: ペース判定に距離を使うため schedule.json 由来の
+    # _CANDIDATE_COURSE（main 側で対象レース分が設定済み）を渡す
+    pace = predict_pace(df_pace, distance=_CANDIDATE_COURSE.get("distance"))
 
 
     # ---- Step3: 激走指数・コメント ----
