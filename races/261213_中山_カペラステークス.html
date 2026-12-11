@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>カペラステークス｜3ハロンVII</title>
+<link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 一覧画面 ============ -->
+  <div id="screen-list">
+    <div class="race-topbar">
+      <a class="btn-pixel ghost" href="../index.html">←レース選択</a>
+      <div class="race-title">2026/12/13_中山　カペラステークス</div>
+      <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
+    </div>
+
+    <div class="horse-cards">
+      <div class="hc-legend">
+        <span>印</span><span>馬名</span><span>オッズ／馬齢／脚質／鞍上</span>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="1"
+           data-odds="32.1"
+           data-index="73.0"
+           onclick="showDetail(1)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">1</span><span class="nm">ナムラフランク</span>
+          </span>
+          <span class="hc-odds c-white">32.1</span>
+          <span class="hc-age c-white">牡7</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">原</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">73</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:33%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>14着大敗、次走は態勢立て直し必須</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">52</b></span>
+          <span><i>前々</i><b class="c-yellow">99</b></span>
+          <span><i>3走</i><b class="c-white">66</b></span>
+          <span><i>上3F</i><b class="c-green">38.0</b></span>
+          <span><i>調1F</i><b class="c-green">12.2</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="2"
+           data-odds="62.2"
+           data-index="58.0"
+           onclick="showDetail(2)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">2</span><span class="nm">サンライズアムール</span>
+          </span>
+          <span class="hc-odds c-white">62.2</span>
+          <span class="hc-age c-white">牡7</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">古川吉</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">58</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:11%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>10着で着差わずか、内容拾える</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">45</b></span>
+          <span><i>前々</i><b class="c-white">65</b></span>
+          <span><i>3走</i><b class="c-white">71</b></span>
+          <span><i>上3F</i><b class="c-green">37.7</b></span>
+          <span><i>調1F</i><b class="c-green">12.9</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="3"
+           data-odds="2.3"
+           data-index="79.0"
+           onclick="showDetail(3)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">3</span><span class="nm">ドラゴンウェルズ</span>
+          </span>
+          <span class="hc-odds c-red">2.3</span>
+          <span class="hc-age c-white">牡4</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">戸崎圭</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-yellow">79</span>
+          <span class="l2-bar-track"><span class="l2-bar c-yellow" style="width:41%"></span></span>
+          <span class="l2-weight">58.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>GIII勝利、次走でも信頼度高い</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">72</b></span>
+          <span><i>前々</i><b class="c-white">57</b></span>
+          <span><i>3走</i><b class="c-white">84</b></span>
+          <span><i>上3F</i><b class="c-muted">-</b></span>
+          <span><i>調1F</i><b class="c-green">14.0</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="4"
+           data-odds="9999"
+           data-index="106.0"
+           onclick="showDetail(4)">
+        <div class="hc-row1">
+          <span class="mark-cell c-yellow">◎</span>
+          <span class="hc-name">
+            <span class="no">4</span><span class="nm">クラスペディア</span>
+          </span>
+          <span class="hc-odds c-muted">---</span>
+          <span class="hc-age c-white">牡4</span>
+          <span class="hc-style c-orange">先</span>
+          <span class="hc-jockey c-white">川又</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-yellow">106</span>
+          <span class="l2-bar-track"><span class="l2-bar c-yellow" style="width:80%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>GIII5着、上がり良好で内容悪くない</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-yellow">91</b></span>
+          <span><i>前々</i><b class="c-red">106</b></span>
+          <span><i>3走</i><b class="c-red">102</b></span>
+          <span><i>上3F</i><b class="c-green">34.3</b></span>
+          <span><i>調1F</i><b class="c-green">11.7</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="5"
+           data-odds="18.6"
+           data-index="69.0"
+           onclick="showDetail(5)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">5</span><span class="nm">ガビーズシスター</span>
+          </span>
+          <span class="hc-odds c-white">18.6</span>
+          <span class="hc-age c-white">牝5</span>
+          <span class="hc-style c-blue">差</span>
+          <span class="hc-jockey c-white">吉田隼</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">69</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:27%"></span></span>
+          <span class="l2-weight">55.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>12着大敗、適性再検討を要する</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">42</b></span>
+          <span><i>前々</i><b class="c-red">102</b></span>
+          <span><i>3走</i><b class="c-white">50</b></span>
+          <span><i>上3F</i><b class="c-green">37.2</b></span>
+          <span><i>調1F</i><b class="c-yellow">11.5</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="6"
+           data-odds="20.2"
+           data-index="85.0"
+           onclick="showDetail(6)">
+        <div class="hc-row1">
+          <span class="mark-cell c-gray">☆</span>
+          <span class="hc-name">
+            <span class="no">6</span><span class="nm">ジョーローリット</span>
+          </span>
+          <span class="hc-odds c-white">20.2</span>
+          <span class="hc-age c-white">牝5</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">菅原明</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-gray">85</span>
+          <span class="l2-bar-track"><span class="l2-bar c-gray" style="width:50%"></span></span>
+          <span class="l2-weight">55.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>5着で着差わずか、次走巻き返し期待</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">75</b></span>
+          <span><i>前々</i><b class="c-yellow">91</b></span>
+          <span><i>3走</i><b class="c-white">84</b></span>
+          <span><i>上3F</i><b class="c-green">36.9</b></span>
+          <span><i>調1F</i><b class="c-green">14.9</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="7"
+           data-odds="17.6"
+           data-index="81.0"
+           onclick="showDetail(7)">
+        <div class="hc-row1">
+          <span class="mark-cell c-gray">☆</span>
+          <span class="hc-name">
+            <span class="no">7</span><span class="nm">ブレーザー</span>
+          </span>
+          <span class="hc-odds c-white">17.6</span>
+          <span class="hc-age c-white">牡5</span>
+          <span class="hc-style c-orange">先</span>
+          <span class="hc-jockey c-white">田辺</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-gray">81</span>
+          <span class="l2-bar-track"><span class="l2-bar c-gray" style="width:44%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>13人気12着、距離適性の再検討必要</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">57</b></span>
+          <span><i>前々</i><b class="c-white">83</b></span>
+          <span><i>3走</i><b class="c-yellow">96</b></span>
+          <span><i>上3F</i><b class="c-green">36.5</b></span>
+          <span><i>調1F</i><b class="c-yellow">11.5</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="8"
+           data-odds="17.2"
+           data-index="54.0"
+           onclick="showDetail(8)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">8</span><span class="nm">ヤマニンチェルキ</span>
+          </span>
+          <span class="hc-odds c-white">17.2</span>
+          <span class="hc-age c-white">牡4</span>
+          <span class="hc-style c-orange">先</span>
+          <span class="hc-jockey c-white">横山武</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">54</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:6%"></span></span>
+          <span class="l2-weight">58.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>2着で着差なし、実力上位候補</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">59</b></span>
+          <span><i>前々</i><b class="c-white">44</b></span>
+          <span><i>3走</i><b class="c-white">37</b></span>
+          <span><i>上3F</i><b class="c-green">37.6</b></span>
+          <span><i>調1F</i><b class="c-green">13.7</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="9"
+           data-odds="7.4"
+           data-index="102.0"
+           onclick="showDetail(9)">
+        <div class="hc-row1">
+          <span class="mark-cell c-orange">○</span>
+          <span class="hc-name">
+            <span class="no">9</span><span class="nm">マーゴットゲイン</span>
+          </span>
+          <span class="hc-odds c-orange">7.4</span>
+          <span class="hc-age c-white">牡4</span>
+          <span class="hc-style c-blue">差</span>
+          <span class="hc-jockey c-white">木幡巧</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-orange">102</span>
+          <span class="l2-bar-track"><span class="l2-bar c-orange" style="width:74%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>10人気1着の大番狂わせ、相手見極め重要</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">89</b></span>
+          <span><i>前々</i><b class="c-yellow">94</b></span>
+          <span><i>3走</i><b class="c-white">88</b></span>
+          <span><i>上3F</i><b class="c-muted">-</b></span>
+          <span><i>調1F</i><b class="c-green">11.6</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="10"
+           data-odds="9.6"
+           data-index="77.0"
+           onclick="showDetail(10)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">10</span><span class="nm">エコロレーヴ</span>
+          </span>
+          <span class="hc-odds c-orange">9.6</span>
+          <span class="hc-age c-white">牡3</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">マーカ</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-yellow">77</span>
+          <span class="l2-bar-track"><span class="l2-bar c-yellow" style="width:39%"></span></span>
+          <span class="l2-weight">56.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>2人気1着完勝、連勝狙える状態</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-yellow">94</b></span>
+          <span><i>前々</i><b class="c-white">52</b></span>
+          <span><i>3走</i><b class="c-white">55</b></span>
+          <span><i>上3F</i><b class="c-muted">-</b></span>
+          <span><i>調1F</i><b class="c-green">13.2</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="11"
+           data-odds="15.0"
+           data-index="95.0"
+           onclick="showDetail(11)">
+        <div class="hc-row1">
+          <span class="mark-cell c-green">△</span>
+          <span class="hc-name">
+            <span class="no">11</span><span class="nm">インビンシブルパパ</span>
+          </span>
+          <span class="hc-odds c-orange">15</span>
+          <span class="hc-age c-white">牡5</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">小沢</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-green">95</span>
+          <span class="l2-bar-track"><span class="l2-bar c-green" style="width:64%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>GIII4着、上がり良好で次走期待</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-yellow">91</b></span>
+          <span><i>前々</i><b class="c-white">86</b></span>
+          <span><i>3走</i><b class="c-yellow">94</b></span>
+          <span><i>上3F</i><b class="c-green">34.4</b></span>
+          <span><i>調1F</i><b class="c-green">12.6</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="12"
+           data-odds="34.5"
+           data-index="77.0"
+           onclick="showDetail(12)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">12</span><span class="nm">クロジシジョー</span>
+          </span>
+          <span class="hc-odds c-white">34.5</span>
+          <span class="hc-age c-white">牡7</span>
+          <span class="hc-style c-blue">差</span>
+          <span class="hc-jockey c-white">菱田</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-yellow">77</span>
+          <span class="l2-bar-track"><span class="l2-bar c-yellow" style="width:39%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>4ヵ月休明け3着、復帰戦として上出来</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">56</b></span>
+          <span><i>前々</i><b class="c-white">76</b></span>
+          <span><i>3走</i><b class="c-white">82</b></span>
+          <span><i>上3F</i><b class="c-green">34.3</b></span>
+          <span><i>調1F</i><b class="c-green">13.1</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="13"
+           data-odds="33.3"
+           data-index="73.0"
+           onclick="showDetail(13)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">13</span><span class="nm">モンドプリューム</span>
+          </span>
+          <span class="hc-odds c-white">33.3</span>
+          <span class="hc-age c-white">牡6</span>
+          <span class="hc-style c-blue">差</span>
+          <span class="hc-jockey c-white">武藤</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">73</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:33%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>14人気5着、実力以上の内容</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">78</b></span>
+          <span><i>前々</i><b class="c-white">50</b></span>
+          <span><i>3走</i><b class="c-white">46</b></span>
+          <span><i>上3F</i><b class="c-green">35.5</b></span>
+          <span><i>調1F</i><b class="c-green">11.6</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="14"
+           data-odds="9999"
+           data-index="59.0"
+           onclick="showDetail(14)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">14</span><span class="nm">ベストグリーン</span>
+          </span>
+          <span class="hc-odds c-muted">---</span>
+          <span class="hc-age c-white">牡3</span>
+          <span class="hc-style c-red">逃</span>
+          <span class="hc-jockey c-white">横山和</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-lav">59</span>
+          <span class="l2-bar-track"><span class="l2-bar c-lav" style="width:13%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>1人気1着完勝、連勝期待できる</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">57</b></span>
+          <span><i>前々</i><b class="c-white">57</b></span>
+          <span><i>3走</i><b class="c-white">57</b></span>
+          <span><i>上3F</i><b class="c-muted">-</b></span>
+          <span><i>調1F</i><b class="c-yellow">11.4</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-odd"
+           data-no="15"
+           data-odds="46.6"
+           data-index="95.0"
+           onclick="showDetail(15)">
+        <div class="hc-row1">
+          <span class="mark-cell c-red">▲</span>
+          <span class="hc-name">
+            <span class="no">15</span><span class="nm">モズナナスター</span>
+          </span>
+          <span class="hc-odds c-white">46.6</span>
+          <span class="hc-age c-white">牝4</span>
+          <span class="hc-style c-blue">差</span>
+          <span class="hc-jockey c-white">柴田大</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-red">95</span>
+          <span class="l2-bar-track"><span class="l2-bar c-red" style="width:64%"></span></span>
+          <span class="l2-weight">55.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>GIII16着大敗、適性再検証が急務</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-white">75</b></span>
+          <span><i>前々</i><b class="c-red">110</b></span>
+          <span><i>3走</i><b class="c-white">85</b></span>
+          <span><i>上3F</i><b class="c-green">34.7</b></span>
+          <span><i>調1F</i><b class="c-green">13.0</b></span>
+        </div>
+      </div>
+      
+      <div class="h-card h-even"
+           data-no="16"
+           data-odds="58.3"
+           data-index="76.0"
+           onclick="showDetail(16)">
+        <div class="hc-row1">
+          <span class="mark-cell c-muted"></span>
+          <span class="hc-name">
+            <span class="no">16</span><span class="nm">ドンアミティエ</span>
+          </span>
+          <span class="hc-odds c-white">58.3</span>
+          <span class="hc-age c-white">牡6</span>
+          <span class="hc-style c-orange">先</span>
+          <span class="hc-jockey c-white">荻野極</span>
+        </div>
+        <div class="hc-row2">
+          <span class="l2-idx c-yellow">76</span>
+          <span class="l2-bar-track"><span class="l2-bar c-yellow" style="width:37%"></span></span>
+          <span class="l2-weight">57.0kg</span>
+          <span class="l2-comment"><i>前コメ</i>約8ヵ月ぶり実戦、馬体確認が重要</span>
+        </div>
+        <div class="hc-row3">
+          <span><i>前走</i><b class="c-yellow">93</b></span>
+          <span><i>前々</i><b class="c-white">50</b></span>
+          <span><i>3走</i><b class="c-white">58</b></span>
+          <span><i>上3F</i><b class="c-green">36.2</b></span>
+          <span><i>調1F</i><b class="c-green">13.1</b></span>
+        </div>
+      </div>
+      
+    </div>
+
+    
+    <section class="ci-panel">
+      <p class="pace-title">コース・馬場情報</p>
+      
+      
+      <div class="ci-body">
+        
+        <p><b>使用コース</b>　Aコース（内柵を最内に設置）</p>
+        
+        
+        <p><b>芝の状態</b>　コース内側に軽微な傷みが出始めましたが、概ね良好な状態です。</p>
+        
+        
+        <p><b>馬場状態</b>　芝：稍重／ダート：重（12月11日（金曜）正午現在時点）</p>
+        
+        
+        <p><b>含水率</b>　芝 ゴール前13.0%・4コーナー14.0%／ダート ゴール前12.1%・4コーナー12.2%</p>
+        
+        
+        <p><b>芝丈</b>　野芝 6〜8cm／洋芝 10〜14cm</p>
+        
+      </div>
+      
+      
+      <p class="ci-sub">枠順の有利不利（中山_ダ_1200・公表統計の長期平均）</p>
+      <table class="ci-table">
+        <tr><th>枠</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+        <tr><td>複勝率%</td><td>17.4</td><td>17.5</td><td>18.2</td><td>17.7</td><td>19.3</td><td>21.0</td><td>20.7</td><td>21.1</td></tr>
+        <tr><td>偏差</td><td class="ci-minus">-1.7</td><td class="ci-minus">-1.6</td><td class="ci-minus">-0.9</td><td class="ci-minus">-1.4</td><td class="ci-plus">+0.2</td><td class="ci-plus">+1.9</td><td class="ci-plus">+1.6</td><td class="ci-plus">+2.0</td></tr>
+      </table>
+      <p class="ci-note">偏差は全枠平均との差（ポイント）。集計 18693頭。</p>
+      
+    </section>
+    <style>
+      .ci-panel { background: var(--c0-black); border-top: 1px solid var(--c5-gray); border-bottom: 1px solid var(--c5-gray); padding: 14px 16px 18px; font-family: var(--font-ui); }
+      .ci-panel .pace-title { color: var(--c10-yellow); font-family: var(--font-pixel); font-size: 1.05rem; margin: 0 0 10px; }
+      .ci-body p { color: var(--c7-white); font-size: 0.92rem; line-height: 1.8; margin: 0 0 4px; }
+      .ci-body b { color: var(--c10-yellow); font-weight: normal; }
+      .ci-sub { color: var(--c7-white); font-size: 0.92rem; margin: 12px 0 6px; }
+      .ci-table { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 0.88rem; }
+      .ci-table th, .ci-table td { border: 1px solid var(--c5-gray); padding: 4px 2px; text-align: center; color: var(--c7-white); }
+      .ci-table th { color: var(--c10-yellow); font-weight: normal; }
+      .ci-plus { color: #ff9d9d; }
+      .ci-minus { color: #9db8ff; }
+      .ci-note { color: var(--c5-gray); font-size: 0.8rem; margin: 6px 0 0; }
+    </style>
+    
+
+    <section class="pace-panel">
+      <p class="pace-title">展開予想</p>
+      <p class="pace-body">中山ダ1200m。逃げ・先行タイプが11頭と前に集中しており、先手争いが激しくなれば前半からペースが上がる。想定はHペース。前半が速くなれば終いの脚比べとなり、差し・追いの指数上位○マーゴットゲイン・▲モズナナスターに展開が向きそうだ。馬場はAコース（内柵を最内に設置）、ダートは重。前走の上がりはクラスペディア・クロジシジョーの34.3秒が最速。流れが速くなれば、この末脚が生きてくる。指数上位は◎クラスペディアと○マーゴットゲインがやや抜ける形。</p>
+    </section>
+
+    
+    
+    <section class="sim-panel">
+      <p class="pace-title">シミュレーション版（並行記録）</p>
+      <p class="sim-note">凍結パラメータで1000回試走した集計です。公式予想とは別の並行記録で、買い目予想には使っていません。　コース：中山_ダート_1200（序盤の外枠ロス係数 1.0）</p>
+      
+      <table class="ci-table sim-table">
+        <tr><th>順位</th><th>馬番</th><th>馬名</th><th>勝率</th><th>複勝率</th><th>期待着順</th><th>勝率計算版</th></tr>
+        
+        <tr><td>1</td><td>9</td><td style="text-align:left">マーゴットゲイン</td><td>25.6%</td><td>55.9%</td><td>4.09</td><td>10.4%</td></tr>
+        
+        <tr><td>2</td><td>4</td><td style="text-align:left">クラスペディア</td><td>16.7%</td><td>41.5%</td><td>5.18</td><td>2.7%</td></tr>
+        
+        <tr><td>3</td><td>12</td><td style="text-align:left">クロジシジョー</td><td>16.3%</td><td>44.1%</td><td>4.89</td><td>2.2%</td></tr>
+        
+        <tr><td>4</td><td>3</td><td style="text-align:left">ドラゴンウェルズ</td><td>9.8%</td><td>29.2%</td><td>6.25</td><td>35.9%</td></tr>
+        
+        <tr><td>5</td><td>14</td><td style="text-align:left">ベストグリーン</td><td>9.0%</td><td>30.0%</td><td>6.57</td><td>18.5%</td></tr>
+        
+        <tr><td>6</td><td>15</td><td style="text-align:left">モズナナスター</td><td>4.6%</td><td>16.1%</td><td>7.9</td><td>0.9%</td></tr>
+        
+        <tr><td>7</td><td>10</td><td style="text-align:left">エコロレーヴ</td><td>3.6%</td><td>16.0%</td><td>8.3</td><td>10.6%</td></tr>
+        
+        <tr><td>8</td><td>11</td><td style="text-align:left">インビンシブルパパ</td><td>3.4%</td><td>13.0%</td><td>8.94</td><td>2.8%</td></tr>
+        
+        <tr><td>9</td><td>6</td><td style="text-align:left">ジョーローリット</td><td>3.2%</td><td>12.7%</td><td>8.93</td><td>4.0%</td></tr>
+        
+        <tr><td>10</td><td>5</td><td style="text-align:left">ガビーズシスター</td><td>2.2%</td><td>9.8%</td><td>9.25</td><td>2.2%</td></tr>
+        
+        <tr><td>11</td><td>7</td><td style="text-align:left">ブレーザー</td><td>1.4%</td><td>6.3%</td><td>10.28</td><td>2.3%</td></tr>
+        
+        <tr><td>12</td><td>13</td><td style="text-align:left">モンドプリューム</td><td>1.4%</td><td>8.7%</td><td>9.72</td><td>1.3%</td></tr>
+        
+        <tr><td>13</td><td>16</td><td style="text-align:left">ドンアミティエ</td><td>1.4%</td><td>7.9%</td><td>9.76</td><td>1.4%</td></tr>
+        
+        <tr><td>14</td><td>2</td><td style="text-align:left">サンライズアムール</td><td>1.0%</td><td>6.2%</td><td>10.32</td><td>0.8%</td></tr>
+        
+        <tr><td>15</td><td>8</td><td style="text-align:left">ヤマニンチェルキ</td><td>0.4%</td><td>2.0%</td><td>11.95</td><td>2.7%</td></tr>
+        
+        <tr><td>16</td><td>1</td><td style="text-align:left">ナムラフランク</td><td>0.0%</td><td>0.6%</td><td>13.66</td><td>1.3%</td></tr>
+        
+      </table>
+      
+    </section>
+    <style>
+      .sim-panel { margin: 18px 0; }
+      .sim-note { color: var(--c5-gray); font-size: 0.82rem; line-height: 1.6; }
+      .sim-ana { color: #ff9d9d; font-size: 0.95rem; }
+      .sim-table { margin: 8px 0 14px; }
+      .sim-table td { color: var(--c7-white); }
+      #sim-hud { font-size: 0.95rem; margin: 10px 0 4px; color: var(--c7-white); }
+      #sim-lapmsg { font-size: 0.9rem; color: var(--c10-yellow); min-height: 1.2em; }
+      .sim-btn { font-size: 0.95rem; padding: 7px 14px; border-radius: 8px; border: 0; background: #2e9e4f; color: #fff; cursor: pointer; margin: 6px 6px 6px 0; }
+      .sim-btn.sub { background: #33404c; }
+      .sim-scbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin: 0 6px 6px 0; }
+      .sim-scbtn.on { background: #2e9e4f; }
+      .sim-sbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin-right: 6px; }
+      .sim-sbtn.on { background: #2e9e4f; }
+      .sim-zbtn { font-size: 0.82rem; padding: 5px 12px; border-radius: 8px; border: 0; background: #33404c; color: #fff; cursor: pointer; margin-right: 6px; }
+      .sim-zbtn.on { background: #2e9e4f; }
+      #sim-scrub { width: min(560px, 90%); }
+      #sim-result { display: none; font-size: 1.15rem; font-weight: bold; background: #2a3644; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 14px; margin: 12px 0; line-height: 1.7; color: var(--c7-white); }
+      .sim-subtitle { color: var(--c10-yellow); font-family: var(--font-pixel); font-size: 1.0rem; margin: 14px 0 6px; }
+      #sim-orders { min-width: 210px; font-size: 0.88rem; display: grid; grid-auto-flow: column; gap: 1px 18px; margin-top: 10px; color: var(--c7-white); }
+      #sim-orders .ord { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
+      #sim-orders .rk { display: inline-block; width: 22px; color: #9fb0c0; }
+      #sim-orders .chip { display: inline-block; width: 28px; text-align: center; border-radius: 4px; font-weight: bold; font-size: 0.95rem; padding: 1px 0; }
+      #sim-zoom { background: #16202a; border-radius: 8px; }
+      #sim-zoom text, #sim-track text { user-select: none; }
+    </style>
+    
+
+    
+    <section class="bet-panel">
+      <p class="bet-title">
+        買い目予想（想定）
+        
+        <span class="idx-shape shape-">やや堅い</span>
+        
+      </p>
+      
+      <p class="bet-explain">
+        「堅い/やや堅い/やや荒れる/荒れる」は、総合指数1位と6位の差を1位の値に対する比率で見た目安です。
+        差が大きいほど上位馬の地力差が大きく「堅い」決着になりやすく、差が小さいほど上位が入れ替わりやすい
+        「荒れる」レースと判定しています（しきい値は経験則の初期値で、実績データによる検証はまだ行っていません）。
+      </p>
+      
+
+      
+      
+      <div class="bet-group">
+        <p class="bet-group-title">◎の単勝・複勝　2点</p>
+        <div class="bet-grid">
+          <span class="bet-chip">単勝 4 クラスペディア</span>
+          <span class="bet-chip">複勝 4 クラスペディア</span>
+        </div>
+      </div>
+      
+
+      <div class="bet-group">
+        <p class="bet-group-title">馬連BOX（補正指数1〜3位）　3点</p>
+        <div class="bet-grid">
+          
+          <span class="bet-chip">
+            3-14
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-10
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-9
+            
+          </span>
+          
+        </div>
+        
+      </div>
+
+      <div class="bet-group">
+        <p class="bet-group-title">3連複フォーメーション（1列目1-2位／2列目1-3位／3列目1-6位）　10点</p>
+        <div class="bet-grid">
+          
+          <span class="bet-chip">
+            3-10-14
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-10-11
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-9-14
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-9-10
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-9-11
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-6-14
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-6-10
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-6-9
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-6-11
+            
+          </span>
+          
+          <span class="bet-chip">
+            3-11-14
+            
+          </span>
+          
+        </div>
+        
+      </div>
+
+      <p class="bet-note">※単勝オッズから逆算した理論値（Harville法）。実際の市場オッズとは異なる場合があります。</p>
+    </section>
+    
+
+    <section class="result-panel">
+      <p class="rp-title">レース結果</p>
+      
+        <p class="result-pending">未確定（レース前、または結果データ未取得）</p>
+      
+    </section>
+
+    
+
+    <p class="footer-help">馬名タップ：詳細　/　右上ボタン：並び替え</p>
+  </div>
+
+  <!-- ============ 詳細画面（馬ごと・馬名クリックで表示切替） ============ -->
+  <div id="screen-detail" class="hidden">
+    
+    <div class="detail-screen hidden" id="detail-1">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">1 ナムラフランク</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">32.1（6.3.5.18）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡7 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">原</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">73</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">52 / 99 / 66</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">38.0 / 12.2</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.07 14 室町SOP ダ 1200m 1:12.6良 38.0 2.2 506(+10) 57.5岩田望来11人 16ト 4ワク 4-4 エコロレーヴ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中山26.04.19 1 京葉SL ダ 1200m 1:09.7良 36.4 0.0 496(-6) 58.0岩田望来5人 15ト 12ワク 2-2 コンクイスタ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>阪神26.03.14 12 コーラルSL ダ 1400m 1:24.1良 37.9 1.7 502(-6) 58.0菱田裕二9人 13ト 2ワク 1-1 ジャスティンアース</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・CW・重</span>
+          <span>6F 83.0-67.6-53.1-37.9-12.2（強め）</span>
+          <span>（強め）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">73</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">70</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+0.7</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">A</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：14着大敗、次走は態勢立て直し必須</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-2">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">2 サンライズアムール</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">62.2（8.1.3.8）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡7 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">古川吉</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">58</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">45 / 65 / 71</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">37.7 / 12.9</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>大井26.10.08 10 東京盃競走JpnI ダ 1200m 1:11.9良 37.7 0.9 517(+4) 56.0幸英明5人 14ト 9ワク 6-6 ゼーロス</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>盛岡26.08.11 2 クラスターJpnI ダ 1200m 1:09.7良 34.1 0.0 513(-5) 55.0幸英明2人 9ト 3ワク 1-1 アンズアメ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>阪神26.06.07 7 水無月SOP ダ 1200m 1:11.1稍 36.6 0.8 518(-2) 59.5斎藤新4人 16ト 14ワク 2-2 アンズアメ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 53.2-38.9-25.5-12.9（強め）</span>
+          <span>（強め）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">58</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">57</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">-1.1</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">B</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。仕上がり良好。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：10着で着差わずか、内容拾える</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-3">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">3 ドラゴンウェルズ</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-red">2.3（5.0.0.5）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡4 58.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">戸崎圭</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">79</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">72 / 57 / 84</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">- / 14.0</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>ソウル26.09.06 1 コリアスプGIII ダ 1200m 1:10.7良 0.0 58.0戸崎圭太1人 12ト 7ワク</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>大井26.04.15 1 東京スプリJpnI ダ 1200m 1:10.7良 36.5 -0.2 481(-1) 56.0戸崎圭太2人 14ト 1ワク 1-1 ティントレット</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>中山26.03.22 1 千葉SOP ダ 1200m 1:10.7良 36.8 -0.1 482(+4) 56.0戸崎圭太2人 16ト 10ワク 3-3 ムーヴ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 59.0-43.4-28.3-14.0（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">79</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">70</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">0</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+9</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">D</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：GIII勝利、次走でも信頼度高い</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-4">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-yellow">◎</span>
+        <span class="dh-name">4 クラスペディア</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-muted">---</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡4 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">川又</span></div>
+          <div class="stat"><b>脚質</b><span class="c-orange">先</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">106</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">91 / 106 / 102</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">34.3 / 11.7</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.29 5 京阪杯GIII 芝 1200m 1:08.5良 34.3 0.3 520(+2) 57.0小崎綾也8人 17ト 14ワク 2-2 レイピア</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>京都26.10.03 6 オパールSL 芝 1200m 1:07.0良 33.6 0.3 518(+4) 57.5小崎綾也10人 18ト 13ワク 5-5 リリージョワ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>阪神26.09.06 4 セントウルGII 芝 1200m 1:07.3良 33.7 0.4 514(-4) 57.0小崎綾也13人 16ト 2ワク 3-4 フリッカージャブ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・CW・重</span>
+          <span>5F 71.3-55.0-39.9-11.7（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">106</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">98</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+6</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">A</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。好位抜け出し警戒。</div>
+        <div class="d-comment sub">前走メモ：GIII5着、上がり良好で内容悪くない</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-5">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">5 ガビーズシスター</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">18.6（5.1.0.1）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牝5 55.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">吉田隼</span></div>
+          <div class="stat"><b>脚質</b><span class="c-blue">差</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">69</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">42 / 102 / 50</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">37.2 / 11.5</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>大井26.10.08 12 東京盃競走JpnI ダ 1200m 1:12.7良 37.2 1.7 479(+3) 54.0矢野貴之7人 14ト 11ワク 9-9 ゼーロス</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>福島26.07.19 2 福島テレビOP ダ 1150m 1:07.1良 35.5 0.0 476(0) 57.0戸崎圭太3人 16ト 7ワク 12-12 ジョーローリット</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>キングアブドゥルアジーズ26.02.14 6 リヤドダーGII ダ 1200m 良 0.0 55.0モレイラ4人 13ト 13ワク</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span></span>
+          <span>5F 67.0-49.9-35.8-11.5（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">69</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">62</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+4.9</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">A</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。展開ハマれば一発。</div>
+        <div class="d-comment sub">前走メモ：12着大敗、適性再検討を要する</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-6">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-gray">☆</span>
+        <span class="dh-name">6 ジョーローリット</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">20.2（4.2.3.8）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牝5 55.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">菅原明</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-gray">85</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">75 / 91 / 84</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">36.9 / 14.9</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.07 5 室町SOP ダ 1200m 1:11.3良 36.9 0.9 502(-2) 55.0松若風馬6人 16ト 11ワク 3-3 エコロレーヴ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中山26.09.12 2 ラジオ日本OP ダ 1200m 1:09.2重 36.1 0.2 504(-2) 56.0武藤雅4人 15ト 5ワク 1-1 ユキマル</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>新潟26.08.16 3 NST賞OP ダ 1200m 1:10.9良 37.2 0.5 506(0) 55.0武藤雅4人 15ト 10ワク 1-1 ワイワイレジェンド</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 58.0-42.5-28.2-14.9（一杯）</span>
+          <span>（一杯）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-gray">85</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">81</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+2</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">C</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：5着で着差わずか、次走巻き返し期待</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-7">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-gray">☆</span>
+        <span class="dh-name">7 ブレーザー</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">17.6（4.0.1.10）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡5 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">田辺</span></div>
+          <div class="stat"><b>脚質</b><span class="c-orange">先</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-gray">81</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">57 / 83 / 96</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">36.5 / 11.5</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>東京26.11.22 12 霜月SOP ダ 1400m 1:25.0良 36.5 1.3 528(+8) 58.0横山武史13人 16ト 13ワク 1-1 マーゴットゲイン</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中山26.09.12 6 ラジオ日本OP ダ 1200m 1:09.4重 35.7 0.4 520(-2) 58.0戸崎圭太2人 15ト 9ワク 8-8 ユキマル</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>新潟26.05.03 1 越後SOP ダ 1200m 1:10.1稍 35.9 -0.4 522(-10) 58.0斎藤新8人 15ト 4ワク 5-4 ユキマル</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>美浦・ウッド・重</span>
+          <span>6F 83.1-66.7-51.4-37.4-11.5（強め）</span>
+          <span>（強め）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-gray">81</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">75</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+4.1</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">S</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。好位抜け出し警戒。</div>
+        <div class="d-comment sub">前走メモ：13人気12着、距離適性の再検討必要</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-8">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">8 ヤマニンチェルキ</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">17.2（3.2.0.2）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡4 58.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">横山武</span></div>
+          <div class="stat"><b>脚質</b><span class="c-orange">先</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">54</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">59 / 44 / 37</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">37.6 / 13.7</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>大井26.10.08 2 東京盃競走JpnI ダ 1200m 1:11.0良 37.6 0.0 530(-10) 57.0御神本訓6人 14ト 8ワク 1-1 ゼーロス</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>佐賀26.09.03 5 サマーチャJpnI ダ 1400m 1:28.9稍 39.9 1.6 540(+16) 59.0岩田望来4人 9ト 3ワク 3-1-1-2 マテンロウコマンド</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>浦和26.06.24 10 さきたま杯JpnI ダ 1400m 1:27.5稍 38.4 2.2 524(-9) 57.0岩田望来3人 12ト 4ワク 6-6-6-10 ロードフォンス</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 56.4-40.8-26.6-13.7（末強め）</span>
+          <span>（末強め）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">54</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">50</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">0</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+3.8</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">D</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。好位抜け出し警戒。</div>
+        <div class="d-comment sub">前走メモ：2着で着差なし、実力上位候補</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-9">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-orange">○</span>
+        <span class="dh-name">9 マーゴットゲイン</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-orange">7.4（3.0.0.1）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡4 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">木幡巧</span></div>
+          <div class="stat"><b>脚質</b><span class="c-blue">差</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-orange">102</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">89 / 94 / 88</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">- / 11.6</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>東京26.11.22 1 霜月SOP ダ 1400m 1:23.7良 34.9 -0.1 484(+10) 57.0荻野極10人 16ト 9ワク 8-4 スナッピードレッサ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中山26.09.27 1 外房S3勝 ダ 1200m 1:09.7稍 35.9 -0.3 474(-4) 56.0荻野極4人 16ト 7ワク 8-6 イノセントキャット</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>新潟26.08.09 1 3歳以上2勝クラス ダ 1200m 1:11.2良 35.8 -0.5 478(0) 58.0吉村誠之10人 15ト 15ワク 9-9 アスタールフナ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>美浦・ウッド・重</span>
+          <span>6F 84.1-67.6-51.9-37.6-11.6（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-orange">102</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">90</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+10</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">A</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。展開ハマれば一発。</div>
+        <div class="d-comment sub">前走メモ：10人気1着の大番狂わせ、相手見極め重要</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-10">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">10 エコロレーヴ</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-orange">9.6（3.0.1.0）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡3 56.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">マーカ</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">77</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">94 / 52 / 55</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">- / 13.2</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.07 1 室町SOP ダ 1200m 1:10.4良 36.3 -0.3 518(+9) 56.0川田将雅2人 16ト 3ワク 1-1 ファムエレガンテ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>大井26.10.08 4 東京盃競走JpnI ダ 1200m 1:11.2良 37.6 0.2 509(-7) 55.0川田将雅2人 14ト 14ワク 2-2 ゼーロス</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>門別26.08.13 2 北海道スプJpnI ダ 1200m 1:12.3良 38.6 0.4 516(+11) 56.0阿部龍3人 10ト 4ワク 1-1 ベストグリーン</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・良</span>
+          <span>800m 55.1-39.4-25.7-13.2（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">77</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">71</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+4</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+2.1</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">D</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：2人気1着完勝、連勝狙える状態</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-11">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-green">△</span>
+        <span class="dh-name">11 インビンシブルパパ</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-orange">15（5.1.1.1）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡5 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">小沢</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-green">95</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">91 / 86 / 94</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">34.4 / 12.6</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.29 4 京阪杯GIII 芝 1200m 1:08.5良 34.4 0.3 530(+14) 57.0小沢大仁6人 17ト 11ワク 1-1 レイピア</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中京26.08.09 17 CBC賞GIII 芝 1200m 1:07.6良 35.2 1.1 516(-10) 58.0団野大成5人 18ト 12ワク 1-1 フロムダスク</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>函館26.06.13 10 函館SSGIII 芝 1200m 1:08.0稍 34.2 0.6 526(+4) 58.0佐々木大5人 12ト 11ワク 3-3 ピューロマジック</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>美浦・坂路・重</span>
+          <span>800m 54.0-40.2-26.4-12.6（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-green">95</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">90</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+3.2</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">C</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：GIII4着、上がり良好で次走期待</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-12">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">12 クロジシジョー</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">34.5（7.6.6.12）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡7 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">菱田</span></div>
+          <div class="stat"><b>脚質</b><span class="c-blue">差</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">77</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">56 / 76 / 82</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">34.3 / 13.1</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>盛岡26.08.11 3 クラスターJpnI ダ 1200m 1:10.3良 34.3 0.6 452(-2) 54.0菱田裕二4人 9ト 2ワク 4-3 アンズアメ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>阪神26.06.07 6 水無月SOP ダ 1200m 1:11.0稍 35.0 0.7 454(-6) 59.0菱田裕二8人 16ト 8ワク 11-11 アンズアメ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>京都26.05.17 5 栗東SL ダ 1400m 1:23.2良 36.3 1.0 460(0) 59.0菱田裕二9人 16ト 14ワク 14-14 タガノミスト</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 54.8-40.3-26.1-13.1（強め）</span>
+          <span>（強め）</span>
+        </div>
+        
+        <div class="d-work" style="margin-top:4px;">☞ 4ヵ月休養明け</div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">77</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">68</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+7.2</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">D</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。展開ハマれば一発。</div>
+        <div class="d-comment sub">前走メモ：4ヵ月休明け3着、復帰戦として上出来</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-13">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">13 モンドプリューム</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">33.3（3.3.2.10）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡6 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">武藤</span></div>
+          <div class="stat"><b>脚質</b><span class="c-blue">差</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">73</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">78 / 50 / 46</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">35.5 / 11.6</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.07 5 室町SOP ダ 1200m 1:11.3良 35.5 0.9 510(-4) 56.0北村友一14人 16ト 1ワク 15-14 エコロレーヴ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>中山26.09.12 除外 ラジオ日本OP ダ 1200m 重 0.0 58.0田辺裕信人 15ト 4ワク ユキマル</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>中京26.07.26 11 東海SGIII ダ 1400m 1:25.3良 38.4 2.5 514(+2) 57.0武藤雅12人 14ト 4ワク 8-7 マテンロウコマンド</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>美浦・ウッド・重</span>
+          <span>6F 83.4-67.5-52.6-37.7-11.6（G前仕掛け）</span>
+          <span>（G前仕掛け）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">73</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">62</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+9.4</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">B</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。仕上がり良好。展開ハマれば一発。</div>
+        <div class="d-comment sub">前走メモ：14人気5着、実力以上の内容</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-14">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">14 ベストグリーン</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-muted">---</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡3 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">横山和</span></div>
+          <div class="stat"><b>脚質</b><span class="c-red">逃</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">59</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">57 / 57 / 57</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">- / 11.4</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>園田26.11.04 1 楠賞重賞 ダ 1400m 1:28.3稍 37.1 -1.8 523(-5) 57.0落合玄太1人 12ト 4ワク 1-1-1-1 アースインハマー</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>門別26.09.22 1 ウポポイオ重賞 ダ 1200m 1:12.7良 36.8 -1.4 528(+2) 55.0落合玄太1人 9ト 7ワク 1-1 ストリーム</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>門別26.08.13 1 北海道スプJpnI ダ 1200m 1:11.9良 36.5 -0.4 526(+10) 56.0落合玄太1人 10ト 9ワク 5-4 エコロレーヴ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>門別・坂路・良</span>
+          <span>600m 37.0-23.3-11.4（馬なり）</span>
+          <span>（馬なり）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-lav">59</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">57</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+0.3</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">S</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。追い切り抜群。単騎逃げなら粘り込み注意。</div>
+        <div class="d-comment sub">前走メモ：1人気1着完勝、連勝期待できる</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-15">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-red">▲</span>
+        <span class="dh-name">15 モズナナスター</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">46.6（0.0.0.2）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牝4 55.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">柴田大</span></div>
+          <div class="stat"><b>脚質</b><span class="c-blue">差</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-red">95</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">75 / 110 / 85</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">34.7 / 13.0</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.11.29 16 京阪杯GIII 芝 1200m 1:09.2良 34.7 1.0 464(+6) 55.0吉田隼人14人 17ト 2ワク 8-6 レイピア</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>新潟26.10.25 1 ルミエADL 芝 1000m 0:56.7不 33.7 -0.1 458(0) 54.0富田暁8人 17ト 9ワク 6 エコロレジーナ</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>札幌26.08.09 11 UHB賞OP 芝 1200m 1:09.1良 34.5 0.7 458(+10) 55.0古川奈穂9人 16ト 8ワク 13-13 ナムラクララ</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 56.0-40.5-26.4-13.0（一杯）</span>
+          <span>（一杯）</span>
+        </div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-red">95</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">87</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+6.4</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">B</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。仕上がり良好。展開ハマれば一発。</div>
+        <div class="d-comment sub">前走メモ：GIII16着大敗、適性再検証が急務</div>
+        
+      </div>
+    </div>
+    
+    <div class="detail-screen hidden" id="detail-16">
+      <div class="detail-head">
+        <button type="button" class="btn-pixel ghost" onclick="showList()">←一覧に戻る</button>
+        <span class="dh-mark c-muted"></span>
+        <span class="dh-name">16 ドンアミティエ</span>
+      </div>
+      <div class="detail-body">
+        <div class="d-statline">
+          <div class="stat"><b>オッズ</b><span class="c-white">58.3（6.3.3.7）</span></div>
+          <div class="stat"><b>性齢/斤量</b><span class="c-white">牡6 57.0kg</span></div>
+          <div class="stat"><b>騎手</b><span class="c-white">荻野極</span></div>
+          <div class="stat"><b>脚質</b><span class="c-orange">先</span></div>
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">76</span></div>
+          <div class="stat"><b>前走/前々/3走</b><span class="c-white">93 / 50 / 58</span></div>
+          <div class="stat"><b>前3F/調1F</b><span class="c-white">36.2 / 13.1</span></div>
+        </div>
+
+        
+        <p class="d-section-title">近走成績</p>
+        
+          
+          <div class="d-past"><span class="pr-label">前走</span>京都26.04.25 2 天王山SOP ダ 1200m 1:10.4稍 36.2 0.0 494(0) 60.0松山弘平3人 12ト 11ワク 4-4 ジュンウィンダム</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">前々走</span>キングアブドゥルアジーズ26.02.14 7 リヤドダーGII ダ 1200m 良 0.0 57.0ムーア4人 13ト 3ワク</div>
+          
+        
+          
+          <div class="d-past"><span class="pr-label">3走前</span>中山25.12.14 15 カペラSGIII ダ 1200m 1:11.0稍 37.8 2.4 502(-3) 57.0丹内祐次7人 16ト 1ワク 4-4 テーオーエルビス</div>
+          
+        
+
+        <p class="d-section-title">調教</p>
+        <div class="d-work">
+          <span>栗東・坂路・重</span>
+          <span>800m 54.4-39.7-25.7-13.1（一杯）</span>
+          <span>（一杯）</span>
+        </div>
+        
+        <div class="d-work" style="margin-top:4px;">☞ 約8ヵ月ぶりの実戦</div>
+        
+        
+
+        
+        <p class="d-section-title">総合評価</p>
+        <div class="d-statline">
+          <div class="stat stat-total"><b>総合指数</b><span class="c-yellow">76</span></div>
+          <div class="stat"><b>能力指数</b><span class="c-white">70</span></div>
+          <div class="stat"><b>トレンド</b><span class="c-white">-</span></div>
+          <div class="stat"><b>しくじり</b><span class="c-white">0</span></div>
+          <div class="stat"><b>斤量</b><span class="c-white">+2</span></div>
+          <div class="stat"><b>激走</b><span class="c-white">+4</span></div>
+        </div>
+        
+        <div class="d-statline" style="margin-top:10px;">
+          <div class="stat"><b>追切評価</b><span class="c-yellow">C</span></div>
+        </div>
+        
+        <div class="d-comment">評価は中位。やや割引。好位抜け出し警戒。</div>
+        <div class="d-comment sub">前走メモ：約8ヵ月ぶり実戦、馬体確認が重要</div>
+        
+      </div>
+    </div>
+    
+  </div>
+
+</div>
+<script src="../static/script.js"></script>
+</body>
+</html>
