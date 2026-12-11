@@ -1,6 +1,54 @@
 {
-  "generated_at": "2026-12-08T23:34:55",
+  "generated_at": "2026-12-11T23:22:15",
   "races": [
+    {
+      "file": "races/261213_阪神_阪神JF.html",
+      "stem": "261213_阪神_阪神JF",
+      "date": "2026/12/13",
+      "venue": "阪神",
+      "race_name": "阪神JF",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや堅い",
+        "gap_ratio": 0.258
+      },
+      "race_shape_class": "yaya-kata",
+      "betting_estimate": null
+    },
+    {
+      "file": "races/261213_中山_カペラステークス.html",
+      "stem": "261213_中山_カペラステークス",
+      "date": "2026/12/13",
+      "venue": "中山",
+      "race_name": "カペラステークス",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや堅い",
+        "gap_ratio": 0.236
+      },
+      "race_shape_class": "yaya-kata",
+      "betting_estimate": null
+    },
+    {
+      "file": "races/261212_中京_中日新聞杯.html",
+      "stem": "261212_中京_中日新聞杯",
+      "date": "2026/12/12",
+      "venue": "中京",
+      "race_name": "中日新聞杯",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや荒れる",
+        "gap_ratio": 0.126
+      },
+      "race_shape_class": "yaya-are",
+      "betting_estimate": null
+    },
     {
       "file": "races/261206_中京_チャンピオンズカップ.html",
       "stem": "261206_中京_チャンピオンズカップ",
