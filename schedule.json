@@ -1176,17 +1176,6 @@
       "memo": "",
       "surface": "芝",
       "distance": 2000
-    },
-    {
-      "race_name": "中日新聞杯",
-      "date": "2026/12/12",
-      "venue": "中京",
-      "race_no": "11",
-      "work_slug": "chunichi-shimbun-hai",
-      "active": true,
-      "memo": "",
-      "surface": "芝",
-      "distance": 2000
     },    
     {
       "race_name": "カペラステークス",
