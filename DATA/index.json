@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T00:09:47",
+  "generated_at": "2026-12-12T00:12:58",
   "races": [
     {
       "file": "races/261213_阪神_阪神JF.html",
@@ -27,10 +27,10 @@
       "has_result": false,
       "bet": null,
       "race_shape": {
-        "label": "やや堅い",
-        "gap_ratio": 0.236
+        "label": "やや荒れる",
+        "gap_ratio": 0.198
       },
-      "race_shape_class": "yaya-kata",
+      "race_shape_class": "yaya-are",
       "betting_estimate": null
     },
     {
@@ -43,10 +43,10 @@
       "has_result": false,
       "bet": null,
       "race_shape": {
-        "label": "やや荒れる",
-        "gap_ratio": 0.126
+        "label": "荒れる",
+        "gap_ratio": 0.046
       },
-      "race_shape_class": "yaya-are",
+      "race_shape_class": "are",
       "betting_estimate": null
     },
     {
