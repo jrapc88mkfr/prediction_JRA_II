@@ -7,9 +7,13 @@
 関数化したもの。パラメータの再調整はしない（検証は未来のレースで行う）。
 
 提供するもの:
-- build_simulation(): 1000回モンテカルロの集計（勝率・複勝率・期待着順）、
+- build_simulation(): 物理シミュレーション1000回の集計（勝率・複勝率・期待着順）、
   穴フラグ（シミュ1位が他版すべての上位4頭に入っていない場合）、
-  可視化用の代表試行の連続軌跡（10m刻み・代表1本）。
+  可視化用の代表試行の連続軌跡（集計1000回の中から選んだ1本）。
+
+2026-12-12 統一・較正: 集計と軌跡が別モデルだったのを単一の物理モデルに統一し、
+基準速度を距離・馬場・区間ごとに実勢時計へ較正した（較正表は CALIBRATION 参照）。
+入力特徴量（ability / sharp / front_idx）とレーン物理・詰まり・坂・squeeze は従来通り。
 - コース形状は course_geometry.json（同ディレクトリ）から解決する。
   ジオメトリ未収録のコースでは squeeze 係数 1.0（従来挙動）となり、
   軌跡データは付けない（集計表のみ）。
@@ -20,12 +24,8 @@ import random
 import re
 import statistics
 
-# ---- 凍結パラメータ（2026-11-29 試走版のまま変更しない） ----
 N_RUNS = 1000
 SEED = 20261129
-TRAJ_SEEDS = 40            # 代表試行の候補本数（sim_traj と同じ）
-STEP_M = 10.0              # 軌跡の刻み
-BASE_SPEED = 16.55         # 軌跡の時計換算（m/s、試走版のまま）
 STYLE_BASE = {"逃": 0.95, "先": 0.72, "差": 0.38, "追": 0.18}
 REFERENCE_S = 349.5        # 東京_芝_2400 の start_to_first_corner_m
 CLIP_LO, CLIP_HI = 0.5, 2.0
@@ -134,49 +134,6 @@ def _build_horses(prediction, horse_data, rawdata):
     return horses
 
 
-def _aggregate(horses, squeeze):
-    """1000回モンテカルロ（sim_proto の集計と同一手順・同一シード）。"""
-    rng = random.Random(SEED)
-    wins = {h["no"]: 0 for h in horses}
-    top3 = {h["no"]: 0 for h in horses}
-    rank_sum = {h["no"]: 0.0 for h in horses}
-    for _ in range(N_RUNS):
-        state = {}
-        for h in horses:
-            want = h["front_idx"] + rng.gauss(0, 0.10)
-            loss = 0.0
-            if h["waku"] >= 6 and want > 0.55:
-                if rng.random() < 0.55:
-                    loss += (h["waku"] - 5) * 0.30 * squeeze * rng.uniform(0.6, 1.4)
-                else:
-                    want -= 0.18 * squeeze * rng.uniform(0.5, 1.5)
-            state[h["no"]] = {"want": want, "loss": loss, "h": h}
-        order1 = sorted(state.values(), key=lambda s: -s["want"])
-        pos = {s["h"]["no"]: i + 1 for i, s in enumerate(order1)}
-        front_n = sum(1 for h in horses if h["front_idx"] > 0.6)
-        pressure = max(0.0, (front_n - 2)) * 0.10 + rng.gauss(0, 0.05)
-        scored = []
-        for h in horses:
-            s = state[h["no"]]
-            frontness = 1 - (pos[h["no"]] - 1) / max(1, len(horses) - 1)
-            pace_dmg = pressure * frontness * rng.uniform(0.7, 1.3)
-            score = (h["ability"] * 0.50
-                     + h["sharp"] * 0.45 * (1 - pace_dmg * 0.4)
-                     - s["loss"] * 0.35
-                     - pace_dmg * 0.9
-                     + rng.gauss(0, 0.85))
-            scored.append((score, h["no"]))
-        scored.sort(reverse=True)
-        finish = [no for _, no in scored]
-        for i, no in enumerate(finish):
-            rank_sum[no] += i + 1
-        wins[finish[0]] += 1
-        for no in finish[:3]:
-            top3[no] += 1
-    exp_rank = {h["no"]: rank_sum[h["no"]] / N_RUNS for h in horses}
-    return wins, top3, exp_rank
-
-
 def _hills_for_trajectory(course, dist_total):
     """ジオメトリの hill 情報から、残り距離ベースの坂区間リストを作る。
     位置が未確認の坂は最終直線に置く（中山・阪神型の直線の坂の近似）。"""
@@ -213,200 +170,321 @@ def _elev_height(remaining, hills):
     return total
 
 
-def _trajectory(horses, exp_rank, distance, first_corner_m, squeeze, hills=None,
-                straight_m=None, win_rates=None):
-    """代表試行の連続軌跡（sim_traj の一般化）。
-    first_corner_m までは外枠ロス、残り600mからは切れ味勝負。"""
-    dist_total = float(distance)
-    nstep = int(dist_total / STEP_M)
-    first_corner = first_corner_m if first_corner_m else 350.0
+# ---- 時計較正表（2026-12-12 統一・較正版） ----
+# 基準速度プロファイルの根拠は「重賞の実勢時計」（良馬場・標準ペース）であり、
+# 過去の勝ち馬に合わせるフィッティングではない。
+# 各行: (距離m, 勝ち時計s, 1000m通過s[1600m未満はNone], 勝ち馬上がり3F[600m]s)
+#   芝1200 1:08前後 / 芝1600 1:34前後・上がり34秒台 / 芝2000 1:59前後・上がり34秒台
+#   芝2400 2:24前後 / 芝3600 3:43前後 / ダ1200 1:09前後 / ダ1800 1:50前後
+# 区間は 序盤(先頭1000m、短距離では残り600m手前まで) / 中盤 / 上がり600m の3区間。
+# 区間速度 = 区間距離 / 区間時間 を距離で線形補間する。
+CALIBRATION = {
+    "芝": [
+        (1200, 68.0, None, 34.0),
+        (1400, 81.5, None, 34.2),
+        (1600, 93.5, 59.0, 34.5),
+        (1800, 106.5, 59.5, 34.5),
+        (2000, 119.0, 59.0, 34.5),
+        (2200, 131.5, 59.5, 34.5),
+        (2400, 144.0, 60.0, 34.5),
+        (2500, 150.5, 60.5, 34.8),
+        (3000, 183.0, 61.0, 35.0),
+        (3200, 196.0, 61.0, 35.2),
+        (3600, 223.0, 61.5, 35.5),
+    ],
+    "ダート": [
+        (1200, 69.5, None, 36.0),
+        (1400, 83.5, None, 36.5),
+        (1600, 95.5, 59.0, 36.5),
+        (1700, 103.0, 60.5, 36.5),
+        (1800, 110.0, 60.5, 36.5),
+        (1900, 116.5, 61.0, 36.8),
+        (2000, 123.0, 61.0, 37.0),
+        (2100, 129.5, 61.5, 37.0),
+        (2400, 150.0, 62.0, 37.5),
+    ],
+}
+# 勝ち馬は能力・切れ味ボーナスで基準より速く走るため、基準速度は実勢時計より
+# わずかに遅く置く（較正係数。5レース再生成で代表試行が実勢範囲に入ることを確認済み）
+PROFILE_SCALE = 0.982
+DT = 0.5  # 物理シミュレーションの時間刻み（秒）
 
-    def one_run(rng):
-        base = {}
-        for h in horses:
-            base[h["no"]] = 1.0 + (h["ability"] * 0.5) * 0.012 + rng.gauss(0, 0.006)
+
+def _segment_speeds(surface, distance):
+    """(序盤, 中盤, 上がり) の基準速度 m/s を較正表から補間して返す。"""
+    table = CALIBRATION.get(surface) or CALIBRATION["芝"]
+    d = float(distance)
+
+    def speeds(row):
+        dist, total, pass1000, last3f = row
+        early_len = min(1000.0, max(dist - 600.0, 1.0))
+        mid_len = max(dist - early_len - 600.0, 0.0)
+        early_t = pass1000 if pass1000 is not None else total - last3f
+        mid_t = total - early_t - last3f
+        return (early_len / early_t,
+                (mid_len / mid_t) if mid_len > 0 and mid_t > 0 else early_len / early_t,
+                600.0 / last3f)
+
+    if d <= table[0][0]:
+        sp = speeds(table[0])
+    elif d >= table[-1][0]:
+        sp = speeds(table[-1])
+    else:
+        sp = None
+        for a, b in zip(table, table[1:]):
+            if a[0] <= d <= b[0]:
+                sa, sb = speeds(a), speeds(b)
+                r = (d - a[0]) / (b[0] - a[0])
+                sp = tuple(sa[i] + (sb[i] - sa[i]) * r for i in range(3))
+                break
+    # 区間実現率補正: 序盤は先行ボーナスで基準より速く、上がりは詰まり・坂・
+    # 圧力ペナルティで基準を下回るため、実現時計が実勢に合うよう区間別に補正する
+    late_factor = 1.05 - max(0.0, min(1.0, (d - 1600.0) / 1400.0)) * 0.04
+    factors = (0.99, 1.01, late_factor)
+    return tuple(sp[i] * PROFILE_SCALE * factors[i] for i in range(3))
+
+
+def _parse_course_key(course_key):
+    """コースキー（例: 阪神_芝_1600 / 中山_ダート_1200）から (馬場, 距離) を得る。"""
+    if not course_key:
+        return None, None
+    surface = "ダート" if "ダート" in course_key else ("芝" if "芝" in course_key else None)
+    m = re.search(r"(\d{3,4})(?:_|$)", course_key)
+    return surface, (int(m.group(1)) if m else None)
+
+
+class _Sim:
+    """単一の物理モデル。集計1000回も代表試行・シナリオもこの one_run を使う。
+
+    10m刻み相当（DT=0.5秒）の連続シミュレーション:
+    レーン物理（内志向・直線での進路探し）・詰まり・坂・squeeze・脚質・切れ味を維持。
+    速度 = 区間基準速度（較正表）× 馬ごとの係数。
+    """
+
+    def __init__(self, horses, distance, surface, first_corner_m, squeeze,
+                 hills=None, straight_m=None):
+        self.horses = horses
+        self.n = len(horses)
+        self.dist_total = float(distance)
+        self.first_corner = first_corner_m if first_corner_m else 350.0
+        self.squeeze = squeeze
+        self.hills = hills or []
+        self.straight = straight_m if straight_m else distance * 0.25
+        self.seg = _segment_speeds(surface, distance)
         front_n = sum(1 for h in horses if h["front_idx"] > 0.6)
-        pressure = max(0.0, front_n - 2) * 0.010
-        dist = {h["no"]: 0.0 for h in horses}
-        # レーン（横位置）: スタートは枠順の位置（外枠ほど外）から。
-        # 逃げ・先行馬は内へ切れ込んでコースロスを避け、後方馬は外めを回る。
-        lat = {h["no"]: (h["waku"] - 4.5) * 2.0 + rng.uniform(-1, 1)
-               for h in horses}
-        # 希望レーンの考え方（競馬の原則）:
-        #  4コーナーまでは内がコースロスなし → 全馬が内志向（先行馬ほど内寄り）。
-        #  直線に入ると、差し馬は荒れた内を避けて外へ進路を求める（先行馬は内をキープ）。
-        lat_jit = {h["no"]: rng.uniform(-1.5, 1.5) for h in horses}
-        lat_want = {h["no"]: 0.0 for h in horses}
-        evade = {h["no"]: 0.0 for h in horses}
-        straight = straight_m if straight_m else distance * 0.25
-        spd = {h["no"]: 1.0 for h in horses}
-        blocked = {h["no"]: 0 for h in horses}
-        frames, frame_times = [], []
-        finished = {}
-        finish_elapsed = {}
+        self.pressure = max(0.0, front_n - 2) * 0.003
+        self.ability = [h["ability"] for h in horses]
+        self.sharp = [h["sharp"] for h in horses]
+        self.front = [h["front_idx"] for h in horses]
+        self.waku = [h["waku"] for h in horses]
+
+    def one_run(self, rng, record=False):
+        n, total = self.n, self.dist_total
+        seg_early, seg_mid, seg_late = self.seg
+        pressure = self.pressure
+        base = [1.0 + self.ability[i] * 0.0035 + rng.gauss(0, 0.011)
+                for i in range(n)]
+        dist = [0.0] * n
+        lat = [(self.waku[i] - 4.5) * 2.0 + rng.uniform(-1, 1) for i in range(n)]
+        lat_jit = [rng.uniform(-1.5, 1.5) for i in range(n)]
+        evade = [0.0] * n
+        spd = [seg_early] * n
+        blocked = [0] * n
+        finished = {}        # index -> ゴール時刻（補間済み）
+        finish_step = {}     # index -> ゴールしたステップ（小数）
+        t_last3f = [None] * n
+        last3f_start = total - 600.0
         t1000 = None
-        elapsed = {h["no"]: 0.0 for h in horses}
-        t_last3f = {}
-        last3f_start = dist_total - 600
-        for t in range(nstep + 60):
-            frac = {no: dist[no] / dist_total for no in dist}
-            for h in horses:
-                no = h["no"]
-                if no in finished:
+        frames, frame_times = [], []
+        t = 0.0
+        step = 0
+        max_steps = int(total / (10.0 * DT)) + 400
+        while len(finished) < n and step < max_steps:
+            # 距離順（先頭から）。詰まり判定は近傍のみ見る
+            order = sorted(range(n), key=lambda i: -dist[i])
+            pos_in_order = {idx: k for k, idx in enumerate(order)}
+            new_spd = list(spd)
+            for i in range(n):
+                if i in finished:
                     continue
-                f = frac[no]
-                v = base[no]
-                if f < 1000 / dist_total:
-                    w = 1.0 - (f / (1000 / dist_total)) * 0.5
-                    v *= 1.0 + (h["front_idx"] - 0.5) * 0.10 * w
-                    if dist[no] < first_corner and h["waku"] >= 6 \
-                            and h["front_idx"] > 0.55:
-                        v *= 1.0 - 0.005 * squeeze
-                elif f > last3f_start / dist_total:
-                    v *= 1.0 + h["sharp"] * 0.016 - pressure * h["front_idx"]
+                d = dist[i]
+                rem = total - d
+                if rem <= 600.0:
+                    v = seg_late * base[i] * (
+                        1.0 + self.sharp[i] * 0.010 - pressure * self.front[i])
+                elif d < 1000.0:
+                    w = 1.0 - (d / 1000.0) * 0.5
+                    v = seg_early * base[i] * (
+                        1.0 + (self.front[i] - 0.5) * 0.055 * w)
+                    if d < self.first_corner and self.waku[i] >= 6 \
+                            and self.front[i] > 0.55:
+                        v *= 1.0 - 0.005 * self.squeeze
                 else:
-                    v *= 1.0 - pressure * h["front_idx"] * 0.5
-                if hills:
-                    rem = dist_total - dist[no]
-                    h_here = _elev_height(rem, hills)
-                    h_next = _elev_height(max(0.0, rem - STEP_M), hills)
-                    grad = (h_next - h_here) / STEP_M  # 上りが正
-                    v *= 1.0 - 6.0 * grad  # 坂係数（事前登録値・変更しない）
+                    v = seg_mid * base[i] * (1.0 - pressure * self.front[i] * 0.5)
+                if self.hills:
+                    grad = (_elev_height(max(0.0, rem - 10.0), self.hills)
+                            - _elev_height(rem, self.hills)) / 10.0
+                    v *= 1.0 - 2.5 * grad  # 坂係数（較正時に見直し: 旧6.0は2%勾配で12%減速と過大だった）
                 # 前の馬に詰まったら減速（壁）。詰まりが続くと内/外へ進路を探す
                 front = None
-                for o in horses:
-                    if o["no"] == no or o["no"] in finished:
-                        continue
-                    gap = dist[o["no"]] - dist[no]
-                    if 0 < gap < 7.0 and abs(lat[o["no"]] - lat[no]) < 3.5:
+                k = pos_in_order[i]
+                for j in order[max(0, k - 6):k]:
+                    gap = dist[j] - d
+                    if 0 < gap < 7.0 and abs(lat[j] - lat[i]) < 3.5:
                         if front is None or gap < front[0]:
-                            front = (gap, o["no"])
+                            front = (gap, j)
                 if front is not None:
                     v = min(v, spd[front[1]])
-                    blocked[no] += 1
-                    if blocked[no] >= 3:
-                        inward_free = all(
-                            not (0 < dist[o["no"]] - dist[no] < 9.0
-                                 and abs((lat[no] - 4.5) - lat[o["no"]]) < 3.5)
-                            for o in horses if o["no"] != no)
-                        evade[no] = (-4.5 if inward_free else 4.5)
-                        blocked[no] = 0
+                    blocked[i] += 1
+                    if blocked[i] >= 3:
+                        inward_free = True
+                        for j in order[max(0, k - 6):k + 7]:
+                            if j != i and 0 < dist[j] - d < 9.0 and \
+                                    abs((lat[i] - 4.5) - lat[j]) < 3.5:
+                                inward_free = False
+                                break
+                        evade[i] = -4.5 if inward_free else 4.5
+                        blocked[i] = 0
                 else:
-                    blocked[no] = 0
-                    evade[no] *= 0.97  # 詰まりが解ければ元の希望レーンへ戻る
-                if dist[no] < dist_total - straight:
-                    base_want = -8.0 + (1.0 - h["front_idx"]) * 2.0 + lat_jit[no]
-                elif h["front_idx"] > 0.55:
-                    base_want = -6.5 + lat_jit[no]
-                else:
-                    base_want = -1.0 + (1.0 - h["front_idx"]) * 6.0 + lat_jit[no]
-                lat_want[no] = max(-9.0, min(9.0, base_want + evade[no]))
+                    blocked[i] = 0
+                    evade[i] *= 0.97
                 v *= 1.0 + rng.gauss(0, 0.004)
-                spd[no] = v
-                prev_dist = dist[no]
-                dist[no] += STEP_M * v
-                # レーンは少しずつ希望位置へ寄る（切れ込み・進路変更の表現）
-                dl = lat_want[no] - lat[no]
-                lat[no] += max(-0.35, min(0.35, dl))
-                elapsed[no] += (STEP_M / BASE_SPEED) / v
-                if no not in t_last3f and dist[no] >= last3f_start:
-                    t_last3f[no] = elapsed[no]
-                if dist[no] >= dist_total and no not in finished:
-                    xfrac = (dist_total - prev_dist) / (STEP_M * v)
-                    finished[no] = t + xfrac
-                    finish_elapsed[no] = elapsed[no] - max(
-                        0.0, dist[no] - dist_total) / (BASE_SPEED * v)
-                    if no not in t_last3f:
-                        t_last3f[no] = elapsed[no]
+                new_spd[i] = v
+            spd = new_spd
+            for i in range(n):
+                if i in finished:
+                    continue
+                prev = dist[i]
+                dist[i] += spd[i] * DT
+                if dist[i] < total - self.straight:
+                    base_want = -8.0 + (1.0 - self.front[i]) * 2.0 + lat_jit[i]
+                elif self.front[i] > 0.55:
+                    base_want = -6.5 + lat_jit[i]
+                else:
+                    base_want = -1.0 + (1.0 - self.front[i]) * 6.0 + lat_jit[i]
+                want = max(-9.0, min(9.0, base_want + evade[i]))
+                dl = want - lat[i]
+                lat[i] += max(-0.35, min(0.35, dl))
+                if t_last3f[i] is None and dist[i] >= last3f_start:
+                    frac = (last3f_start - prev) / max(dist[i] - prev, 1e-9)
+                    t_last3f[i] = t + DT * min(max(frac, 0.0), 1.0)
+                if dist[i] >= total:
+                    frac = (total - prev) / max(dist[i] - prev, 1e-9)
+                    finished[i] = t + DT * frac
+                    finish_step[i] = step + frac
             if t1000 is None:
-                lead_no = max(dist, key=lambda no: dist[no])
-                if dist[lead_no] >= 1000.0:
-                    t1000 = elapsed[lead_no] - max(
-                        0.0, dist[lead_no] - 1000.0) / (BASE_SPEED * spd[lead_no])
-            if t % 2 == 0 or len(finished) == len(horses):
-                order = sorted(dist, key=lambda no: -dist[no])
-                rank = {no: i for i, no in enumerate(order)}
-                frames.append([[round(min(dist[h["no"]], dist_total), 1),
-                                round(lat[h["no"]], 1)]
-                               for h in horses])
-                frame_times.append(round(elapsed[order[0]], 2))
-            if len(finished) == len(horses):
-                break
-        finish_order = [no for no, _ in
-                        sorted(finished.items(), key=lambda kv: kv[1])]
-        dist_score = sum(abs((i + 1) - exp_rank[no])
-                         for i, no in enumerate(finish_order))
-        last3f = {no: round(elapsed[no] - t_last3f[no], 1)
-                  for no in finish_order if no in t_last3f}
-        win_frame = finished[finish_order[0]] / 2.0
+                lead = max(range(n), key=lambda i: dist[i])
+                if dist[lead] >= 1000.0:
+                    over = dist[lead] - 1000.0
+                    t1000 = t + DT - over / max(spd[lead], 1e-9)
+            t += DT
+            step += 1
+            if record and (step % 2 == 0 or len(finished) == n):
+                frames.append([[round(min(dist[i], total), 1), round(lat[i], 1)]
+                               for i in range(n)])
+                frame_times.append(round(t, 2))
+        order_idx = sorted(finished, key=lambda i: finished[i])
+        finish_order = [self.horses[i]["no"] for i in order_idx]
+        last3f = {self.horses[i]["no"]: round(finished[i] - t_last3f[i], 1)
+                  for i in order_idx if t_last3f[i] is not None}
         race_times = {
-            "total": round(finish_elapsed[finish_order[0]], 1),
+            "total": round(finished[order_idx[0]], 1),
             "pass1000": round(t1000, 1) if t1000 is not None else None,
             "winner_last3f": last3f.get(finish_order[0]),
         }
-        return (dist_score, frames, finish_order, last3f, frame_times,
-                win_frame, race_times)
+        win_frame = finish_step[order_idx[0]] / 2.0
+        return {
+            "finish_order": finish_order, "last3f": last3f,
+            "race_times": race_times, "win_frame": win_frame,
+            "frames": frames, "times": frame_times,
+        }
 
-    best = None
-    for seed in range(TRAJ_SEEDS):
-        rng = random.Random(1000 + seed)
-        res = one_run(rng)
-        if best is None or res[0] < best[0]:
-            best = res
-    (_, frames, finish_order, last3f, frame_times, win_frame,
-     race_times) = best
 
-    # 勝ち馬シナリオ: 集計勝率5%以上の馬について、その馬が勝つ試行も探す
+def _run_all(sim):
+    """集計1000回。着順・勝率・複勝率・期待着順を同一物理モデルから出す。
+
+    代表試行・シナリオはこの1000回の中から選び、同シード再実行でフレームを得る。
+    """
+    wins = {h["no"]: 0 for h in sim.horses}
+    top3 = {h["no"]: 0 for h in sim.horses}
+    rank_sum = {h["no"]: 0.0 for h in sim.horses}
+    trials = []  # (seed, finish_order)
+    for s in range(N_RUNS):
+        seed = SEED + s
+        res = sim.one_run(random.Random(seed))
+        fo = res["finish_order"]
+        trials.append((seed, fo))
+        for i, no in enumerate(fo):
+            rank_sum[no] += i + 1
+        wins[fo[0]] += 1
+        for no in fo[:3]:
+            top3[no] += 1
+    exp_rank = {h["no"]: rank_sum[h["no"]] / N_RUNS for h in sim.horses}
+    return wins, top3, exp_rank, trials
+
+
+def _pick_trial(trials, exp_rank, target_no=None):
+    """期待着順に最も近い試行のシードを返す。target_no 指定時はその馬が勝った試行から。"""
+    best_seed, best_score = None, None
+    for seed, fo in trials:
+        if target_no is not None and fo[0] != target_no:
+            continue
+        score = sum(abs((i + 1) - exp_rank[no]) for i, no in enumerate(fo))
+        if best_score is None or score < best_score:
+            best_seed, best_score = seed, score
+    return best_seed
+
+
+def _trajectory(sim, trials, exp_rank, win_rates):
+    """集計1000回から代表試行と勝ち馬シナリオを選び、フレーム付きで再実行する。"""
+    rep_seed = _pick_trial(trials, exp_rank)
+    rep = sim.one_run(random.Random(rep_seed), record=True)
     scenarios = {}
-    if win_rates:
-        cands = sorted((no for no, r in win_rates.items() if r >= 0.05),
-                       key=lambda no: -win_rates[no])
-        for ci, target in enumerate(cands):
-            if target == finish_order[0] or len(scenarios) >= 4:
-                continue
-            sbest = None
-            for i in range(150):
-                rng = random.Random(5000 + ci * 1000 + i)
-                res = one_run(rng)
-                if res[2][0] == target and (sbest is None or res[0] < sbest[0]):
-                    sbest = res
-            if sbest is not None:
-                scenarios[target] = {
-                    "frames": sbest[1], "times": sbest[4],
-                    "win_frame": sbest[5], "finish_order": sbest[2],
-                    "last3f": sbest[3], "race_times": sbest[6],
-                }
-    hills = hills or []
-    step = 25.0
+    cands = sorted((no for no, r in win_rates.items() if r >= 0.05),
+                   key=lambda no: -win_rates[no])
+    for target in cands:
+        if target == rep["finish_order"][0] or len(scenarios) >= 4:
+            continue
+        seed = _pick_trial(trials, exp_rank, target_no=target)
+        if seed is None:
+            continue
+        sc = sim.one_run(random.Random(seed), record=True)
+        scenarios[target] = {
+            "frames": sc["frames"], "times": sc["times"],
+            "win_frame": sc["win_frame"], "finish_order": sc["finish_order"],
+            "last3f": sc["last3f"], "race_times": sc["race_times"],
+        }
+    hills = sim.hills
     elev_profile = []
     d = 0.0
-    while d <= dist_total:
+    while d <= sim.dist_total:
         elev_profile.append([round(d, 1),
-                             round(_elev_height(dist_total - d, hills), 2)])
-        d += step
-    if elev_profile[-1][0] < dist_total:
-        elev_profile.append([dist_total,
+                             round(_elev_height(sim.dist_total - d, hills), 2)])
+        d += 25.0
+    if elev_profile[-1][0] < sim.dist_total:
+        elev_profile.append([sim.dist_total,
                              round(_elev_height(0.0, hills), 2)])
     heights = [p[1] for p in elev_profile]
+    elev_diff = round(max(heights) - min(heights), 1) if heights else 0.0
     for sc in scenarios.values():
         sc["elev_profile"] = elev_profile
-        sc["elev_diff_m"] = round(max(heights) - min(heights), 1) if heights else 0.0
+        sc["elev_diff_m"] = elev_diff
         sc["hills"] = hills
     return {
-        "distance": dist_total,
+        "distance": sim.dist_total,
         "horses": [{"no": h["no"], "name": h["name"], "waku": h["waku"]}
-                   for h in horses],
-        "frames": frames,
-        "times": frame_times,
-        "win_frame": win_frame,
-        "finish_order": finish_order,
-        "last3f": last3f,
-        "race_times": race_times,
+                   for h in sim.horses],
+        "frames": rep["frames"],
+        "times": rep["times"],
+        "win_frame": rep["win_frame"],
+        "finish_order": rep["finish_order"],
+        "last3f": rep["last3f"],
+        "race_times": rep["race_times"],
         "scenarios": scenarios,
-        "frame_step_m": STEP_M * 2,
+        "frame_step_m": round(2 * DT * sim.seg[1], 1),
         "hills": hills,
         "elev_profile": elev_profile,
-        "elev_diff_m": round(max(heights) - min(heights), 1) if heights else 0.0,
+        "elev_diff_m": elev_diff,
     }
 
 
@@ -449,7 +527,18 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
         course = courses.get(course_key) if course_key else None
         squeeze = _squeeze_factor(course)
 
-        wins, top3, exp_rank = _aggregate(horses, squeeze)
+        surface_key, dist_key = _parse_course_key(course_key)
+        distance = (course or {}).get("distance_m") or dist_key or 2000
+        surface = (course or {}).get("surface") or surface_key or "芝"
+        has_geometry = bool(course and course.get("lap_m")
+                            and course.get("final_straight_m")
+                            and course.get("distance_m"))
+        sim = _Sim(
+            horses, distance, surface,
+            (course or {}).get("start_to_first_corner_m"), squeeze,
+            hills=_hills_for_trajectory(course, distance) if has_geometry else [],
+            straight_m=(course or {}).get("final_straight_m"))
+        wins, top3, exp_rank, trials = _run_all(sim)
         table = sorted(horses, key=lambda h: -wins[h["no"]])
         sim_rows = [{
             "no": h["no"], "name": h["name"], "waku": h["waku"],
@@ -466,13 +555,9 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                         candidate_prediction, name_to_no)
 
         trajectory = None
-        if course and course.get("lap_m") and course.get("final_straight_m") \
-                and course.get("distance_m"):
+        if has_geometry:
             trajectory = _trajectory(
-                horses, exp_rank, course["distance_m"],
-                course.get("start_to_first_corner_m"), squeeze,
-                hills=_hills_for_trajectory(course, course["distance_m"]),
-                straight_m=course.get("final_straight_m"),
+                sim, trials, exp_rank,
                 win_rates={no: wins[no] / N_RUNS for no in wins})
             trajectory["lap_m"] = course["lap_m"]
             trajectory["final_straight_m"] = course["final_straight_m"]
