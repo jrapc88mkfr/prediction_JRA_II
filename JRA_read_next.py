@@ -1271,8 +1271,13 @@ def parse_past_race_features(texts: list) -> dict:
 #      脚質係数: 脚質前方率 <=0.35 → 1.0 / 〜0.6 → 0.6 / >0.6 → 0.3 / 不明 → 0.6
 #   2. 馬場適性調整 = clip((想定馬場の3着内率 − 全馬場の3着内率) × 20, −5, +5)
 #      率は Laplace 平滑化 (分子+1)/(出走+2)。想定馬場の出走が2未満なら 0。
+#      想定馬場は金曜正午の馬場情報（course_info）から読む（2026-12-12 変更。
+#      それ以前は「良」固定）。取れない場合は「良」にフォールバックし、
+#      出典を candidate_prediction に記録する。天候も記録のみ（数値には使わない）。
 #   3. 騎手調整 = ティア調整（ティア3:+2 / ティア2:+1 / ティア1:0）
 #               + 乗り替わり調整（ティア上昇:+1 / 下降:−1 / 同じ・不明:0）
+#   ※追切評価は演算に入れず、パケット／スキャンアウトで検証中（2026-12-12 方針）。
+#     Fail箇所が特定できてから組み込みを判断する。
 # ============================================================
 _CANDIDATE_DIR = os.path.dirname(os.path.abspath(__file__))
 _CANDIDATE_COURSE = {"surface": "", "distance": None}  # main() が schedule.json から設定
@@ -1290,10 +1295,25 @@ def _load_candidate_json(filename: str) -> dict:
         return {}
 
 
-def _candidate_going() -> str:
-    """想定馬場。環境変数 CANDIDATE_GOING で上書き可（デフォルト「良」）"""
-    g = os.environ.get("CANDIDATE_GOING", "良")
-    return g if g in ("良", "稍重", "重", "不良") else "良"
+def _candidate_going(course_info: dict = None, surface: str = "") -> tuple:
+    """想定馬場と出典を返す。(going, source)
+
+    優先順位:
+      1. 環境変数 CANDIDATE_GOING（手動上書き。従来互換）
+      2. 金曜正午の馬場情報 course_info（芝→芝馬場状態 / ダ→ダート馬場状態）
+      3. デフォルト「良」
+    """
+    g = os.environ.get("CANDIDATE_GOING")
+    if g in ("良", "稍重", "重", "不良"):
+        return g, "環境変数（手動指定）"
+    info = course_info or {}
+    key = {"芝": "芝馬場状態", "ダ": "ダート馬場状態",
+           "ダート": "ダート馬場状態"}.get(surface or "")
+    if key:
+        g = info.get(key)
+        if g in ("良", "稍重", "重", "不良"):
+            return g, "金曜馬場情報"
+    return "良", "デフォルト"
 
 
 def _jockey_tier(name, tiers: dict) -> int:
@@ -1390,15 +1410,16 @@ def calc_candidate_adjustments(hd: dict, waku_dev, tiers: dict, going: str) -> d
 def build_candidate_prediction(prediction: list, horse_data: list,
                                venue: str = "",
                                surface: str = None, distance=None,
-                               going: str = None) -> dict:
+                               going: str = None,
+                               course_info: dict = None) -> dict:
     """候補ランキングのセクションを組み立てる（公式予想には影響しない）。
 
     surface/distance が None のときは _CANDIDATE_COURSE（schedule.json 由来）と
     環境変数 CANDIDATE_SURFACE / CANDIDATE_DISTANCE を参照する。
     それでも不明なら枠偏差は 0（該当区分なし扱い）。
+    想定馬場は course_info（金曜正午の馬場情報）から読み、出典を記録する。
+    going を明示した場合はそれを優先する（出典は「明示指定」）。
     """
-    if going is None:
-        going = _candidate_going()
     if surface is None:
         surface = _CANDIDATE_COURSE.get("surface") or \
             os.environ.get("CANDIDATE_SURFACE", "")
@@ -1409,6 +1430,12 @@ def build_candidate_prediction(prediction: list, horse_data: list,
                 distance = int(os.environ["CANDIDATE_DISTANCE"])
             except ValueError:
                 distance = None
+
+    if going is None:
+        going, going_source = _candidate_going(course_info, surface)
+    else:
+        going_source = "明示指定"
+    weather = (course_info or {}).get("天候")
 
     waku_all = _load_candidate_json("waku_advantage.json")
     waku_data = waku_all.get("data", {})
@@ -1455,8 +1482,11 @@ def build_candidate_prediction(prediction: list, horse_data: list,
     for i, e in enumerate(entries, start=1):
         e["候補順位"] = i
     return {
-        "定義": "候補スコア = class_score + 枠脚質調整 + 馬場適性調整 + 騎手調整（候補仕様.md）",
+        "定義": "候補スコア = class_score + 枠脚質調整 + 馬場適性調整 + 騎手調整"
+                "（2026-12-12 改訂: 想定馬場は金曜馬場情報から取得）",
         "想定馬場": going,
+        "想定馬場出典": going_source,
+        "天候（金曜時点）": weather,
         "コースキー": course_key,
         "枠有利度表": "あり" if waku_data else "なし",
         "対象区分": "あり" if waku_course else "なし",
@@ -1736,8 +1766,13 @@ def build_json(race_name: str, horses: list[dict],
             **_feat,
         })
 
+    # コース情報（JRA公式・馬場情報）— 公式予想には使わない。
+    # 候補版の想定馬場・天候の記録に使うため、候補計算より前に取得する。
+    course_info = get_course_info(venue)
+
     # v5 candidate: 候補ランキング（公式予想には一切影響しない記録専用）
-    candidate_prediction = build_candidate_prediction(prediction, horse_data, venue)
+    candidate_prediction = build_candidate_prediction(
+        prediction, horse_data, venue, course_info=course_info)
 
     # シミュレーション版（D版）: 並行記録（公式予想には一切影響しない記録専用）
     # 失敗しても予想生成は止めない（記録のみスキップし、ログに残す）
@@ -1757,9 +1792,6 @@ def build_json(race_name: str, horses: list[dict],
     except Exception as _sim_e:
         print(f"[SIM] シミュレーション版の生成に失敗（記録のみスキップ）: {_sim_e}")
         simulation = None
-
-    # コース情報（JRA公式・馬場情報）— 記録専用
-    course_info = get_course_info(venue)
 
     return {
         "race_name": race_name,
