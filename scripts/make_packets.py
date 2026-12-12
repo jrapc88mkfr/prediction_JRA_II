@@ -5,6 +5,7 @@
 # 2026-12-12 追加（パケット要素の検証用。演算には入れない）:
 #   - horse_elements: 馬ごとの休養間隔日数・追切評価・追切スコア
 #   - component_scanout に「休養間隔」「追切スコア」「追切評価点」を追加
+#   - component_scanout に「補正後指数（激走なし）」を追加（激走寄与の分離検証用）
 #   - prediction_assumptions に天候（金曜時点）と候補版の想定馬場・出典を追加
 #   - friday_going をレースのサーフェス（芝/ダ）で選ぶよう修正
 #     （従来はダート馬場状態を優先していたため、芝レースでもダートの状態が入っていた）
@@ -126,6 +127,20 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     for c in SUM_COMPS:
         p = comp_packet(summ, c, winner_name=wn, top3_names=t3n)
         if p: comps[c] = p
+    # 激走寄与の分離成分（2026-12-12 追加。公式順位は変更せず、検証だけに使う）
+    nogeki_rows = []
+    for r in summ:
+        adjusted = r.get('補正後指数')
+        gekisou = r.get('激走指数')
+        if isinstance(adjusted, (int, float)) and isinstance(gekisou, (int, float)):
+            nogeki_rows.append({
+                '馬番': name_to_no.get(r.get('馬名')),
+                '馬名': r.get('馬名'),
+                '補正後指数（激走なし）': adjusted - gekisou,
+            })
+    p = comp_packet(nogeki_rows, '補正後指数（激走なし）',
+                    winner_name=wn, top3_names=t3n)
+    if p: comps['補正後指数（激走なし）'] = p
     for c in PRED_COMPS:
         p = comp_packet(pred, c, winner_no=wno, top3_nos=t3no)
         if p: comps[c] = p

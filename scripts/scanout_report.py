@@ -43,6 +43,30 @@ for avg, comp, s in sorted(rows):
           f"{s['top1_place']}/{s['n']} ({s['top1_place']/s['n']:.0%})".rjust(13) +
           f"{s['cover']}/{s['cover_n']}".rjust(11))
 
+# ---- 激走寄与の分離比較 ----
+print('\n## 激走寄与の分離比較（補正後指数 vs 補正後指数（激走なし））')
+for comp in ('補正後指数', '補正後指数（激走なし）'):
+    s = comp_stats.get(comp)
+    if s and s['wr_n']:
+        print(f"  {comp}: n={s['n']} 勝ち馬平均順位{s['wr_sum']/s['wr_n']:.2f} "
+              f"1位単勝{s['top1_win']}/{s['n']} 1位複勝{s['top1_place']}/{s['n']} "
+              f"top4カバー{s['cover']}/{s['cover_n']}")
+    else:
+        print(f'  {comp}: パケットに成分がありません（make_packets.py の再実行が必要）')
+rank_delta = {'激走ありで上昇': 0, '同じ': 0, '激走ありで下降': 0}
+for p in packets:
+    comps = p.get('component_scanout') or {}
+    with_g = (comps.get('補正後指数') or {}).get('winner_rank')
+    without_g = (comps.get('補正後指数（激走なし）') or {}).get('winner_rank')
+    if with_g and without_g:
+        if with_g < without_g:
+            rank_delta['激走ありで上昇'] += 1
+        elif with_g > without_g:
+            rank_delta['激走ありで下降'] += 1
+        else:
+            rank_delta['同じ'] += 1
+print('  勝ち馬順位の変化: ' + ' / '.join(f'{k}{v}件' for k, v in rank_delta.items()))
+
 # ---- 休養間隔バケット ----
 def bucket(days):
     if days is None: return None
