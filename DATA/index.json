@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T22:52:55",
+  "generated_at": "2026-12-12T23:58:37",
   "races": [
     {
       "file": "races/261213_阪神_阪神JF.html",
@@ -15,7 +15,29 @@
         "gap_ratio": 0.25
       },
       "race_shape_class": "yaya-kata",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "1-9": 3.8,
+          "1-7": 8.9,
+          "1-5": 26
+        },
+        "umaren_avg": 13,
+        "sanrenpuku": {
+          "1-9-15": 50,
+          "1-9-18": 64,
+          "1-7-9": 6.5,
+          "1-7-15": 131,
+          "1-7-18": 168,
+          "1-5-9": 19,
+          "1-5-7": 51,
+          "1-5-15": 397,
+          "1-5-18": 510,
+          "1-15-18": 1308
+        },
+        "sanrenpuku_avg": 270,
+        "assumed_hit_rate": 0.4,
+        "expected_value": 108
+      }
     },
     {
       "file": "races/261213_中山_カペラステークス.html",
@@ -31,7 +53,29 @@
         "gap_ratio": 0.236
       },
       "race_shape_class": "yaya-kata",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "3-14": 8.4,
+          "3-10": 11,
+          "3-9": 10
+        },
+        "umaren_avg": 9.8,
+        "sanrenpuku": {
+          "3-14-16": 35,
+          "3-10-14": 15,
+          "3-10-16": 45,
+          "3-9-14": 14,
+          "3-9-10": 18,
+          "3-9-16": 43,
+          "3-8-14": 24,
+          "3-8-10": 32,
+          "3-8-9": 30,
+          "3-8-16": 74
+        },
+        "sanrenpuku_avg": 33,
+        "assumed_hit_rate": 0.4,
+        "expected_value": 13
+      }
     },
     {
       "file": "races/261212_中京_中日新聞杯.html",
@@ -47,7 +91,29 @@
         "gap_ratio": 0.046
       },
       "race_shape_class": "are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "12-17": 13,
+          "5-17": 30,
+          "6-17": 23
+        },
+        "umaren_avg": 22,
+        "sanrenpuku": {
+          "5-12-17": 36,
+          "5-6-17": 66,
+          "5-7-17": 33,
+          "6-12-17": 27,
+          "6-7-17": 25,
+          "7-12-17": 13,
+          "2-12-17": 41,
+          "2-5-17": 100,
+          "2-6-17": 75,
+          "2-7-17": 37
+        },
+        "sanrenpuku_avg": 45,
+        "assumed_hit_rate": 0.18,
+        "expected_value": 8.1
+      }
     },
     {
       "file": "races/261206_中京_チャンピオンズカップ.html",
