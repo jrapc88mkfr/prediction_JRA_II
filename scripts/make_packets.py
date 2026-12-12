@@ -1,8 +1,19 @@
-# レースごとの「パケット」JSONを生成する (2026-12-08)
+# レースごとの「パケット」JSONを生成する (2026-12-08 / 2026-12-12 要素拡張)
 # 1レース = 1ファイル。予想側の部品スコア読み出し（スキャンアウト結果）と
 # 補正Δ、実レースパケット（将来の週次収集で埋める枠）を1つにまとめる。
+#
+# 2026-12-12 追加（パケット要素の検証用。演算には入れない）:
+#   - horse_elements: 馬ごとの休養間隔日数・追切評価・追切スコア
+#   - component_scanout に「休養間隔」「追切スコア」「追切評価点」を追加
+#   - prediction_assumptions に天候（金曜時点）と候補版の想定馬場・出典を追加
+#   - friday_going をレースのサーフェス（芝/ダ）で選ぶよう修正
+#     （従来はダート馬場状態を優先していたため、芝レースでもダートの状態が入っていた）
+#   - 既存パケットがある場合は、actual_race_packet / mismatch_types を保持したまま
+#     上記の検証用フィールドだけを更新する（実レース記入済み内容を守る）
+#
 # 使い方: python make_packets.py <リポジトリのクローン> <出力フォルダ>
-import json, glob, os, sys
+import json, glob, os, sys, re
+from datetime import date
 
 BASE = sys.argv[1]
 OUT = sys.argv[2]
@@ -11,7 +22,9 @@ os.makedirs(OUT, exist_ok=True)
 SUM_COMPS = ['能力指数', '補正後指数', '激走指数', 'クラススコア']
 PRED_COMPS = ['class_score', 'model_prob', 'market_prob', 'win_prob']
 PYX_COMPS = ['総合指数', '前走', '前々', '3走', '調1F']
-ASC = {'調1F'}
+ASC = {'調1F', '休養間隔'}  # 小さいほど上位に置く成分
+GRADE_POINT = {'S': 4, 'A': 3, 'B': 2, 'C': 1, 'D': 0}
+_PAST_DATE = re.compile(r'(\d{2})\.(\d{2})\.(\d{2})')
 
 def ranking(rows, key, asc=False):
     vals = [(r.get(key), r) for r in rows if isinstance(r.get(key), (int, float))]
@@ -32,9 +45,43 @@ def comp_packet(rows, key, winner_name=None, winner_no=None, top3_names=None, to
         cover = sum(1 for n in (top3_names or []) if any(r.get('馬名') == n for r in top4))
     else:
         cover = sum(1 for n in (top3_nos or []) if any(r.get('馬番') == n for r in top4))
-    return {'winner_rank': wr, 'field': len(order), 'top4_cover_of_top3': cover}
+    return {'winner_rank': wr, 'field': len(order), 'top4_cover_of_top3': cover,
+            'top1_no': order[0].get('馬番'), 'top1_name': order[0].get('馬名')}
 
-made = []
+def parse_race_date(s):
+    m = re.match(r'(\d{4})[/-](\d{1,2})[/-](\d{1,2})', str(s or ''))
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+def layoff_days(raw_entry, race_day):
+    """前走テキストの日付（例 "中京26.08.30"）から間隔日数。読めなければ None。"""
+    if race_day is None:
+        return None
+    m = _PAST_DATE.search((raw_entry or {}).get('前走', '') or '')
+    if not m:
+        return None
+    try:
+        prev = date(2000 + int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+    days = (race_day - prev).days
+    return days if days >= 0 else None
+
+def surface_of(d):
+    """候補版コースキー／シミュコースキーからサーフェス（芝/ダ）を解決する。"""
+    for key in ((d.get('candidate_prediction') or {}).get('コースキー'),
+                (d.get('simulation') or {}).get('course_key')):
+        if key:
+            parts = str(key).split('_')
+            if len(parts) >= 2 and parts[1] in ('芝', 'ダ', 'ダート'):
+                return '芝' if parts[1] == '芝' else 'ダ'
+    return None
+
+made, updated = [], []
 for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     base = os.path.basename(rf)
     res_f = BASE + '/DATA/results/' + base.replace('.json', '_result.json')
@@ -51,6 +98,29 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     wn, wno = top3[0]['name'], top3[0]['no']
     t3n = [t['name'] for t in top3]; t3no = [t['no'] for t in top3]
     summ, pred, pyx = d.get('summary') or [], d.get('prediction') or [], d.get('pyxel') or []
+    horse_data = d.get('horse_data') or []
+    raw_list = d.get('rawdata') or []
+    raw_by_name = {r.get('馬名'): r for r in raw_list if isinstance(r, dict)}
+    race_day = parse_race_date(d.get('date'))
+
+    # ---- パケット要素（馬ごと）: 休養間隔・追切評価・追切スコア ----
+    name_to_no = {}
+    for r in pred + pyx:
+        if r.get('馬名') is not None and r.get('馬番') is not None:
+            name_to_no[r['馬名']] = r['馬番']
+    grade_by_name = {r.get('馬名'): r.get('追切評価') for r in summ}
+    score_by_name = {h.get('馬名'): h.get('追切スコア') for h in horse_data}
+    horse_elements = []
+    for name, no in sorted(name_to_no.items(), key=lambda kv: kv[1]):
+        grade = grade_by_name.get(name)
+        horse_elements.append({
+            'no': no,
+            'name': name,
+            'layoff_days': layoff_days(raw_by_name.get(name), race_day),
+            'workout_grade': grade,
+            'workout_grade_point': GRADE_POINT.get(grade),
+            'workout_score': score_by_name.get(name),
+        })
 
     comps = {}
     for c in SUM_COMPS:
@@ -62,6 +132,15 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     for c in PYX_COMPS:
         p = comp_packet(pyx, c, winner_no=wno, top3_nos=t3no, asc=c in ASC)
         if p: comps[c] = p
+    # 要素成分（2026-12-12 追加。演算には入れず、効き方を検証する）
+    elem_rows = [{'馬番': e['no'], '馬名': e['name'],
+                  '休養間隔': e['layoff_days'],
+                  '追切スコア': e['workout_score'],
+                  '追切評価点': e['workout_grade_point']}
+                 for e in horse_elements]
+    for c in ('休養間隔', '追切スコア', '追切評価点'):
+        p = comp_packet(elem_rows, c, winner_no=wno, top3_nos=t3no, asc=c in ASC)
+        if p: comps[c] = p
 
     delta = None
     rb = comp_packet(summ, '能力指数', winner_name=wn)
@@ -71,6 +150,39 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         delta = {'base_rank': rb['winner_rank'], 'adjusted_rank': ra['winner_rank'], 'direction': dirn}
 
     sim = d.get('simulation') or {}
+    ci = d.get('course_info') or {}
+    surface = surface_of(d)
+    friday_going = None
+    if surface == '芝':
+        friday_going = ci.get('芝馬場状態')
+    elif surface == 'ダ':
+        friday_going = ci.get('ダート馬場状態')
+    cand = d.get('candidate_prediction') or {}
+    assumptions = {
+        'pace': d.get('pace'),
+        'race_shape': d.get('race_shape'),
+        'surface': surface,
+        'friday_going': friday_going,
+        'weather_friday': ci.get('天候'),
+        'candidate_assumed_going': cand.get('想定馬場'),
+        'candidate_going_source': cand.get('想定馬場出典'),
+        'sim_expected_win_time': ((sim.get('trajectory') or {}).get('race_times') or {}).get('total') if isinstance(sim, dict) else None,
+    }
+
+    out_name = base.replace('.json', '_packet.json')
+    out_path = os.path.join(OUT, out_name)
+    if os.path.exists(out_path):
+        # 既存パケット: 実レース記入済み内容を保持し、検証用フィールドだけ更新
+        packet = json.load(open(out_path))
+        packet['prediction_assumptions'] = assumptions
+        packet['component_scanout'] = comps
+        packet['correction_delta'] = delta
+        packet['horse_elements'] = horse_elements
+        with open(out_path, 'w', encoding='utf-8') as f:
+            json.dump(packet, f, ensure_ascii=False, indent=1)
+        updated.append(out_name)
+        continue
+
     packet = {
         'race_file': base,
         'race_name': rn,
@@ -78,14 +190,10 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         'course': d.get('course'),
         'distance': d.get('distance'),
         'result_top3': [{'no': t['no'], 'name': t['name']} for t in top3],
-        'prediction_assumptions': {
-            'pace': d.get('pace'),
-            'race_shape': d.get('race_shape'),
-            'friday_going': (d.get('course_info') or {}).get('ダート馬場状態') if (d.get('course_info') or {}).get('ダート馬場状態') else (d.get('course_info') or {}).get('芝馬場状態'),
-            'sim_expected_win_time': ((sim.get('trajectory') or {}).get('race_times') or {}).get('total') if isinstance(sim, dict) else None,
-        },
+        'prediction_assumptions': assumptions,
         'component_scanout': comps,
         'correction_delta': delta,
+        'horse_elements': horse_elements,
         'actual_race_packet': {
             'lap_pace': None, 'passing_4c': None, 'winner_last3f': None,
             'win_time': None, 'race_day_going': None,
@@ -93,12 +201,8 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         },
         'mismatch_types': [],
     }
-    out_name = base.replace('.json', '_packet.json')
-    out_path = os.path.join(OUT, out_name)
-    if os.path.exists(out_path):
-        continue  # 既存パケットは上書きしない（実レースパケット記入済みの内容を守る）
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(packet, f, ensure_ascii=False, indent=1)
     made.append(out_name)
 
-print(f'{len(made)} packets written to {OUT}')
+print(f'{len(made)} packets written, {len(updated)} updated in {OUT}')
