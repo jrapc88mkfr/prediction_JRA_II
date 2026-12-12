@@ -14,6 +14,13 @@
 2026-12-12 統一・較正: 集計と軌跡が別モデルだったのを単一の物理モデルに統一し、
 基準速度を距離・馬場・区間ごとに実勢時計へ較正した（較正表は CALIBRATION 参照）。
 入力特徴量（ability / sharp / front_idx）とレーン物理・詰まり・坂・squeeze は従来通り。
+
+2026-12-13 脚質再現性修正（テスト項目6-7）: 勝ち馬が1000m地点で1番手の割合が
+79〜94%（実績は4コーナーで14%、パケット35レース）とスペックアウトしていたため、
+(1) front_idx から目標位置（先頭からの目標距離）を決め、序盤〜中盤は目標より
+前なら控え、後ろなら押し上げる位置制御、(2) 目標より前で運んだ分・競り合った分を
+上がり区間の速度低下として返すエネルギーコスト、を導入した。
+「前に行く＝純粋に有利」を解消し、脚質通りの位置取りと差し・追い込みの再現を狙う。
 - コース形状は course_geometry.json（同ディレクトリ）から解決する。
   ジオメトリ未収録のコースでは squeeze 係数 1.0（従来挙動）となり、
   軌跡データは付けない（集計表のみ）。
@@ -206,8 +213,24 @@ CALIBRATION = {
 }
 # 勝ち馬は能力・切れ味ボーナスで基準より速く走るため、基準速度は実勢時計より
 # わずかに遅く置く（較正係数。5レース再生成で代表試行が実勢範囲に入ることを確認済み）
-PROFILE_SCALE = 0.982
+PROFILE_SCALE = 1.002
 DT = 0.5  # 物理シミュレーションの時間刻み（秒）
+
+# ---- 脚質再現性パラメータ（2026-12-13、テスト項目6-7） ----
+# 根拠は行動・物理であり、勝ち馬へのフィッティングではない:
+# - 隊列の縦の広がりは重賞で概ね25〜40m（10〜16馬身）。目標位置は
+#   front_idx=1（純逃げ）で先頭、0（純追込）で隊列最後方付近になるよう線形に置く。
+#   先行（front_idx~0.65）は先頭から約12m（約5馬身）、差し（~0.35）は約22m後方。
+# - 位置制御ゲイン: 目標から10mずれたら速度を約6%補正する。巡航速度の個体差で
+#   隊列が40m以上に伸びるのを防ぎ、騎手が位置を整える行動を再現する強さ（上限±10%）。
+# - エネルギーコスト: 目標より前で運ぶほど・競り合うほど・序盤に速く運ぶほど消耗し、
+#   上がり区間で速度が落ちる。直線では前で運んだ馬ほど残り距離に応じて失速する。
+#   逃げ馬同士が並んで競り合う場合も消耗が増える。
+FIELD_SPREAD_M = 44.0     # 隊列の縦の広がりの上限（距離でスケール、目標位置の換算）
+CONTROL_GAIN = 0.0060     # 位置制御ゲイン（/m）
+CONTROL_MAX = 0.10        # 位置制御の速度補正上限（±10%）
+ENERGY_K = 0.0060         # 消耗1単位あたりの上がり速度低下率
+ENERGY_MAX = 0.09         # 上がり速度低下の上限（9%）
 
 
 def _segment_speeds(surface, distance):
@@ -239,7 +262,7 @@ def _segment_speeds(surface, distance):
                 break
     # 区間実現率補正: 序盤は先行ボーナスで基準より速く、上がりは詰まり・坂・
     # 圧力ペナルティで基準を下回るため、実現時計が実勢に合うよう区間別に補正する
-    late_factor = 1.05 - max(0.0, min(1.0, (d - 1600.0) / 1400.0)) * 0.04
+    late_factor = 1.21 - max(0.0, min(1.0, (d - 1600.0) / 1400.0)) * 0.04
     factors = (0.99, 1.01, late_factor)
     return tuple(sp[i] * PROFILE_SCALE * factors[i] for i in range(3))
 
@@ -272,7 +295,7 @@ class _Sim:
         self.straight = straight_m if straight_m else distance * 0.25
         self.seg = _segment_speeds(surface, distance)
         front_n = sum(1 for h in horses if h["front_idx"] > 0.6)
-        self.pressure = max(0.0, front_n - 2) * 0.003
+        self.pressure = max(0.0, front_n - 2) * 0.006
         self.ability = [h["ability"] for h in horses]
         self.sharp = [h["sharp"] for h in horses]
         self.front = [h["front_idx"] for h in horses]
@@ -282,8 +305,16 @@ class _Sim:
         n, total = self.n, self.dist_total
         seg_early, seg_mid, seg_late = self.seg
         pressure = self.pressure
-        base = [1.0 + self.ability[i] * 0.0035 + rng.gauss(0, 0.011)
+        base = [1.0 + self.ability[i] * 0.0025 + rng.gauss(0, 0.011)
                 for i in range(n)]
+        # 目標位置（先頭からの目標距離m）: 脚質通りの位置取りを試行ごとに少し揺らす
+        spread = min(FIELD_SPREAD_M, max(26.0, total * 0.02))
+        desired_gap = []
+        for i in range(n):
+            want = min(1.0, max(0.0, self.front[i] + rng.gauss(0, 0.07)))
+            desired_gap.append((1.0 - want) * spread)
+        exert = [0.0] * n   # 目標より前で運んだ分の消耗（エネルギーコスト用）
+        late_form = [rng.gauss(0, 0.012) for _ in range(n)]  # 上がりの出来のばらつき
         dist = [0.0] * n
         lat = [(self.waku[i] - 4.5) * 2.0 + rng.uniform(-1, 1) for i in range(n)]
         lat_jit = [rng.uniform(-1.5, 1.5) for i in range(n)]
@@ -295,6 +326,7 @@ class _Sim:
         t_last3f = [None] * n
         last3f_start = total - 600.0
         t1000 = None
+        pos_at = {}   # 検証用: 1000m地点・4コーナー相当地点の通過順位（テスト項目6-7）
         frames, frame_times = [], []
         t = 0.0
         step = 0
@@ -303,24 +335,51 @@ class _Sim:
             # 距離順（先頭から）。詰まり判定は近傍のみ見る
             order = sorted(range(n), key=lambda i: -dist[i])
             pos_in_order = {idx: k for k, idx in enumerate(order)}
+            lead_d = dist[order[0]] if order else 0.0
             new_spd = list(spd)
             for i in range(n):
                 if i in finished:
                     continue
                 d = dist[i]
                 rem = total - d
+                gap = lead_d - d   # 先頭からの距離（m）
                 if rem <= 600.0:
+                    # 上がり区間: 切れ味 − 圧力 − 前で運んだ分の消耗（エネルギーコスト）
+                    energy = min(ENERGY_MAX, ENERGY_K * exert[i])
+                    # 直線の失速: 前で運んだ馬ほど残り距離が減るにつれて脚が鈍る
+                    fade = (0.01 + 0.09 * self.front[i]) * (1.0 - rem / 600.0)
                     v = seg_late * base[i] * (
-                        1.0 + self.sharp[i] * 0.010 - pressure * self.front[i])
+                        1.0 + self.sharp[i] * 0.035 + (0.5 - self.front[i]) * 0.070 - pressure * self.front[i] + late_form[i]
+                        - energy - fade)
                 elif d < 1000.0:
                     w = 1.0 - (d / 1000.0) * 0.5
                     v = seg_early * base[i] * (
-                        1.0 + (self.front[i] - 0.5) * 0.055 * w)
+                        1.0 + (self.front[i] - 0.5) * 0.020 * w)
                     if d < self.first_corner and self.waku[i] >= 6 \
                             and self.front[i] > 0.55:
                         v *= 1.0 - 0.005 * self.squeeze
                 else:
                     v = seg_mid * base[i] * (1.0 - pressure * self.front[i] * 0.5)
+                if rem > 600.0:
+                    # 位置制御: 目標より前なら控え、後ろなら押し上げる。
+                    # 上がり区間に近づくにつれて制御を弱め、仕掛けを妨げない。
+                    cw = min(1.0, max(0.0, (rem - 600.0) / 400.0))
+                    err = gap - desired_gap[i] * (rem / total) ** 1.2
+                    adj = max(-CONTROL_MAX, min(CONTROL_MAX, err * CONTROL_GAIN))
+                    v *= 1.0 + adj * cw
+                    # 消耗の蓄積: 目標より前で運ぶほど、また先頭付近で
+                    # 競り合う（3m以内に他馬）ほど消耗が増える
+                    over = max(0.0, desired_gap[i] - gap) / spread
+                    duel = 0.0
+                    if gap <= 4.0:
+                        rivals = sum(1 for j in range(n)
+                                     if j != i and abs(dist[j] - d) <= 3.0)
+                        if rivals:
+                            duel = 0.50 * rivals
+                    # 序盤に基準速度を超えて運んだ分も消耗になる（ペース負荷）
+                    seg_base = seg_early if d < 1000.0 else seg_mid
+                    pace_load = max(0.0, v / seg_base - 1.0) * 6.0
+                    exert[i] += (over + duel + pace_load) * DT
                 if self.hills:
                     grad = (_elev_height(max(0.0, rem - 10.0), self.hills)
                             - _elev_height(rem, self.hills)) / 10.0
@@ -372,6 +431,12 @@ class _Sim:
                     frac = (total - prev) / max(dist[i] - prev, 1e-9)
                     finished[i] = t + DT * frac
                     finish_step[i] = step + frac
+            lead_d = max(dist)
+            for _lbl, _tgt in (("1000", 1000.0), ("4c", total - self.straight)):
+                if _lbl not in pos_at and lead_d >= _tgt:
+                    _ord = sorted(range(n), key=lambda i: -dist[i])
+                    pos_at[_lbl] = {self.horses[i]["no"]: k + 1
+                                    for k, i in enumerate(_ord)}
             if t1000 is None:
                 lead = max(range(n), key=lambda i: dist[i])
                 if dist[lead] >= 1000.0:
@@ -396,7 +461,7 @@ class _Sim:
         return {
             "finish_order": finish_order, "last3f": last3f,
             "race_times": race_times, "win_frame": win_frame,
-            "frames": frames, "times": frame_times,
+            "frames": frames, "times": frame_times, "pos_at": pos_at,
         }
 
 
