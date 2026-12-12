@@ -13,7 +13,8 @@ on:
   schedule:
     - cron: "23 22 * * 5"   # 土曜 7:23 JST
     - cron: "23 21 * * 5"   # 土曜 6:23 JST    
-    - cron: "17 16 * * 5"    # 土曜 1:17 JST（= 金曜16:00 UTC）
+    - cron: "17 16 * * 5"    # 土曜 1:17 JST（= 金曜16:17 UTC）
+    - cron: "17 10 * * 5"    # 金曜 19:17 JST    
   workflow_dispatch:          # 手動実行ボタン（テスト用）
     inputs:
       race_name:
