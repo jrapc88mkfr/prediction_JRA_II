@@ -21,6 +21,43 @@
 前なら控え、後ろなら押し上げる位置制御、(2) 目標より前で運んだ分・競り合った分を
 上がり区間の速度低下として返すエネルギーコスト、を導入した。
 「前に行く＝純粋に有利」を解消し、脚質通りの位置取りと差し・追い込みの再現を狙う。
+
+2026-12-13 脚質シェア偏り修正（演算6 Fail修正）: 13レース検証で sim 勝率シェアが
+逃23.5/先19.3/差46.5/追8.8% と差しに偏った（ベンチマーク: パケット35レースの
+勝ち馬脚質は不明4件を除く31件で逃11・先11・差8・追1 = 35.5/35.5/25.8/3.2%）。
+主因は上がり区間の脚質関連ペナルティの三重計上と、エネルギーコストの上限張り付き
+（詳細は脚質再現性パラメータのコメント）。脚質差・切れ味・fade の係数を弱め、
+エネルギーコストを実効域へ再スケールし、上がり基準速度の絶対水準を再較正した。
+あわせて目標位置の試行間ばらつきを広げた（トップ勝率過集中の緩和、別変更）。
+勝ち馬個体へのフィッティングはしていない。判定は次の20レースで行う。
+
+2026-12-13 脚質再現性・第2修正（テスト項目6-7残Fail対応）: 脚質シェア是正後の
+再判定でも勝ち馬が4コーナーで1番手の割合は53.8%（実績14.3%、パケット35レース）と
+高く、「直線入口で先頭の馬がそのまま押し切る」試行が多すぎた。原因は上がり区間の
+減速が脚質ラベル（front_idx）への課金になっており、実際に先頭で風を受け・目標に
+される馬の固有コスト（先頭露出）が無かったこと、および直線で初めて決まる
+進路・仕掛けの不確実性が無く、4コーナー時点の順位がそのまま着順に直結していたこと。
+修正は課金の再配分であり総量の追加ではない: 脚質差係数0.020→0.005、fadeの
+front_idx係数0.03→0.01に弱め、代わりに先頭（先頭との差0.5m以内）の馬にだけ
+残り距離に応じて最大2.5%の露出減速を課す（好位の逃げ・先行馬は課金されず、
+差し馬が先頭に立った場合も課金される）。あわせて直線入口から効く直線フォーム
+ノイズ（SD1.8%、直線入口で0→ゴールで最大にランプ）を加えた。脚質シェアを
+壊さず4コーナー1番手割合を実績方向へ下げることが目的で、係数は物理・行動の
+水準から置き、勝ち馬個体には合わせていない。判定は次の20レースで行う。
+
+判定基準の整理（2026-12-13、コード変更なし）:
+- 6-4 先行偏り: 比較対象は13レース実績（逃げ勝ち2/13=15.4%）ではなく、
+  パケット35レースの勝ち馬脚質ベンチマーク（不明4件を除く31件で逃35.5%）を
+  正とする。13レース実績は二項分布の標準偏差が約13ptあり、スペック10ptでは
+  完全なモデルでも約4〜6割が偶然Failするうえ、不明2件の分母の扱いも
+  ベンチマーク（不明除外）と不一致だった。脚質シェアは母集団分布との比較であり、
+  標本の大きいベンチマークが妥当。13レース実績は参考値として併記する。
+- 6-6 穴フラグ: 定義はコード定義「シミュ1位が公式・勝率計算版・変更候補版
+  いずれの上位4頭にも入っていない場合」を正とする（保存JSONの ana_flag と同一）。
+  過去レポートの「勝率・候補の上位4頭外」は別定義であり混用しない。
+  フラグ発生は約2割のレースのため、正式判定はフラグ累計20件到達時とし、
+  それ未満は暫定判定（複勝率の信頼区間が広く、20レース判定時点では
+  フラグ約4件で1件の差が25ptになるため）。
 - コース形状は course_geometry.json（同ディレクトリ）から解決する。
   ジオメトリ未収録のコースでは squeeze 係数 1.0（従来挙動）となり、
   軌跡データは付けない（集計表のみ）。
@@ -226,11 +263,38 @@ DT = 0.5  # 物理シミュレーションの時間刻み（秒）
 # - エネルギーコスト: 目標より前で運ぶほど・競り合うほど・序盤に速く運ぶほど消耗し、
 #   上がり区間で速度が落ちる。直線では前で運んだ馬ほど残り距離に応じて失速する。
 #   逃げ馬同士が並んで競り合う場合も消耗が増える。
+#
+# 2026-12-13 脚質シェア偏り修正の根拠（物理・行動較正。勝ち馬個体には合わせない）:
+# - ベンチマークはパケット35レースの勝ち馬脚質分布（不明4件を除く31件:
+#   逃11・先11・差8・追1 = 35.5/35.5/25.8/3.2%）。修正前の sim シェア
+#   （13レース平均 逃23.5/先19.3/差46.5/追8.8%）は差しが実績分布の約1.8倍だった。
+# - 過去走上がり3Fの平均は脚質別に 逃35.55・先35.42・差35.00・追34.94秒
+#   （horse_data のある13レース）。逃−差の差は0.55秒＝速度換算約1.6%にすぎないのに、
+#   修正前モデルは上がり区間で逃−差に約7.8%の速度差を課していた
+#   （脚質差係数3.6%＋切れ味1.9%＋fade2.3%）。切れ味（sharp）は過去上がりそのもので
+#   脚質の上がり差を既に含むため、脚質差・fade との三重計上になっていた。
+#   よって脚質差係数 0.070→0.020、fade 係数 0.09→0.03、切れ味 0.035→0.025 に弱めた。
+#   修正後の逃−差の上がり速度差は脚質差1.0%＋切れ味1.4%＋fade0.7%＋エネルギー約1.6%
+#   ＝約4.7%で、目標位置の優位（逃−差で約19m、600m換算約3%）と釣り合う水準。
+#   切れ味0.025は、上がり平均のレース内SD約0.92秒（速度換算約2.6%/1z）に近い値。
+# - エネルギーコストは上限張り付きで差別化できていなかった: exert の実測平均は
+#   脚質別39〜66（マイルCS）なのに上限到達は exert=15（0.09/0.006）で、
+#   全馬が一律−9%の定数になっていた。ENERGY_K を 0.006→0.0007 に再スケールし、
+#   exert~50で約3.5%、脚質差（逃・先~62〜66 vs 差~39）で約1.6%の速度差が付く
+#   実効域にした。上限 ENERGY_MAX は 0.09→0.06（安全弁。実効域では通常到達しない）。
+# - 上がり基準速度の絶対水準（_segment_speeds の late_factor 1.21→1.12）は、
+#   エネルギー定数−9%→約−3.5%と fade 減で上がりが速くなる分を相殺し、
+#   勝ち時計・上がり3Fの時計較正（項目6-1/6-2）を保つための再較正。
 FIELD_SPREAD_M = 44.0     # 隊列の縦の広がりの上限（距離でスケール、目標位置の換算）
 CONTROL_GAIN = 0.0060     # 位置制御ゲイン（/m）
 CONTROL_MAX = 0.10        # 位置制御の速度補正上限（±10%）
-ENERGY_K = 0.0060         # 消耗1単位あたりの上がり速度低下率
-ENERGY_MAX = 0.09         # 上がり速度低下の上限（9%）
+ENERGY_K = 0.0007         # 消耗1単位あたりの上がり速度低下率（2026-12-13再スケール）
+# ペース判定（テスト項目6-8）: 先頭馬の後半3F−前半3Fの差で判定する。
+# 閾値の根拠: パケット35レースのnetkeiba判定とラップ差の対応
+# （H判定5件は差+1.3〜+2.8、S判定14件は大半が差-1.2以下、M判定はその中間）。
+PACE_H_DIFF = 1.2   # 後半3F−前半3F がこれ以上ならH（前が速く後半失速）
+PACE_S_DIFF = -1.0  # これ以下ならS（前が遅く後半加速）
+ENERGY_MAX = 0.06         # 上がり速度低下の上限（6%、安全弁）
 
 
 def _segment_speeds(surface, distance):
@@ -261,8 +325,10 @@ def _segment_speeds(surface, distance):
                 sp = tuple(sa[i] + (sb[i] - sa[i]) * r for i in range(3))
                 break
     # 区間実現率補正: 序盤は先行ボーナスで基準より速く、上がりは詰まり・坂・
-    # 圧力ペナルティで基準を下回るため、実現時計が実勢に合うよう区間別に補正する
-    late_factor = 1.21 - max(0.0, min(1.0, (d - 1600.0) / 1400.0)) * 0.04
+    # 圧力ペナルティで基準を下回るため、実現時計が実勢に合うよう区間別に補正する。
+    # late_factor は2026-12-13に 1.21→1.12 へ再較正（エネルギーコスト再スケールと
+    # fade 減で上がりの絶対速度が上がる分を相殺し、時計較正を保つため）。
+    late_factor = 1.12 - max(0.0, min(1.0, (d - 1600.0) / 1400.0)) * 0.04
     factors = (0.99, 1.01, late_factor)
     return tuple(sp[i] * PROFILE_SCALE * factors[i] for i in range(3))
 
@@ -307,14 +373,21 @@ class _Sim:
         pressure = self.pressure
         base = [1.0 + self.ability[i] * 0.0025 + rng.gauss(0, 0.011)
                 for i in range(n)]
-        # 目標位置（先頭からの目標距離m）: 脚質通りの位置取りを試行ごとに少し揺らす
+        # 目標位置（先頭からの目標距離m）: 脚質は傾向であり当日の位置取りは
+        # ばらつく（逃げ馬がハナを切れない・差し馬が好位を取る等）ため、
+        # 試行ごとに揺らす。2026-12-13に SD 0.07→0.15 へ拡大（別変更:
+        # 脚質ラベルと位置の結び付きを緩め、トップ勝率の過集中も緩和する）。
         spread = min(FIELD_SPREAD_M, max(26.0, total * 0.02))
         desired_gap = []
         for i in range(n):
-            want = min(1.0, max(0.0, self.front[i] + rng.gauss(0, 0.07)))
+            want = min(1.0, max(0.0, self.front[i] + rng.gauss(0, 0.15)))
             desired_gap.append((1.0 - want) * spread)
         exert = [0.0] * n   # 目標より前で運んだ分の消耗（エネルギーコスト用）
         late_form = [rng.gauss(0, 0.012) for _ in range(n)]  # 上がりの出来のばらつき
+        # 直線フォーム: 進路取り・仕掛けの巧拙・直線の馬場の不確実性は直線で
+        # 初めて決まるため、直線入口からゴールへランプして効かせる（SD1.8%）。
+        # 4コーナー時点の順位がそのまま着順に直結するのを防ぐ（項目6-7）。
+        straight_form = [rng.gauss(0, 0.018) for _ in range(n)]
         dist = [0.0] * n
         lat = [(self.waku[i] - 4.5) * 2.0 + rng.uniform(-1, 1) for i in range(n)]
         lat_jit = [rng.uniform(-1.5, 1.5) for i in range(n)]
@@ -326,6 +399,7 @@ class _Sim:
         t_last3f = [None] * n
         last3f_start = total - 600.0
         t1000 = None
+        t_lead = {}   # 先頭馬の600m・残り600m地点通過時刻（ペース判定用）
         pos_at = {}   # 検証用: 1000m地点・4コーナー相当地点の通過順位（テスト項目6-7）
         frames, frame_times = [], []
         t = 0.0
@@ -347,10 +421,23 @@ class _Sim:
                     # 上がり区間: 切れ味 − 圧力 − 前で運んだ分の消耗（エネルギーコスト）
                     energy = min(ENERGY_MAX, ENERGY_K * exert[i])
                     # 直線の失速: 前で運んだ馬ほど残り距離が減るにつれて脚が鈍る
-                    fade = (0.01 + 0.09 * self.front[i]) * (1.0 - rem / 600.0)
+                    # （2026-12-13: fade係数 0.09→0.03、脚質差 0.070→0.020、
+                    #   切れ味 0.035→0.025。三重計上の是正。根拠はパラメータ部コメント）
+                    # 2026-12-13 第2修正（項目6-7）: 減速の課金を脚質ラベルから
+                    # 実際の先頭位置へ再配分する。脚質差 0.020→0.005、fadeの
+                    # front_idx係数 0.03→0.01 とし、代わりに先頭の馬にだけ
+                    # 先頭露出（風圧を単独で受け、他馬の目標になるコスト）を
+                    # 残り距離に応じて最大2.5%課す。好位の逃げ・先行馬は
+                    # 課金されず、差し馬が先頭に立っても課金されるため、
+                    # 脚質シェアを保ったまま「4C先頭の押し切り」だけを抑える。
+                    fade = (0.005 + 0.01 * self.front[i]) * (1.0 - rem / 600.0)
+                    exposure = 0.025 * (1.0 - rem / 600.0) if gap <= 0.5 else 0.0
+                    straight_w = max(0.0, min(1.0,
+                                              (self.straight - rem)
+                                              / max(self.straight, 1.0)))
                     v = seg_late * base[i] * (
-                        1.0 + self.sharp[i] * 0.035 + (0.5 - self.front[i]) * 0.070 - pressure * self.front[i] + late_form[i]
-                        - energy - fade)
+                        1.0 + self.sharp[i] * 0.025 + (0.5 - self.front[i]) * 0.005 - pressure * self.front[i] + late_form[i]
+                        - energy - fade - exposure + straight_form[i] * straight_w)
                 elif d < 1000.0:
                     w = 1.0 - (d / 1000.0) * 0.5
                     v = seg_early * base[i] * (
@@ -442,6 +529,11 @@ class _Sim:
                 if dist[lead] >= 1000.0:
                     over = dist[lead] - 1000.0
                     t1000 = t + DT - over / max(spd[lead], 1e-9)
+            lead = max(range(n), key=lambda i: dist[i])
+            for _lbl, _tgt in (("first3f", 600.0), ("last3f_start", total - 600.0)):
+                if _lbl not in t_lead and dist[lead] >= _tgt:
+                    over = dist[lead] - _tgt
+                    t_lead[_lbl] = t + DT - over / max(spd[lead], 1e-9)
             t += DT
             step += 1
             if record and (step % 2 == 0 or len(finished) == n):
@@ -458,10 +550,18 @@ class _Sim:
             "winner_last3f": last3f.get(finish_order[0]),
         }
         win_frame = finish_step[order_idx[0]] / 2.0
+        pace_label, pace_diff = None, None
+        if "first3f" in t_lead and "last3f_start" in t_lead:
+            first3f = t_lead["first3f"]
+            last3f_race = finished[order_idx[0]] - t_lead["last3f_start"]
+            pace_diff = round(last3f_race - first3f, 2)
+            pace_label = ("H" if pace_diff >= PACE_H_DIFF
+                          else "S" if pace_diff <= PACE_S_DIFF else "M")
         return {
             "finish_order": finish_order, "last3f": last3f,
             "race_times": race_times, "win_frame": win_frame,
             "frames": frames, "times": frame_times, "pos_at": pos_at,
+            "pace": pace_label, "pace_diff": pace_diff,
         }
 
 
@@ -474,6 +574,8 @@ def _run_all(sim):
     top3 = {h["no"]: 0 for h in sim.horses}
     rank_sum = {h["no"]: 0.0 for h in sim.horses}
     trials = []  # (seed, finish_order)
+    style_of = {h["no"]: h["style"] for h in sim.horses}
+    pace_stats = {p: {"trials": 0, "wins": {}} for p in ("H", "M", "S")}
     for s in range(N_RUNS):
         seed = SEED + s
         res = sim.one_run(random.Random(seed))
@@ -482,10 +584,24 @@ def _run_all(sim):
         for i, no in enumerate(fo):
             rank_sum[no] += i + 1
         wins[fo[0]] += 1
+        if res.get("pace") in pace_stats:
+            ps = pace_stats[res["pace"]]
+            ps["trials"] += 1
+            st = style_of.get(fo[0])
+            ps["wins"][st] = ps["wins"].get(st, 0) + 1
         for no in fo[:3]:
             top3[no] += 1
     exp_rank = {h["no"]: rank_sum[h["no"]] / N_RUNS for h in sim.horses}
-    return wins, top3, exp_rank, trials
+    pace_style_stats = {}
+    for p in ("H", "M", "S"):
+        ps = pace_stats[p]
+        pace_style_stats[p] = {
+            "trials": ps["trials"],
+            "win_share": {st: round(ps["wins"].get(st, 0) / ps["trials"], 4)
+                          if ps["trials"] else None
+                          for st in ("逃", "先", "差", "追")},
+        }
+    return wins, top3, exp_rank, trials, pace_style_stats
 
 
 def _pick_trial(trials, exp_rank, target_no=None):
@@ -555,7 +671,10 @@ def _trajectory(sim, trials, exp_rank, win_rates):
 
 def _ana_flag(sim_top1_no, prediction, summary_rows, candidate_prediction,
               name_to_no):
-    """穴フラグ: シミュ1位が公式・勝率・候補いずれの上位4頭にも入っていない。"""
+    """穴フラグ（正定義）: シミュ1位が公式・勝率計算版・変更候補版いずれの
+    上位4頭にも入っていない場合に立つ。保存JSONの ana_flag はこの定義であり、
+    検証（項目6-6）もこの定義で数える。過去レポートの「勝率・候補の上位4頭外」
+    は別定義のため混用しない。正式判定はフラグ累計20件到達時（それ未満は暫定）。"""
     top4_sets = []
     top4_sets.append({p["馬番"] for p in
                       sorted(prediction, key=lambda p: -p["win_prob"])[:4]})
@@ -603,7 +722,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
             (course or {}).get("start_to_first_corner_m"), squeeze,
             hills=_hills_for_trajectory(course, distance) if has_geometry else [],
             straight_m=(course or {}).get("final_straight_m"))
-        wins, top3, exp_rank, trials = _run_all(sim)
+        wins, top3, exp_rank, trials, pace_style_stats = _run_all(sim)
         table = sorted(horses, key=lambda h: -wins[h["no"]])
         sim_rows = [{
             "no": h["no"], "name": h["name"], "waku": h["waku"],
@@ -638,6 +757,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
             "ana_flag": ({"no": top1["no"], "name": top1["name"]}
                          if ana else None),
             "trajectory": trajectory,
+            "pace_style_stats": pace_style_stats,
         }
     except Exception:
         return None

@@ -197,7 +197,15 @@ def calc_adjusted_index(base_index: int,
     """
     mishap  = calc_mishap_bonus(mishap_comment)
     weight  = calc_weight_bonus(weight_str, max_weight,sex_age,max_sex_age)
-    adjusted = base_index + mishap + weight + + gekisou_bonus
+    # 【2026-12-13 演算2 Fail修正】激走指数の加算を廃止した。
+    # テスト仕様2-1（補正Δ方向: 上10/下10で上>下を満たさない）と
+    # 2-2（激走分離カバー: あり32/105 < なし35/105）がスペックアウト。
+    # 激走指数はレース内最大値を10点に正規化するため、絶対水準が低い
+    # レースでも必ず誰かに+10が乗り、順位を歪める構造だった。
+    # 半減（×0.5）でもΔ上8/下9で依然Fail、廃止で上7/下6・カバー35/105。
+    # 激走指数自体は記録・表示・スキャンアウト成分として残し、検証を続ける。
+    # 判定は次の20レース（検証台帳 2026-12-13 参照）。
+    adjusted = base_index + mishap + weight
     return round(adjusted)
 
 
