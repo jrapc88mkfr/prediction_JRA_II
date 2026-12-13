@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T00:55:20",
+  "generated_at": "2026-12-13T01:01:40",
   "races": [
     {
       "file": "races/261213_阪神_阪神JF.html",
@@ -12,32 +12,10 @@
       "bet": null,
       "race_shape": {
         "label": "やや堅い",
-        "gap_ratio": 0.25
+        "gap_ratio": 0.241
       },
       "race_shape_class": "yaya-kata",
-      "betting_estimate": {
-        "umaren": {
-          "1-9": 3.8,
-          "1-7": 8.9,
-          "1-5": 26
-        },
-        "umaren_avg": 13,
-        "sanrenpuku": {
-          "1-9-15": 50,
-          "1-9-18": 64,
-          "1-7-9": 6.5,
-          "1-7-15": 131,
-          "1-7-18": 168,
-          "1-5-9": 19,
-          "1-5-7": 51,
-          "1-5-15": 397,
-          "1-5-18": 510,
-          "1-15-18": 1308
-        },
-        "sanrenpuku_avg": 270,
-        "assumed_hit_rate": 0.4,
-        "expected_value": 108
-      }
+      "betting_estimate": null
     },
     {
       "file": "races/261213_中山_カペラステークス.html",
@@ -50,32 +28,10 @@
       "bet": null,
       "race_shape": {
         "label": "やや堅い",
-        "gap_ratio": 0.236
+        "gap_ratio": 0.216
       },
       "race_shape_class": "yaya-kata",
-      "betting_estimate": {
-        "umaren": {
-          "3-14": 8.4,
-          "3-10": 11,
-          "3-9": 10
-        },
-        "umaren_avg": 9.8,
-        "sanrenpuku": {
-          "3-14-16": 35,
-          "3-10-14": 15,
-          "3-10-16": 45,
-          "3-9-14": 14,
-          "3-9-10": 18,
-          "3-9-16": 43,
-          "3-8-14": 24,
-          "3-8-10": 32,
-          "3-8-9": 30,
-          "3-8-16": 74
-        },
-        "sanrenpuku_avg": 33,
-        "assumed_hit_rate": 0.4,
-        "expected_value": 13
-      }
+      "betting_estimate": null
     },
     {
       "file": "races/261212_中京_中日新聞杯.html",
