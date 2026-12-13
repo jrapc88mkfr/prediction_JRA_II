@@ -123,3 +123,70 @@ for p in packets:
 print(f'\n## 候補版の想定馬場 vs 金曜馬場: 照合{checked}件中 不一致{len(mismatch)}件')
 for m in mismatch:
     print(f'  {m[0]} {m[1]} {m[2]}: 想定「{m[3]}」 vs 金曜「{m[4]}」（天候: {m[5]}）')
+
+# ---- ペース連動性（テスト項目6-8） ----
+# sim側: DATA/races の simulation.pace_style_stats を横断集計。
+# 実績側: パケットの lap_pace（netkeiba判定）と勝ち馬脚質（race JSON horse_data）。
+import re as _re
+print('\n## ペース連動性（項目6-8）: ペース別・脚質別 勝ち馬シェア')
+STYLES = ('逃', '先', '差', '追')
+sim_agg = {p: {'trials': 0, 'wins': defaultdict(float)} for p in 'HMS'}
+sim_races = 0
+for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
+    try:
+        race = json.load(open(rf))
+    except Exception:
+        continue
+    pss = (race.get('simulation') or {}).get('pace_style_stats')
+    if not pss:
+        continue
+    sim_races += 1
+    for p in 'HMS':
+        e = pss.get(p) or {}
+        t = e.get('trials') or 0
+        sim_agg[p]['trials'] += t
+        for st in STYLES:
+            share = (e.get('win_share') or {}).get(st)
+            if share is not None:
+                sim_agg[p]['wins'][st] += share * t
+print(f'  sim対象レース: {sim_races}件（pace_style_stats 記録済み）')
+for p in 'HMS':
+    t = sim_agg[p]['trials']
+    if t:
+        shares = ' / '.join(f"{st} {sim_agg[p]['wins'][st]/t:.1%}" for st in STYLES)
+        print(f'  sim {p}ペース: {t}試行  {shares}')
+    else:
+        print(f'  sim {p}ペース: 試行なし')
+
+act_agg = {p: defaultdict(int) for p in 'HMS'}
+act_n = defaultdict(int)
+for p in packets:
+    lp = (p.get('actual_race_packet') or {}).get('lap_pace') or ''
+    m = _re.match(r'([HMS])', lp)
+    top3 = p.get('result_top3') or []
+    if not m or not top3:
+        continue
+    race_path = os.path.join(BASE, 'DATA', 'races', p.get('race_file') or '')
+    style = None
+    if os.path.exists(race_path):
+        try:
+            race = json.load(open(race_path))
+            for h in race.get('horse_data') or []:
+                if h.get('馬番') == top3[0]['no']:
+                    style = h.get('脚質')
+                    break
+        except Exception:
+            pass
+    if style in STYLES:
+        act_agg[m.group(1)][style] += 1
+        act_n[m.group(1)] += 1
+print(f"  実績対象レース: {sum(act_n.values())}件（lap_paceと勝ち馬脚質が取れた分）")
+for p in 'HMS':
+    n = act_n[p]
+    if n:
+        shares = ' / '.join(f"{st} {act_agg[p][st]/n:.1%}" for st in STYLES)
+        print(f'  実績 {p}ペース: {n}レース  {shares}')
+    else:
+        print(f'  実績 {p}ペース: 対象なし')
+print('  判定（項目6-8）: Hで差・追シェア上昇、Sで逃・先シェア上昇、Mは中立。')
+print('  方向一致かつシェア差が実績と15pt以内がスペック。')
