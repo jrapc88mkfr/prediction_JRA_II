@@ -24,64 +24,118 @@
    "label": "やや荒れる",
    "gap_ratio": 0.151
   },
+  "surface": "芝",
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": "良",
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 3,
    "field": 10,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "フレイコン"
   },
   "補正後指数": {
    "winner_rank": 5,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "フレイコン"
   },
   "激走指数": {
    "winner_rank": 8,
    "field": 10,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ニシノトラノスケ"
   },
   "クラススコア": {
    "winner_rank": 2,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ジオパークカツキ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 3,
+   "field": 10,
+   "top4_cover_of_top3": 2,
+   "top1_no": 2,
+   "top1_name": "フレイコン"
   },
   "class_score": {
    "winner_rank": 2,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ジオパークカツキ"
   },
   "model_prob": {
    "winner_rank": 2,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ジオパークカツキ"
   },
   "win_prob": {
    "winner_rank": 2,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ジオパークカツキ"
   },
   "総合指数": {
    "winner_rank": 5,
    "field": 10,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 2,
+   "top1_name": "フレイコン"
   },
   "前走": {
    "winner_rank": 4,
    "field": 10,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 10,
+   "top1_name": "ロンドンガーズ"
   },
   "前々": {
    "winner_rank": 3,
    "field": 8,
-   "top4_cover_of_top3": 3
+   "top4_cover_of_top3": 3,
+   "top1_no": 2,
+   "top1_name": "フレイコン"
   },
   "3走": {
    "winner_rank": null,
    "field": 3,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ロンドンガーズ"
+  },
+  "休養間隔": {
+   "winner_rank": 10,
+   "field": 10,
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ロンドンガーズ"
+  },
+  "追切スコア": {
+   "winner_rank": 9,
+   "field": 10,
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "アテナブレイブ"
+  },
+  "追切評価点": {
+   "winner_rank": 9,
+   "field": 10,
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "アテナブレイブ"
   }
  },
  "correction_delta": {
@@ -99,5 +153,87 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "アテナブレイブ",
+   "layoff_days": 48,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 2,
+   "name": "フレイコン",
+   "layoff_days": 77,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 3,
+   "name": "ニシノトラノスケ",
+   "layoff_days": 28,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 4,
+   "name": "ノーセット",
+   "layoff_days": 76,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 5,
+   "name": "グルーヴェンス",
+   "layoff_days": 28,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 6,
+   "name": "インパルスドライブ",
+   "layoff_days": 49,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 7,
+   "name": "シルバーノリダー",
+   "layoff_days": 49,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 8,
+   "name": "ジオパークカツキ",
+   "layoff_days": 49,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 9,
+   "name": "ブルージェイ",
+   "layoff_days": 77,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  },
+  {
+   "no": 10,
+   "name": "ロンドンガーズ",
+   "layoff_days": 21,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  }
  ]
 }

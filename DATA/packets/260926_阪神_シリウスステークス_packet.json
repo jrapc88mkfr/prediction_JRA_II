@@ -24,49 +24,90 @@
    "label": "やや堅い",
    "gap_ratio": 0.247
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 9,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "オニャンコポン"
   },
   "補正後指数": {
    "winner_rank": 11,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "オニャンコポン"
   },
   "激走指数": {
    "winner_rank": 14,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ギュルヴィ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 9,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "オニャンコポン"
   },
   "総合指数": {
    "winner_rank": 11,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 16,
+   "top1_name": "オニャンコポン"
   },
   "前走": {
    "winner_rank": 7,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 14,
+   "top1_name": "リアレスト"
   },
   "前々": {
    "winner_rank": 7,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 16,
+   "top1_name": "オニャンコポン"
   },
   "3走": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "オニャンコポン"
   },
   "調1F": {
    "winner_rank": 12,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 13,
+   "top1_name": "ラムジェット"
+  },
+  "休養間隔": {
+   "winner_rank": 6,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "メイショウズイウン"
+  },
+  "追切評価点": {
+   "winner_rank": 16,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "メイショウズイウン"
   }
  },
  "correction_delta": {
@@ -84,5 +125,135 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Sペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ジューンアヲニヨシ",
+   "layoff_days": 126,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "ゼットリアン",
+   "layoff_days": 55,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "メイショウズイウン",
+   "layoff_days": 28,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "ダイシンピスケス",
+   "layoff_days": 146,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "ハピ",
+   "layoff_days": 34,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "ギュルヴィ",
+   "layoff_days": 68,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ミッキークレスト",
+   "layoff_days": 34,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "ダブルジョーク",
+   "layoff_days": 167,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "ルシュヴァルドール",
+   "layoff_days": 161,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "サイモンザナドゥ",
+   "layoff_days": 55,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ヴァルツァーシャル",
+   "layoff_days": 49,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "マイノワール",
+   "layoff_days": 154,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "ラムジェット",
+   "layoff_days": 87,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "リアレスト",
+   "layoff_days": 98,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "カズタンジャー",
+   "layoff_days": 28,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "オニャンコポン",
+   "layoff_days": 41,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  }
  ]
 }

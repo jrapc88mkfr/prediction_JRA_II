@@ -24,74 +24,132 @@
    "label": "やや荒れる",
    "gap_ratio": 0.174
   },
+  "surface": "ダ",
   "friday_going": "良",
+  "weather_friday": "晴",
+  "candidate_assumed_going": "良",
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 12,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "シリウスコルト"
   },
   "補正後指数": {
    "winner_rank": 12,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ビービークローサー"
   },
   "激走指数": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "マイノワール"
   },
   "クラススコア": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ビービークローサー"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 12,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "class_score": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "model_prob": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "market_prob": {
    "winner_rank": 2,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "win_prob": {
    "winner_rank": 5,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "総合指数": {
    "winner_rank": 12,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ビービークローサー"
   },
   "前走": {
    "winner_rank": 11,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 2,
+   "top1_name": "バスタードサフラン"
   },
   "前々": {
    "winner_rank": 14,
    "field": 15,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "テスティモーネ"
   },
   "3走": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "シリウスコルト"
   },
   "調1F": {
    "winner_rank": 5,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "サイモンザナドゥ"
+  },
+  "休養間隔": {
+   "winner_rank": 6,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "シゲルショウグン"
+  },
+  "追切スコア": {
+   "winner_rank": 6,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "サイモンザナドゥ"
+  },
+  "追切評価点": {
+   "winner_rank": 6,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "サイモンザナドゥ"
   }
  },
  "correction_delta": {
@@ -109,5 +167,135 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "トリポリタニア",
+   "layoff_days": 77,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 2,
+   "name": "バスタードサフラン",
+   "layoff_days": 28,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 3,
+   "name": "パシアンジャン",
+   "layoff_days": 28,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 30
+  },
+  {
+   "no": 4,
+   "name": "ビービークローサー",
+   "layoff_days": 70,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 5,
+   "name": "ヴァルツァーシャル",
+   "layoff_days": 43,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 62
+  },
+  {
+   "no": 6,
+   "name": "シゲルショウグン",
+   "layoff_days": 14,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 7,
+   "name": "マイノワール",
+   "layoff_days": 43,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 8,
+   "name": "テスティモーネ",
+   "layoff_days": 111,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 22
+  },
+  {
+   "no": 9,
+   "name": "ラムジェット",
+   "layoff_days": 43,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 70
+  },
+  {
+   "no": 10,
+   "name": "ムルソー",
+   "layoff_days": 111,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  },
+  {
+   "no": 11,
+   "name": "ロードクロンヌ",
+   "layoff_days": 39,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 12,
+   "name": "サイモンザナドゥ",
+   "layoff_days": 43,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 90
+  },
+  {
+   "no": 13,
+   "name": "レヴォントゥレット",
+   "layoff_days": 14,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 80
+  },
+  {
+   "no": 14,
+   "name": "ルシュヴァルドール",
+   "layoff_days": 21,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 55
+  },
+  {
+   "no": 15,
+   "name": "ショウナンバンライ",
+   "layoff_days": 42,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 55
+  },
+  {
+   "no": 16,
+   "name": "シリウスコルト",
+   "layoff_days": 105,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  }
  ]
 }

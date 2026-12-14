@@ -1,0 +1,299 @@
+{
+ "race_file": "261213_中山_カペラステークス.json",
+ "race_name": "カペラステークス",
+ "date": "2026/12/13",
+ "course": "中山",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 10,
+   "name": "エコロレーヴ"
+  },
+  {
+   "no": 9,
+   "name": "マーゴットゲイン"
+  },
+  {
+   "no": 16,
+   "name": "ドンアミティエ"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Hペース",
+  "race_shape": {
+   "label": "やや堅い",
+   "gap_ratio": 0.216
+  },
+  "surface": "ダ",
+  "friday_going": "重",
+  "weather_friday": "曇",
+  "candidate_assumed_going": "重",
+  "candidate_going_source": "金曜馬場情報",
+  "sim_expected_win_time": 66.6
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 10,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "クラスペディア"
+  },
+  "補正後指数": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "クラスペディア"
+  },
+  "激走指数": {
+   "winner_rank": 12,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "マーゴットゲイン"
+  },
+  "クラススコア": {
+   "winner_rank": 3,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "ドラゴンウェルズ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "クラスペディア"
+  },
+  "class_score": {
+   "winner_rank": 3,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 3,
+   "top1_name": "ドラゴンウェルズ"
+  },
+  "model_prob": {
+   "winner_rank": 3,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 3,
+   "top1_name": "ドラゴンウェルズ"
+  },
+  "market_prob": {
+   "winner_rank": 3,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 3,
+   "top1_name": "ドラゴンウェルズ"
+  },
+  "win_prob": {
+   "winner_rank": 3,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 3,
+   "top1_name": "ドラゴンウェルズ"
+  },
+  "総合指数": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "クラスペディア"
+  },
+  "前走": {
+   "winner_rank": 1,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 10,
+   "top1_name": "エコロレーヴ"
+  },
+  "前々": {
+   "winner_rank": 13,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 15,
+   "top1_name": "モズナナスター"
+  },
+  "3走": {
+   "winner_rank": 13,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "クラスペディア"
+  },
+  "調1F": {
+   "winner_rank": 13,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 14,
+   "top1_name": "ベストグリーン"
+  },
+  "休養間隔": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "クラスペディア"
+  },
+  "追切スコア": {
+   "winner_rank": 16,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ブレーザー"
+  },
+  "追切評価点": {
+   "winner_rank": 15,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ブレーザー"
+  }
+ },
+ "correction_delta": {
+  "base_rank": 10,
+  "adjusted_rank": 8,
+  "direction": "up"
+ },
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ナムラフランク",
+   "layoff_days": 36,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 65
+  },
+  {
+   "no": 2,
+   "name": "サンライズアムール",
+   "layoff_days": 66,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 55
+  },
+  {
+   "no": 3,
+   "name": "ドラゴンウェルズ",
+   "layoff_days": 98,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 22
+  },
+  {
+   "no": 4,
+   "name": "クラスペディア",
+   "layoff_days": 14,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 5,
+   "name": "ガビーズシスター",
+   "layoff_days": 66,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 6,
+   "name": "ジョーローリット",
+   "layoff_days": 36,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 35
+  },
+  {
+   "no": 7,
+   "name": "ブレーザー",
+   "layoff_days": 21,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 85
+  },
+  {
+   "no": 8,
+   "name": "ヤマニンチェルキ",
+   "layoff_days": 66,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 30
+  },
+  {
+   "no": 9,
+   "name": "マーゴットゲイン",
+   "layoff_days": 21,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 10,
+   "name": "エコロレーヴ",
+   "layoff_days": 36,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 22
+  },
+  {
+   "no": 11,
+   "name": "インビンシブルパパ",
+   "layoff_days": 14,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 12,
+   "name": "クロジシジョー",
+   "layoff_days": 124,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 30
+  },
+  {
+   "no": 13,
+   "name": "モンドプリューム",
+   "layoff_days": 36,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 14,
+   "name": "ベストグリーン",
+   "layoff_days": 39,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 82
+  },
+  {
+   "no": 15,
+   "name": "モズナナスター",
+   "layoff_days": 14,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 16,
+   "name": "ドンアミティエ",
+   "layoff_days": 232,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 35
+  }
+ ],
+ "actual_race_packet": {
+  "lap_pace": "H（netkeiba判定）ラップ 11.7-10.6-10.8-11.4-11.9-12.5",
+  "passing_4c": "(11,*10)-(2,9)(6,16)(1,13)14(4,8)5(3,12)15   7",
+  "winner_last3f": 35.8,
+  "win_time": "1:08.9",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202606050411）から取得 2026-12-14（未取得：race_day_going）"
+ },
+ "mismatch_types": []
+}

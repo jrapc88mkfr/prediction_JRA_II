@@ -24,74 +24,125 @@
    "label": "やや荒れる",
    "gap_ratio": 0.119
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 7,
    "field": 11,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ブライトスクリプト"
   },
   "補正後指数": {
    "winner_rank": 4,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "セイウンマイラヴ"
   },
   "激走指数": {
    "winner_rank": 2,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "セイウンマイラヴ"
   },
   "クラススコア": {
    "winner_rank": 8,
    "field": 11,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ブライトスクリプト"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 5,
+   "field": 11,
+   "top4_cover_of_top3": 0,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "class_score": {
    "winner_rank": 8,
    "field": 11,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "model_prob": {
    "winner_rank": 8,
    "field": 11,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "market_prob": {
    "winner_rank": 3,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "win_prob": {
    "winner_rank": 4,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "総合指数": {
    "winner_rank": 4,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 2,
+   "top1_name": "セイウンマイラヴ"
   },
   "前走": {
    "winner_rank": 3,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
   },
   "前々": {
    "winner_rank": 2,
    "field": 7,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "ベニバナ"
   },
   "3走": {
    "winner_rank": 3,
    "field": 3,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 9,
+   "top1_name": "ベニバナ"
   },
   "調1F": {
    "winner_rank": null,
    "field": 9,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "イモージェン"
+  },
+  "休養間隔": {
+   "winner_rank": 3,
+   "field": 11,
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "ブライトスクリプト"
+  },
+  "追切評価点": {
+   "winner_rank": 10,
+   "field": 11,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "ビスケットサンド"
   }
  },
  "correction_delta": {
@@ -109,5 +160,95 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際S）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "レニュアージュ",
+   "layoff_days": 83,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "セイウンマイラヴ",
+   "layoff_days": 77,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "ビスケットサンド",
+   "layoff_days": 62,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "ニクスルーナ",
+   "layoff_days": 35,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "バタフライ",
+   "layoff_days": 39,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "イモージェン",
+   "layoff_days": 104,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "シャンデヴァーグ",
+   "layoff_days": 69,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "ブライトスクリプト",
+   "layoff_days": 27,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "ベニバナ",
+   "layoff_days": 28,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "フェリチタ",
+   "layoff_days": 104,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ツキミ",
+   "layoff_days": 70,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  }
  ]
 }

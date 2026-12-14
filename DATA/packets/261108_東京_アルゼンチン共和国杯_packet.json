@@ -24,74 +24,132 @@
    "label": "やや荒れる",
    "gap_ratio": 0.128
   },
-  "friday_going": "重",
+  "surface": "芝",
+  "friday_going": "良",
+  "weather_friday": "晴",
+  "candidate_assumed_going": "良",
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 10,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ファイアンクランツ"
   },
   "補正後指数": {
    "winner_rank": 10,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ファイアンクランツ"
   },
   "激走指数": {
    "winner_rank": 14,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ファイアンクランツ"
   },
   "クラススコア": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ミラージュナイト"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 10,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ミラージュナイト"
   },
   "class_score": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ミラージュナイト"
   },
   "model_prob": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ミラージュナイト"
   },
   "market_prob": {
    "winner_rank": 17,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 9,
+   "top1_name": "レッドバンデ"
   },
   "win_prob": {
    "winner_rank": 18,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ミラージュナイト"
   },
   "総合指数": {
    "winner_rank": 10,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ファイアンクランツ"
   },
   "前走": {
    "winner_rank": 8,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ファイアンクランツ"
   },
   "前々": {
    "winner_rank": 12,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 1,
+   "top1_name": "ジーティーダーリン"
   },
   "3走": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 5,
+   "top1_name": "ドゥラドーレス"
   },
   "調1F": {
    "winner_rank": 15,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 14,
+   "top1_name": "ミクニインスパイア"
+  },
+  "休養間隔": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "レッドバンデ"
+  },
+  "追切スコア": {
+   "winner_rank": 18,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 7,
+   "top1_name": "ファイアンクランツ"
+  },
+  "追切評価点": {
+   "winner_rank": 18,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ファイアンクランツ"
   }
  },
  "correction_delta": {
@@ -109,5 +167,151 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際S）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ジーティーダーリン",
+   "layoff_days": 57,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 2,
+   "name": "ビザンチンドリーム",
+   "layoff_days": 147,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 3,
+   "name": "マイネルエンペラー",
+   "layoff_days": 35,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 4,
+   "name": "ミラージュナイト",
+   "layoff_days": 105,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 5,
+   "name": "ドゥラドーレス",
+   "layoff_days": 176,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 62
+  },
+  {
+   "no": 6,
+   "name": "ファミリータイム",
+   "layoff_days": 35,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 7,
+   "name": "ファイアンクランツ",
+   "layoff_days": 161,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 85
+  },
+  {
+   "no": 8,
+   "name": "ジョイボーイ",
+   "layoff_days": 48,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  },
+  {
+   "no": 9,
+   "name": "レッドバンデ",
+   "layoff_days": 27,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  },
+  {
+   "no": 10,
+   "name": "ボーンディスウェイ",
+   "layoff_days": 27,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 11,
+   "name": "ウエストナウ",
+   "layoff_days": 35,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 12,
+   "name": "メイショウゲキリン",
+   "layoff_days": 49,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 13,
+   "name": "マイネルカンパーナ",
+   "layoff_days": 63,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  },
+  {
+   "no": 14,
+   "name": "ミクニインスパイア",
+   "layoff_days": 35,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 85
+  },
+  {
+   "no": 15,
+   "name": "ホーエリート",
+   "layoff_days": 189,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  },
+  {
+   "no": 16,
+   "name": "キングズパレス",
+   "layoff_days": 161,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 17,
+   "name": "キングスコール",
+   "layoff_days": 35,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  },
+  {
+   "no": 18,
+   "name": "ミステリーウェイ",
+   "layoff_days": 35,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  }
  ]
 }

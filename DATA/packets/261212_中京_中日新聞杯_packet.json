@@ -1,0 +1,315 @@
+{
+ "race_file": "261212_中京_中日新聞杯.json",
+ "race_name": "中日新聞杯",
+ "date": "2026/12/12",
+ "course": "中京",
+ "distance": "",
+ "result_top3": [
+  {
+   "no": 12,
+   "name": "ライヒスアドラー"
+  },
+  {
+   "no": 10,
+   "name": "キングズパレス"
+  },
+  {
+   "no": 1,
+   "name": "レディーヴァリュー"
+  }
+ ],
+ "prediction_assumptions": {
+  "pace": "Mペース",
+  "race_shape": {
+   "label": "荒れる",
+   "gap_ratio": 0.046
+  },
+  "surface": "芝",
+  "friday_going": "重",
+  "weather_friday": "晴",
+  "candidate_assumed_going": "重",
+  "candidate_going_source": "金曜馬場情報",
+  "sim_expected_win_time": 119.0
+ },
+ "component_scanout": {
+  "能力指数": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ジーティーアダマン"
+  },
+  "補正後指数": {
+   "winner_rank": 1,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ライヒスアドラー"
+  },
+  "激走指数": {
+   "winner_rank": 3,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ヴェローチェエラ"
+  },
+  "クラススコア": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "サヴォアフェール"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 3,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 5,
+   "top1_name": "アスクセクシーモア"
+  },
+  "class_score": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 17,
+   "top1_name": "サヴォアフェール"
+  },
+  "model_prob": {
+   "winner_rank": 4,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 17,
+   "top1_name": "サヴォアフェール"
+  },
+  "market_prob": {
+   "winner_rank": 2,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 7,
+   "top1_name": "サクラファレル"
+  },
+  "win_prob": {
+   "winner_rank": 2,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 17,
+   "top1_name": "サヴォアフェール"
+  },
+  "総合指数": {
+   "winner_rank": 1,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 12,
+   "top1_name": "ライヒスアドラー"
+  },
+  "前走": {
+   "winner_rank": 9,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "ジーティーアダマン"
+  },
+  "前々": {
+   "winner_rank": 1,
+   "field": 18,
+   "top4_cover_of_top3": 2,
+   "top1_no": 12,
+   "top1_name": "ライヒスアドラー"
+  },
+  "3走": {
+   "winner_rank": 15,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "グランディア"
+  },
+  "調1F": {
+   "winner_rank": 5,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "グランディア"
+  },
+  "休養間隔": {
+   "winner_rank": 13,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "バルナバ"
+  },
+  "追切スコア": {
+   "winner_rank": 7,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "グランディア"
+  },
+  "追切評価点": {
+   "winner_rank": 7,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 3,
+   "top1_name": "グランディア"
+  }
+ },
+ "correction_delta": {
+  "base_rank": 4,
+  "adjusted_rank": 1,
+  "direction": "up"
+ },
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "レディーヴァリュー",
+   "layoff_days": 49,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 22
+  },
+  {
+   "no": 2,
+   "name": "ミッキーゴールド",
+   "layoff_days": 61,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 35
+  },
+  {
+   "no": 3,
+   "name": "グランディア",
+   "layoff_days": 118,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  },
+  {
+   "no": 4,
+   "name": "バルナバ",
+   "layoff_days": 21,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 17
+  },
+  {
+   "no": 5,
+   "name": "アスクセクシーモア",
+   "layoff_days": 61,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  },
+  {
+   "no": 6,
+   "name": "ジーティーアダマン",
+   "layoff_days": 49,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 7,
+   "name": "サクラファレル",
+   "layoff_days": 41,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 8,
+   "name": "アラタマフェーヴル",
+   "layoff_days": 49,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 30
+  },
+  {
+   "no": 9,
+   "name": "キングスコール",
+   "layoff_days": 34,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 70
+  },
+  {
+   "no": 10,
+   "name": "キングズパレス",
+   "layoff_days": 34,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 11,
+   "name": "セキトバイースト",
+   "layoff_days": 27,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 77
+  },
+  {
+   "no": 12,
+   "name": "ライヒスアドラー",
+   "layoff_days": 69,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 13,
+   "name": "マテンロウレオ",
+   "layoff_days": 217,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 14,
+   "name": "ヴェローチェエラ",
+   "layoff_days": 468,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 15,
+   "name": "シャイニングソード",
+   "layoff_days": 216,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 42
+  },
+  {
+   "no": 16,
+   "name": "ナムラエイハブ",
+   "layoff_days": 49,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 65
+  },
+  {
+   "no": 17,
+   "name": "サヴォアフェール",
+   "layoff_days": 90,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 18,
+   "name": "レーゼドラマ",
+   "layoff_days": 27,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  }
+ ],
+ "actual_race_packet": {
+  "lap_pace": "M（netkeiba判定）ラップ 12.9-10.7-11.8-11.9-11.9-11.7-11.8-11.7-11.6-12.1",
+  "passing_4c": "8,18(6,16,12)14(5,7,11)(3,17)(1,2)(13,10,9)15-4",
+  "winner_last3f": 35.1,
+  "win_time": "1:58.1",
+  "race_day_going": null,
+  "note": "netkeiba結果ページ（race_id 202607040311）から取得 2026-12-14（未取得：race_day_going）"
+ },
+ "mismatch_types": []
+}

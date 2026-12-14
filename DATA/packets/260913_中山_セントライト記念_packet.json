@@ -24,49 +24,90 @@
    "label": "荒れる",
    "gap_ratio": 0.098
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "サノノグレーター"
   },
   "補正後指数": {
    "winner_rank": 9,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "サノノグレーター"
   },
   "激走指数": {
    "winner_rank": 11,
    "field": 16,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "サノノグレーター"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 10,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "サノノグレーター"
   },
   "総合指数": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "サノノグレーター"
   },
   "前走": {
    "winner_rank": 14,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "サノノグレーター"
   },
   "前々": {
    "winner_rank": 7,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 2,
+   "top1_name": "アウダーシア"
   },
   "3走": {
    "winner_rank": 5,
    "field": 16,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 5,
+   "top1_name": "アスクエジンバラ"
   },
   "調1F": {
    "winner_rank": 9,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 6,
+   "top1_name": "サヴォアフェール"
+  },
+  "休養間隔": {
+   "winner_rank": 9,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 11,
+   "top1_name": "ミリオンクラウン"
+  },
+  "追切評価点": {
+   "winner_rank": 4,
+   "field": 16,
+   "top4_cover_of_top3": 2,
+   "top1_no": 1,
+   "top1_name": "ウェイクフィールド"
   }
  },
  "correction_delta": {
@@ -84,5 +125,135 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際S）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ウェイクフィールド",
+   "layoff_days": 50,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "アウダーシア",
+   "layoff_days": 105,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "バドリナート",
+   "layoff_days": 77,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "リッツパーティー",
+   "layoff_days": 77,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "アスクエジンバラ",
+   "layoff_days": 105,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "サヴォアフェール",
+   "layoff_days": 49,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ジャスティンシカゴ",
+   "layoff_days": 91,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "ゴーイントゥスカイ",
+   "layoff_days": 105,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "サノノグレーター",
+   "layoff_days": 77,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "バステール",
+   "layoff_days": 105,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ミリオンクラウン",
+   "layoff_days": 21,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "ラージアンサンブル",
+   "layoff_days": 147,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "フウセン",
+   "layoff_days": 57,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "ティラーノ",
+   "layoff_days": 43,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "エリプティクカーブ",
+   "layoff_days": 99,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "ラディアントスター",
+   "layoff_days": 127,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  }
  ]
 }

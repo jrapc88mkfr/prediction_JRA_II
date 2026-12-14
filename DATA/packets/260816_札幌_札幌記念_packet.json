@@ -21,49 +21,90 @@
  "prediction_assumptions": {
   "pace": "Mペース",
   "race_shape": null,
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 13,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "マジックサンズ"
   },
   "補正後指数": {
    "winner_rank": 14,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "マジックサンズ"
   },
   "激走指数": {
    "winner_rank": 5,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "アドマイヤテラ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 14,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "マジックサンズ"
   },
   "総合指数": {
    "winner_rank": 13,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "マジックサンズ"
   },
   "前走": {
    "winner_rank": 16,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "マジックサンズ"
   },
   "前々": {
    "winner_rank": 3,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "アドマイヤテラ"
   },
   "3走": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 14,
+   "top1_name": "レディネス"
   },
   "調1F": {
    "winner_rank": 8,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 13,
+   "top1_name": "グランディア"
+  },
+  "休養間隔": {
+   "winner_rank": 9,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "ゼンダンハヤブサ"
+  },
+  "追切評価点": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ショウヘイ"
   }
  },
  "correction_delta": {
@@ -79,5 +120,135 @@
   "race_day_going": null,
   "note": "netkeiba結果ページ（race_id 202601010811）から取得 2026-12-08（未取得：race_day_going）"
  },
- "mismatch_types": []
+ "mismatch_types": [],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "オニャンコポン",
+   "layoff_days": 35,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "イガッチ",
+   "layoff_days": 29,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "ピンクジン",
+   "layoff_days": 36,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "マジックサンズ",
+   "layoff_days": 49,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "エコロヴァルツ",
+   "layoff_days": 133,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "ローシャムパーク",
+   "layoff_days": 84,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ショウヘイ",
+   "layoff_days": 133,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "サクラファレル",
+   "layoff_days": 99,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "マイネルモーント",
+   "layoff_days": 35,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "アドマイヤテラ",
+   "layoff_days": 105,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "アラタ",
+   "layoff_days": 49,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "ゼンダンハヤブサ",
+   "layoff_days": 28,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "グランディア",
+   "layoff_days": 92,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "レディネス",
+   "layoff_days": 35,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "シェイクユアハート",
+   "layoff_days": 63,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "ホウオウビスケッツ",
+   "layoff_days": 130,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  }
+ ]
 }

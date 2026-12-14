@@ -24,49 +24,90 @@
    "label": "やや荒れる",
    "gap_ratio": 0.167
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 10,
    "field": 13,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "パンジャ"
   },
   "補正後指数": {
    "winner_rank": 10,
    "field": 13,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "パンジャ"
   },
   "激走指数": {
    "winner_rank": 11,
    "field": 13,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "パンジャ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 10,
+   "field": 13,
+   "top4_cover_of_top3": 2,
+   "top1_no": 6,
+   "top1_name": "パンジャ"
   },
   "総合指数": {
    "winner_rank": 10,
    "field": 13,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 6,
+   "top1_name": "パンジャ"
   },
   "前走": {
    "winner_rank": 11,
    "field": 13,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 6,
+   "top1_name": "パンジャ"
   },
   "前々": {
    "winner_rank": 10,
    "field": 13,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "ヴーレヴー"
   },
   "3走": {
    "winner_rank": 8,
    "field": 13,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "レガレイラ"
   },
   "調1F": {
    "winner_rank": 10,
    "field": 13,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "コスモキュランダ"
+  },
+  "休養間隔": {
+   "winner_rank": 1,
+   "field": 13,
+   "top4_cover_of_top3": 3,
+   "top1_no": 8,
+   "top1_name": "メイショウゲキリン"
+  },
+  "追切評価点": {
+   "winner_rank": 12,
+   "field": 13,
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "コスモキュランダ"
   }
  },
  "correction_delta": {
@@ -84,5 +125,111 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "キャントウェイト",
+   "layoff_days": 29,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "ワイドエンペラー",
+   "layoff_days": 133,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "リビアングラス",
+   "layoff_days": 161,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "ヴーレヴー",
+   "layoff_days": 49,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "アスクドゥポルテ",
+   "layoff_days": 161,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "パンジャ",
+   "layoff_days": 154,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "レガレイラ",
+   "layoff_days": 98,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "メイショウゲキリン",
+   "layoff_days": 28,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "コスモキュランダ",
+   "layoff_days": 98,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "コスモブッドレア",
+   "layoff_days": 43,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "セイウンプラチナ",
+   "layoff_days": 575,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "エセルフリーダ",
+   "layoff_days": 197,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "ジューンテイク",
+   "layoff_days": 98,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  }
  ]
 }

@@ -24,69 +24,118 @@
    "label": "やや荒れる",
    "gap_ratio": 0.115
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 8,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ダノンヒストリー"
   },
   "補正後指数": {
    "winner_rank": 6,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ロブチェン"
   },
   "激走指数": {
    "winner_rank": 6,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "アウダーシア"
   },
   "クラススコア": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "ロブチェン"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 6,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ダノンヒストリー"
   },
   "class_score": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
   },
   "model_prob": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
   },
   "market_prob": {
    "winner_rank": 3,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
   },
   "win_prob": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
   },
   "総合指数": {
    "winner_rank": 6,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
   },
   "前走": {
    "winner_rank": 12,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ダノンヒストリー"
   },
   "前々": {
    "winner_rank": 5,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 12,
+   "top1_name": "サノノグレーター"
   },
   "3走": {
    "winner_rank": 7,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 8,
+   "top1_name": "ロブチェン"
+  },
+  "休養間隔": {
+   "winner_rank": 13,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "ショウナンガルフ"
+  },
+  "追切評価点": {
+   "winner_rank": 9,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 1,
+   "top1_name": "エムズビギン"
   }
  },
  "correction_delta": {
@@ -102,5 +151,151 @@
   "race_day_going": null,
   "note": "netkeiba結果ページ（race_id 202608040911）から取得 2026-12-08（未取得：race_day_going）"
  },
- "mismatch_types": []
+ "mismatch_types": [],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "エムズビギン",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "コンジェスタス",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "アウダーシア",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "ショウナンガルフ",
+   "layoff_days": 28,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "ジャスティンシカゴ",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "バステール",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ラージアンサンブル",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "ロブチェン",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "ゴーイントゥスカイ",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "ダノンヒストリー",
+   "layoff_days": 70,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "アスクエジンバラ",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "サノノグレーター",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "キンググローリー",
+   "layoff_days": 36,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "マジョレルブルー",
+   "layoff_days": 42,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "シートゥサミット",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "ショウナンハヤナミ",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 17,
+   "name": "チャリングクロス",
+   "layoff_days": 56,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 18,
+   "name": "ナリタエスペランサ",
+   "layoff_days": 34,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  }
+ ]
 }

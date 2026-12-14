@@ -24,49 +24,90 @@
    "label": "やや荒れる",
    "gap_ratio": 0.147
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 5,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ダノンシーマ"
   },
   "補正後指数": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "ダノンシーマ"
   },
   "激走指数": {
    "winner_rank": 6,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "アクアヴァーナル"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 5,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 18,
+   "top1_name": "ダノンシーマ"
   },
   "総合指数": {
    "winner_rank": 4,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 18,
+   "top1_name": "ダノンシーマ"
   },
   "前走": {
    "winner_rank": 3,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 16,
+   "top1_name": "ショウナンラプンタ"
   },
   "前々": {
    "winner_rank": null,
    "field": 17,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 6,
+   "top1_name": "アクアヴァーナル"
   },
   "3走": {
    "winner_rank": 8,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 18,
+   "top1_name": "ダノンシーマ"
   },
   "調1F": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "ウエストナウ"
+  },
+  "休養間隔": {
+   "winner_rank": 8,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "リビアングラス"
+  },
+  "追切評価点": {
+   "winner_rank": 8,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 1,
+   "top1_name": "ウエストナウ"
   }
  },
  "correction_delta": {
@@ -82,5 +123,151 @@
   "race_day_going": null,
   "note": "netkeiba結果ページ（race_id 202608040211）から取得 2026-12-08（未取得：race_day_going）"
  },
- "mismatch_types": []
+ "mismatch_types": [],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ウエストナウ",
+   "layoff_days": 77,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "ヴェルテンベルク",
+   "layoff_days": 71,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "ディープモンスター",
+   "layoff_days": 133,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "ヘデントール",
+   "layoff_days": 154,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "ヴェルミセル",
+   "layoff_days": 126,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "アクアヴァーナル",
+   "layoff_days": 154,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "リビアングラス",
+   "layoff_days": 14,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "ミクニインスパイア",
+   "layoff_days": 112,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "ミステリーウェイ",
+   "layoff_days": 112,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "マイネルエンペラー",
+   "layoff_days": 112,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ファミリータイム",
+   "layoff_days": 112,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "エコロディノス",
+   "layoff_days": 98,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "サフィラ",
+   "layoff_days": 77,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "サヴォーナ",
+   "layoff_days": 35,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "メイショウブレゲ",
+   "layoff_days": 35,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "ショウナンラプンタ",
+   "layoff_days": 364,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 17,
+   "name": "キングスコール",
+   "layoff_days": 126,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 18,
+   "name": "ダノンシーマ",
+   "layoff_days": 35,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  }
+ ]
 }

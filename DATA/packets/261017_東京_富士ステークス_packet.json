@@ -24,49 +24,90 @@
    "label": "やや荒れる",
    "gap_ratio": 0.1
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "キープカルム"
   },
   "補正後指数": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "アンパドゥ"
   },
   "激走指数": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "アンパドゥ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 14,
+   "field": 14,
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "アンパドゥ"
   },
   "総合指数": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "アンパドゥ"
   },
   "前走": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "アンパドゥ"
   },
   "前々": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "トロヴァトーレ"
   },
   "3走": {
    "winner_rank": 14,
    "field": 14,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "デビットバローズ"
   },
   "調1F": {
    "winner_rank": 7,
    "field": 14,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "デビットバローズ"
+  },
+  "休養間隔": {
+   "winner_rank": 9,
+   "field": 14,
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "ファンダム"
+  },
+  "追切評価点": {
+   "winner_rank": 9,
+   "field": 14,
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "トロヴァトーレ"
   }
  },
  "correction_delta": {
@@ -84,5 +125,119 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Mペース→実際H）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ファンダム",
+   "layoff_days": 42,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "ミトノオルフェ",
+   "layoff_days": 195,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "シンフォーエバー",
+   "layoff_days": 118,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "トロヴァトーレ",
+   "layoff_days": 132,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "アドマイヤズーム",
+   "layoff_days": 174,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "デビットバローズ",
+   "layoff_days": 111,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ウォーターリヒト",
+   "layoff_days": 132,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "マジックサンズ",
+   "layoff_days": 62,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "キープカルム",
+   "layoff_days": 62,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "アンパドゥ",
+   "layoff_days": 83,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ファーヴェント",
+   "layoff_days": 83,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "エンペラーズソード",
+   "layoff_days": 196,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "シュガークン",
+   "layoff_days": 125,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "エコロアルバ",
+   "layoff_days": 118,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  }
  ]
 }

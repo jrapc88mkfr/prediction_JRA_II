@@ -24,49 +24,90 @@
    "label": "やや荒れる",
    "gap_ratio": 0.109
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 9,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "マイネルチケット"
   },
   "補正後指数": {
    "winner_rank": 7,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "マイネルチケット"
   },
   "激走指数": {
    "winner_rank": 12,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ミニトランザット"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 5,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "マイネルチケット"
   },
   "総合指数": {
    "winner_rank": 7,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 12,
+   "top1_name": "マイネルチケット"
   },
   "前走": {
    "winner_rank": 8,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 13,
+   "top1_name": "ミニトランザット"
   },
   "前々": {
    "winner_rank": 13,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 12,
+   "top1_name": "マイネルチケット"
   },
   "3走": {
    "winner_rank": 2,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "アイサンサン"
   },
   "調1F": {
    "winner_rank": 17,
    "field": 18,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "ジョイフルニュース"
+  },
+  "休養間隔": {
+   "winner_rank": 2,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "アイサンサン"
+  },
+  "追切評価点": {
+   "winner_rank": 17,
+   "field": 18,
+   "top4_cover_of_top3": 2,
+   "top1_no": 2,
+   "top1_name": "ウインマーベル"
   }
  },
  "correction_delta": {
@@ -84,5 +125,151 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "アイサンサン",
+   "layoff_days": 15,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "ウインマーベル",
+   "layoff_days": 323,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "エリカエクスプレス",
+   "layoff_days": 71,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "オフトレイル",
+   "layoff_days": 127,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "サンダーストラック",
+   "layoff_days": 78,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "ジョイフルニュース",
+   "layoff_days": 176,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "ショウナンザナドゥ",
+   "layoff_days": 51,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "スズハローム",
+   "layoff_days": 127,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "ダイヤモンドノット",
+   "layoff_days": 36,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "ネオトキオ",
+   "layoff_days": 84,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ビッグシーザー",
+   "layoff_days": 36,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 12,
+   "name": "マイネルチケット",
+   "layoff_days": 120,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": null
+  },
+  {
+   "no": 13,
+   "name": "ミニトランザット",
+   "layoff_days": 57,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 14,
+   "name": "ララマセラシオン",
+   "layoff_days": 51,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 15,
+   "name": "ランフォーヴァウ",
+   "layoff_days": 51,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 16,
+   "name": "レイベリング",
+   "layoff_days": 134,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 17,
+   "name": "レザベーション",
+   "layoff_days": 37,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 18,
+   "name": "ワイドラトゥール",
+   "layoff_days": 148,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  }
  ]
 }

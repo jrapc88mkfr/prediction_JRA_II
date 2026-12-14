@@ -24,74 +24,132 @@
    "label": "やや堅い",
    "gap_ratio": 0.247
   },
+  "surface": "ダ",
   "friday_going": "稍重",
+  "weather_friday": "晴",
+  "candidate_assumed_going": "良",
+  "candidate_going_source": null,
   "sim_expected_win_time": 115.0
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 12,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ルヴァレドクール"
   },
   "補正後指数": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": null,
+   "top1_name": "ルヴァレドクール"
   },
   "激走指数": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ヴァルツァーシャル"
   },
   "クラススコア": {
    "winner_rank": 1,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ミッキーファイト"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 9,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 15,
+   "top1_name": "ルヴァレドクール"
   },
   "class_score": {
    "winner_rank": 1,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 11,
+   "top1_name": "ミッキーファイト"
   },
   "model_prob": {
    "winner_rank": 1,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 11,
+   "top1_name": "ミッキーファイト"
   },
   "market_prob": {
    "winner_rank": 1,
    "field": 16,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 11,
+   "top1_name": "ミッキーファイト"
   },
   "win_prob": {
    "winner_rank": 1,
    "field": 16,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 11,
+   "top1_name": "ミッキーファイト"
   },
   "総合指数": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 15,
+   "top1_name": "ルヴァレドクール"
   },
   "前走": {
    "winner_rank": 9,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 15,
+   "top1_name": "ルヴァレドクール"
   },
   "前々": {
    "winner_rank": 9,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "パイロマンサー"
   },
   "3走": {
    "winner_rank": 10,
    "field": 16,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 2,
+   "top1_name": "ドンインザムード"
   },
   "調1F": {
    "winner_rank": 3,
    "field": 16,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ロードクロンヌ"
+  },
+  "休養間隔": {
+   "winner_rank": 16,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 2,
+   "top1_name": "ドンインザムード"
+  },
+  "追切スコア": {
+   "winner_rank": 8,
+   "field": 16,
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "ロードクロンヌ"
+  },
+  "追切評価点": {
+   "winner_rank": 6,
+   "field": 16,
+   "top4_cover_of_top3": 0,
+   "top1_no": 6,
+   "top1_name": "カズタンジャー"
   }
  },
  "correction_delta": {
@@ -110,5 +168,135 @@
  "mismatch_types": [
   "ペース読み違い（想定Hペース→実際M）",
   "時計のズレ（シミュ想定115.0秒→実際110.0秒）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ヴァルツァーシャル",
+   "layoff_days": 28,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 62
+  },
+  {
+   "no": 2,
+   "name": "ドンインザムード",
+   "layoff_days": 22,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 3,
+   "name": "テンカジョウ",
+   "layoff_days": 33,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 65
+  },
+  {
+   "no": 4,
+   "name": "パイロマンサー",
+   "layoff_days": 60,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 5,
+   "name": "シルバーレシオ",
+   "layoff_days": 60,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 6,
+   "name": "カズタンジャー",
+   "layoff_days": 49,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 80
+  },
+  {
+   "no": 7,
+   "name": "ラムジェット",
+   "layoff_days": 28,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 80
+  },
+  {
+   "no": 8,
+   "name": "ペリエール",
+   "layoff_days": 55,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 57
+  },
+  {
+   "no": 9,
+   "name": "バトルクライ",
+   "layoff_days": 22,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 10,
+   "name": "ロードクロンヌ",
+   "layoff_days": 28,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 85
+  },
+  {
+   "no": 11,
+   "name": "ミッキーファイト",
+   "layoff_days": 67,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 12,
+   "name": "ウィルソンテソーロ",
+   "layoff_days": 33,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  },
+  {
+   "no": 13,
+   "name": "ダブルハートボンド",
+   "layoff_days": 61,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 14,
+   "name": "ハピ",
+   "layoff_days": 49,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 15,
+   "name": "ルヴァレドクール",
+   "layoff_days": 22,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 70
+  },
+  {
+   "no": 16,
+   "name": "ムルソー",
+   "layoff_days": 28,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 75
+  }
  ]
 }

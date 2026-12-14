@@ -24,74 +24,132 @@
    "label": "やや堅い",
    "gap_ratio": 0.216
   },
+  "surface": "芝",
   "friday_going": "良",
+  "weather_friday": "晴",
+  "candidate_assumed_going": "良",
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 16,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ダノンデサイル"
   },
   "補正後指数": {
    "winner_rank": 15,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ダノンデサイル"
   },
   "激走指数": {
    "winner_rank": 6,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "テアオ"
   },
   "クラススコア": {
    "winner_rank": 3,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "テアオ"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 16,
+   "field": 18,
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "ダノンデサイル"
   },
   "class_score": {
    "winner_rank": 3,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 12,
+   "top1_name": "テアオ"
   },
   "model_prob": {
    "winner_rank": 3,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 12,
+   "top1_name": "テアオ"
   },
   "market_prob": {
    "winner_rank": 1,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 8,
+   "top1_name": "オンブズマン"
   },
   "win_prob": {
    "winner_rank": 2,
    "field": 18,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 12,
+   "top1_name": "テアオ"
   },
   "総合指数": {
    "winner_rank": 15,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "ダノンデサイル"
   },
   "前走": {
    "winner_rank": 11,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 16,
+   "top1_name": "ダノンデサイル"
   },
   "前々": {
    "winner_rank": 13,
    "field": 17,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 5,
+   "top1_name": "シェイクユアハート"
   },
   "3走": {
    "winner_rank": 11,
    "field": 18,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 3,
+   "top1_name": "メイショウタバル"
   },
   "調1F": {
    "winner_rank": 16,
    "field": 17,
-   "top4_cover_of_top3": 0
+   "top4_cover_of_top3": 0,
+   "top1_no": 4,
+   "top1_name": "クロワデュノール"
+  },
+  "休養間隔": {
+   "winner_rank": 9,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 7,
+   "top1_name": "ファイアンクランツ"
+  },
+  "追切スコア": {
+   "winner_rank": 14,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 5,
+   "top1_name": "シェイクユアハート"
+  },
+  "追切評価点": {
+   "winner_rank": 14,
+   "field": 18,
+   "top4_cover_of_top3": 0,
+   "top1_no": 5,
+   "top1_name": "シェイクユアハート"
   }
  },
  "correction_delta": {
@@ -109,5 +167,151 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Sペース→実際M）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ヘデントール",
+   "layoff_days": 56,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 2,
+   "name": "コスモキュランダ",
+   "layoff_days": 28,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 3,
+   "name": "メイショウタバル",
+   "layoff_days": 56,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 4,
+   "name": "クロワデュノール",
+   "layoff_days": 28,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 70
+  },
+  {
+   "no": 5,
+   "name": "シェイクユアハート",
+   "layoff_days": 28,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": 80
+  },
+  {
+   "no": 6,
+   "name": "マスカレードボール",
+   "layoff_days": 28,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 60
+  },
+  {
+   "no": 7,
+   "name": "ファイアンクランツ",
+   "layoff_days": 21,
+   "workout_grade": "B",
+   "workout_grade_point": 2,
+   "workout_score": 57
+  },
+  {
+   "no": 8,
+   "name": "オンブズマン",
+   "layoff_days": 43,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 7
+  },
+  {
+   "no": 9,
+   "name": "カランダガン",
+   "layoff_days": 43,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 7
+  },
+  {
+   "no": 10,
+   "name": "ミニーホーク",
+   "layoff_days": 43,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 7
+  },
+  {
+   "no": 11,
+   "name": "ヴェルテンベルク",
+   "layoff_days": 56,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 35
+  },
+  {
+   "no": 12,
+   "name": "テアオ",
+   "layoff_days": 217,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 47
+  },
+  {
+   "no": 13,
+   "name": "アーバンシック",
+   "layoff_days": 91,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 14,
+   "name": "タガノデュード",
+   "layoff_days": 28,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 15,
+   "name": "エキサイトバイオ",
+   "layoff_days": 336,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": 35
+  },
+  {
+   "no": 16,
+   "name": "ダノンデサイル",
+   "layoff_days": 28,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": 67
+  },
+  {
+   "no": 17,
+   "name": "ゴリアット",
+   "layoff_days": 63,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 7
+  },
+  {
+   "no": 18,
+   "name": "エシカルダイヤモンド",
+   "layoff_days": 28,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": 0
+  }
  ]
 }

@@ -24,49 +24,90 @@
    "label": "やや荒れる",
    "gap_ratio": 0.196
   },
+  "surface": null,
   "friday_going": null,
+  "weather_friday": null,
+  "candidate_assumed_going": null,
+  "candidate_going_source": null,
   "sim_expected_win_time": null
  },
  "component_scanout": {
   "能力指数": {
    "winner_rank": 1,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ロブチェン"
   },
   "補正後指数": {
    "winner_rank": 1,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": null,
+   "top1_name": "ロブチェン"
   },
   "激走指数": {
    "winner_rank": 1,
    "field": 11,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": null,
+   "top1_name": "ロブチェン"
+  },
+  "補正後指数（激走なし）": {
+   "winner_rank": 1,
+   "field": 11,
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "ロブチェン"
   },
   "総合指数": {
    "winner_rank": 1,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "ロブチェン"
   },
   "前走": {
    "winner_rank": 2,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 2,
+   "top1_name": "エイシンインアウト"
   },
   "前々": {
    "winner_rank": 1,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 1,
+   "top1_name": "ロブチェン"
   },
   "3走": {
    "winner_rank": 2,
    "field": 10,
-   "top4_cover_of_top3": 2
+   "top4_cover_of_top3": 2,
+   "top1_no": 4,
+   "top1_name": "アルトラムス"
   },
   "調1F": {
    "winner_rank": 6,
    "field": 11,
-   "top4_cover_of_top3": 1
+   "top4_cover_of_top3": 1,
+   "top1_no": 9,
+   "top1_name": "グリーンエナジー"
+  },
+  "休養間隔": {
+   "winner_rank": 6,
+   "field": 11,
+   "top4_cover_of_top3": 1,
+   "top1_no": 10,
+   "top1_name": "カフジエメンタール"
+  },
+  "追切評価点": {
+   "winner_rank": 5,
+   "field": 11,
+   "top4_cover_of_top3": 1,
+   "top1_no": 4,
+   "top1_name": "アルトラムス"
   }
  },
  "correction_delta": {
@@ -84,5 +125,95 @@
  },
  "mismatch_types": [
   "ペース読み違い（想定Mペース→実際S）"
+ ],
+ "horse_elements": [
+  {
+   "no": 1,
+   "name": "ロブチェン",
+   "layoff_days": 113,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 2,
+   "name": "エイシンインアウト",
+   "layoff_days": 29,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 3,
+   "name": "ゴーラッキー",
+   "layoff_days": 106,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  },
+  {
+   "no": 4,
+   "name": "アルトラムス",
+   "layoff_days": 113,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 5,
+   "name": "カムアップローゼス",
+   "layoff_days": 85,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 6,
+   "name": "エムズビギン",
+   "layoff_days": 113,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 7,
+   "name": "コンジェスタス",
+   "layoff_days": 113,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 8,
+   "name": "シートゥサミット",
+   "layoff_days": 93,
+   "workout_grade": "D",
+   "workout_grade_point": 0,
+   "workout_score": null
+  },
+  {
+   "no": 9,
+   "name": "グリーンエナジー",
+   "layoff_days": 113,
+   "workout_grade": "S",
+   "workout_grade_point": 4,
+   "workout_score": null
+  },
+  {
+   "no": 10,
+   "name": "カフジエメンタール",
+   "layoff_days": 22,
+   "workout_grade": "C",
+   "workout_grade_point": 1,
+   "workout_score": null
+  },
+  {
+   "no": 11,
+   "name": "ショウナンハヤナミ",
+   "layoff_days": 240,
+   "workout_grade": "A",
+   "workout_grade_point": 3,
+   "workout_score": null
+  }
  ]
 }
