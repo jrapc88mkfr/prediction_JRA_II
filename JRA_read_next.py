@@ -1363,6 +1363,69 @@ def parse_start_features(labeled_texts: list, current_jockey: str = "") -> dict:
 
 
 # ============================================================
+# 人気凡走記録（2026-12-15追加、記録専用）
+# 目的: 「前走・前々走で人気だったのに凡走した馬は次走巻き返すか」を
+# 蓄積で判定するための記録。2026-12-15検証（平地38レース578頭）では
+# 前走人気凡走34頭の複勝11.8% vs 対照26.9%で巻き返しは支持されず、
+# しくじり補正への加算は逆向きの危険があるため、計算・予想・補正には
+# 一切入れない。パケット方式の順序（記録→scan-out検証→Fail箇所のみ
+# 修正）に従い、再評価は人気凡走の累計100頭程度を目安とする。
+#
+# 定義（事前登録、検証レポートと同一）:
+#   人気凡走 = 人気<=3 かつ 乖離(着順-人気)>=4 かつ 着順>=6
+#   生値（人気・着順・頭数・乖離）も残し、閾値は後から変えられるようにする。
+# 取得条件: 過去走テキストから着順・人気・頭数の3点が読めること。
+#   海外遠征（頭数なし）・取消・除外・中止・空欄は取得不可として
+#   全項目 None（JSONでは null）で明示し、推測で埋めない。
+#   ※頭数を条件に含めるのは2026-12-15検証の取得数（前走575頭・
+#     前々走546頭）と定義を一致させるため。
+# ============================================================
+_POP_FINISH_RE = re.compile(r"\d{2}\.\d{2}\.\d{2}\s+(\d{1,2})\s")
+_POP_POPULARITY_RE = re.compile(r"(\d+)人")
+_POP_FIELD_RE = re.compile(r"(\d+)ト\s*\d+ワク")
+
+
+def parse_popularity_features(labeled_texts: list) -> dict:
+    """過去走テキストから人気凡走の記録専用項目を作る純粋関数。
+
+    labeled_texts: [("前走", text), ("前々走", text)]（新しい順）。
+    返り値のキーは「前走人気」「前走着順」「前走頭数」「前走人気乖離」
+    「前走人気凡走」（前々走も同様）と「人気凡走あり」。
+    取得不可の走は全項目 None。「人気凡走あり」はどちらか True なら
+    True、両方 False なら False、それ以外（片方取得不可で他方 False）
+    は None。
+    """
+    out = {}
+    flags = []
+    for label, text in labeled_texts:
+        text = text or ""
+        m_fin = _POP_FINISH_RE.search(text)
+        m_pop = _POP_POPULARITY_RE.search(text)
+        m_fld = _POP_FIELD_RE.search(text)
+        if m_fin and m_pop and m_fld:
+            finish = int(m_fin.group(1))
+            popularity = int(m_pop.group(1))
+            field = int(m_fld.group(1))
+            gap = finish - popularity
+            flop = (popularity <= 3 and gap >= 4 and finish >= 6)
+        else:
+            finish = popularity = field = gap = flop = None
+        out[f"{label}人気"] = popularity
+        out[f"{label}着順"] = finish
+        out[f"{label}頭数"] = field
+        out[f"{label}人気乖離"] = gap
+        out[f"{label}人気凡走"] = flop
+        flags.append(flop)
+    if any(f is True for f in flags):
+        out["人気凡走あり"] = True
+    elif flags and all(f is False for f in flags):
+        out["人気凡走あり"] = False
+    else:
+        out["人気凡走あり"] = None
+    return out
+
+
+# ============================================================
 # v5 candidate 追加：候補ランキング（公式予想には一切影響しない）
 #
 # 公式の prediction / betting_formation / recommendation は v4r のまま。
@@ -1880,6 +1943,10 @@ def build_json(race_name: str, horses: list[dict],
              ("3走前", _raw.get("3走前", "")),
              ("4走前", _raw.get("4走前_記録専用", ""))],
             current_jockey=r["騎手"])
+        # 人気凡走記録（2026-12-15追加、記録専用。計算には使わない）
+        _pop_feat = parse_popularity_features(
+            [("前走", _raw.get("前走", "")),
+             ("前々走", _raw.get("前々走", ""))])
         horse_data.append({
             "馬番"      : r["馬番"],
             "馬名"      : r["馬名"],
@@ -1893,6 +1960,7 @@ def build_json(race_name: str, horses: list[dict],
             "逃げ馬頭数": _style_counts.get("逃", 0),
             **_feat,
             **_start_feat,
+            **_pop_feat,
         })
 
     # コース情報（JRA公式・馬場情報）— 公式予想には使わない。
