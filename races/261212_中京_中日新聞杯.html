@@ -874,10 +874,87 @@
     <section class="result-panel">
       <p class="rp-title">レース結果</p>
       
-        <p class="result-pending">未確定（レース前、または結果データ未取得）</p>
+        <div class="rp-top3">
+          
+          <div class="rp-rank">
+            <span class="rp-label">1着</span>
+            <span class="rp-name">12 ライヒスアドラー</span>
+          </div>
+          
+          <div class="rp-rank">
+            <span class="rp-label">2着</span>
+            <span class="rp-name">10 キングズパレス</span>
+          </div>
+          
+          <div class="rp-rank">
+            <span class="rp-label">3着</span>
+            <span class="rp-name">1 レディーヴァリュー</span>
+          </div>
+          
+        </div>
+        <div class="rp-payout">
+          
+          <div><span class="p-label">単勝</span><span class="p-value">12　420円</span></div>
+          
+          
+          <div><span class="p-label">複勝</span><span class="p-value">12　200円 / 10　1,520円 / 1　1,180円</span></div>
+          
+          <div><span class="p-label">馬連</span><span class="p-value">10-12　24,430円</span></div>
+          <div><span class="p-label">3連複</span><span class="p-value">1-10-12　234,860円</span></div>
+        </div>
       
     </section>
 
+    
+    <section class="review-panel">
+      <p class="pace-title">レース後検証</p>
+      <table class="ci-table review-table">
+        <tr><th>項目</th><th>想定</th><th>実際</th><th>判定</th></tr>
+        
+        <tr>
+          <td style="text-align:left">ペース</td>
+          <td>Mペース</td>
+          <td>Mペース</td>
+          <td>一致</td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">勝ち時計</td>
+          <td>1:59.0</td>
+          <td>1:58.1</td>
+          <td></td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">1000m通過</td>
+          <td>59.1</td>
+          <td>59.2</td>
+          <td></td>
+        </tr>
+        
+        <tr>
+          <td style="text-align:left">勝ち馬の上がり3F</td>
+          <td>34.1</td>
+          <td>35.1</td>
+          <td></td>
+        </tr>
+        
+      </table>
+      
+      <p class="review-line"><b>4コーナー通過順</b>　8,18(6,16,12)14(5,7,11)(3,17)(1,2)(13,10,9)15-4</p>
+      
+      <p class="review-line"><b>ズレの型</b>　なし</p>
+      <p class="review-comment">ペース想定はMペースで実際もMペース、想定通りでした。勝ち時計は想定1:59.0に対し実際1:58.1でした。前提のズレは検出されませんでした。</p>
+      <p class="ci-note">パケット（DATA/packets）の記録とシミュレーション代表試行の想定値を、レース後に自動で突き合わせたものです。</p>
+    </section>
+    <style>
+      .review-panel { margin: 18px 0; }
+      .review-table { margin: 8px 0 10px; }
+      .review-table td { color: var(--c7-white); }
+      .review-line { color: var(--c7-white); font-size: 0.9rem; line-height: 1.7; margin: 4px 0; word-break: break-all; }
+      .review-line b { color: var(--c10-yellow); font-weight: normal; }
+      .review-comment { color: var(--c7-white); font-size: 0.95rem; line-height: 1.8; margin: 10px 0 6px; }
+    </style>
     
 
     <p class="footer-help">馬名タップ：詳細　/　右上ボタン：並び替え</p>
