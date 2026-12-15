@@ -327,6 +327,11 @@ def get_entry_table(race_id: str, date: str, no: str, id_: str) -> list[dict]:
         prev1 = td_text(prev_tds[0]) if len(prev_tds) > 0 else ""
         prev2 = td_text(prev_tds[1]) if len(prev_tds) > 1 else ""
         prev3 = td_text(prev_tds[2]) if len(prev_tds) > 2 else ""
+        # 4走前はスタート〜1C記録専用（2026-12-15追加）。予想・候補・simの
+        # 入力には入れないため、rawdata でも「4走前」キーにはしない
+        # （parse_past_race_features / simulation._PAST_KEYS が「4走前」を
+        # 読むため、そのキーで保存すると脚質前方率・上がり平均が変わる）。
+        prev4 = td_text(prev_tds[3]) if len(prev_tds) > 3 else ""
 
         # 前走上がり3F
         # テキスト例: "新潟26.07.26 4 関屋記念GIII 芝 1600m 1:33.4不 34.4 1.0 458(+4) ..."
@@ -353,6 +358,7 @@ def get_entry_table(race_id: str, date: str, no: str, id_: str) -> list[dict]:
             "prev1"      : prev1,
             "prev2"      : prev2,
             "prev3"      : prev3,
+            "prev4_record": prev4,
             "prev_3f"    : prev_3f,
             "prev_raw"   : prev1,
             "kyuyo"      : kyuyo_text,
@@ -1261,6 +1267,102 @@ def parse_past_race_features(texts: list) -> dict:
 
 
 # ============================================================
+# スタート〜1コーナー記録（2026-12-15追加、記録専用）
+# 目的: 項目6-9の1C相関（0.579、目標0.7）改善に向け、入力情報量を
+# 増やすための記録。パケット方式の順序（記録→scan-out検証→効けば導入）
+# に従い、予想・候補・simの計算には一切使わない。
+#
+# 取得可能性（2026-12-15確認）:
+#   - 過去走の通過順位: kichiuma過去走テキストに「16ト 2ワク 7-6-6」形式で
+#     含まれる。ただし個数はコース形状で変わる（4個=1C〜4C、3個=2C〜4C、
+#     2個=3C〜4C、1個=直線等）ため、最初の数字が常に1Cとは限らない。
+#     真の1Cは4個の場合のみ分離して記録する。
+#   - 過去走の騎手: 同テキストから抽出できる（保存済み1686走中1679走）。
+#     ただし「騎手の先行率」そのものは現在の取得源に無く、生成時点では
+#     取れない。騎手名と通過順位を記録し、パケット蓄積から自前で
+#     騎手別1C位置率を作る（scanout_report.py）。
+#   - ゲート出・出遅れ履歴: kichiumaテキストに項目が無く取れない
+#     （保存済みJSON全体で「出遅れ」は前走コメント内の1件のみ）。
+#     代替として通過順位履歴そのものを記録する。
+# ============================================================
+_START_PASS_RE = re.compile(r"(\d+)ト\s*(\d+)ワク\s*([\d]+(?:-[\d]+)*)")
+_START_JOCKEY_RE = re.compile(r"\d{2}\.\d([^\d\s]+?)\d+人")
+_START_COURSE_RE = re.compile(r"(芝|ダ)\s*(\d+)m")
+_START_TRACKS = ["東京", "中山", "阪神", "京都", "中京",
+                 "新潟", "札幌", "函館", "福島", "小倉"]
+
+
+def parse_start_features(labeled_texts: list, current_jockey: str = "") -> dict:
+    """過去走テキストからスタート〜1C検証用の記録専用特徴量を作る純粋関数。
+
+    labeled_texts: [("前走", text), ("前々走", text), ...]（新しい順）。
+    位置率は通過順位÷頭数（小さいほど前）。真の1Cは通過順位が4個の
+    走だけを対象にし、それ以外は「最初通過」として分けて記録する。"""
+    history = []
+    for label, text in labeled_texts:
+        if not text:
+            continue
+        m = _START_PASS_RE.search(text)
+        if not m:
+            continue
+        field = int(m.group(1))
+        passing = [int(x) for x in m.group(3).split("-")]
+        if field <= 0 or not passing:
+            continue
+        m_jk = _START_JOCKEY_RE.search(text)
+        m_co = _START_COURSE_RE.search(text)
+        track = next((t for t in _START_TRACKS if t in text), None)
+        history.append({
+            "走": label,
+            "競馬場": track,
+            "面": m_co.group(1) if m_co else None,
+            "距離": int(m_co.group(2)) if m_co else None,
+            "頭数": field,
+            "枠番": int(m.group(2)),
+            "通過順位": passing,
+            "最初通過位置率": round(passing[0] / field, 3),
+            "騎手": m_jk.group(1) if m_jk else None,
+        })
+
+    def _rate(rows, pick):
+        vals = [pick(r) for r in rows]
+        vals = [v for v in vals if v is not None]
+        return round(sum(vals) / len(vals), 3) if vals else None
+
+    # 真の1C（通過順位4個の走のみ）
+    c1_rows = [r for r in history if len(r["通過順位"]) == 4]
+    # 最初通過（個数によらず最初の記録地点）
+    first_rows = history
+    prev = next((r for r in history if r["走"] == "前走"), None)
+    prev_jockey = prev["騎手"] if prev else None
+    # 今回騎手は短縮表記（例「松山」）、前走騎手はフルネームのため前方一致で見る
+    same_jockey = None
+    if current_jockey and prev_jockey:
+        same_jockey = prev_jockey.startswith(current_jockey)
+    return {
+        "通過順位履歴": history,
+        "1C位置率": _rate(c1_rows, lambda r: r["通過順位"][0] / r["頭数"]),
+        "1C対象走数": len(c1_rows),
+        "1Cハナ率": _rate(c1_rows,
+                          lambda r: 1.0 if r["通過順位"][0] == 1 else 0.0),
+        "1C先行率": _rate(c1_rows,
+                          lambda r: 1.0 if r["通過順位"][0] <= 3 else 0.0),
+        "最初通過位置率_記録": _rate(first_rows,
+                                     lambda r: r["最初通過位置率"]),
+        "最初通過対象走数": len(first_rows),
+        "最初通過先行率": _rate(first_rows,
+                                lambda r: 1.0 if r["通過順位"][0] <= 3 else 0.0),
+        "前走最初通過位置率": prev["最初通過位置率"] if prev else None,
+        "前走通過順位": prev["通過順位"] if prev else None,
+        "通過位置変化率": _rate(
+            [r for r in history if len(r["通過順位"]) >= 2],
+            lambda r: (r["通過順位"][0] - r["通過順位"][-1]) / r["頭数"]),
+        "過去騎手一覧": [r["騎手"] for r in history],
+        "騎手継続": same_jockey,
+    }
+
+
+# ============================================================
 # v5 candidate 追加：候補ランキング（公式予想には一切影響しない）
 #
 # 公式の prediction / betting_formation / recommendation は v4r のまま。
@@ -1761,11 +1863,23 @@ def build_json(race_name: str, horses: list[dict],
 
     # v4r: 記録拡張（予想ロジックは v4 から不変更）
     _tousuu = len(rows)
+    # スタート〜1C記録用: 同型馬の頭数（駆け引きの代理変数、記録のみ）
+    _style_counts = {}
+    for r in rows:
+        _style_counts[r["脚質"]] = _style_counts.get(r["脚質"], 0) + 1
     horse_data = []
     for r in rows:
         _raw = rawdata.get(r["馬名"], {})
         _feat = parse_past_race_features(
             [_raw.get(k, "") for k in ("前走", "前々走", "3走前", "4走前")])
+        # スタート〜1C記録（2026-12-15追加、記録専用）。
+        # 4走前は「4走前_記録専用」キーからだけ読む（予想入力に混ぜない）。
+        _start_feat = parse_start_features(
+            [("前走", _raw.get("前走", "")),
+             ("前々走", _raw.get("前々走", "")),
+             ("3走前", _raw.get("3走前", "")),
+             ("4走前", _raw.get("4走前_記録専用", ""))],
+            current_jockey=r["騎手"])
         horse_data.append({
             "馬番"      : r["馬番"],
             "馬名"      : r["馬名"],
@@ -1775,7 +1889,10 @@ def build_json(race_name: str, horses: list[dict],
             "脚質"      : r["脚質"],
             "追切評価"  : r["追切評価"],
             "追切スコア": r["追切スコア"],
+            "同脚質頭数": _style_counts.get(r["脚質"], 0),
+            "逃げ馬頭数": _style_counts.get("逃", 0),
             **_feat,
+            **_start_feat,
         })
 
     # コース情報（JRA公式・馬場情報）— 公式予想には使わない。
@@ -2002,6 +2119,7 @@ def main(race_name: str = None, date_str: str = None,
         prev1 = h.get("prev1", "")
         prev2 = h.get("prev2", "")
         prev3 = h.get("prev3", "")
+        prev4_record = h.get("prev4_record", "")
         print(f"[RAW] {name}: 前走={repr(prev1[:50]) if prev1 else '(空)'}")
         kyuyo   = h.get("kyuyo", "")
         absence = detect_long_absence(kyuyo, prev1)
@@ -2012,6 +2130,9 @@ def main(race_name: str = None, date_str: str = None,
             "前走"          : prev1,
             "前々走"        : prev2,
             "3走前"         : prev3,
+            # 記録専用（2026-12-15）。「4走前」キーにすると候補版・simの
+            # 入力（脚質前方率・上がり平均）が変わるため分離する。
+            "4走前_記録専用": prev4_record,
             "調教場所・馬場" : w.get("調教場所・馬場", ""),
             "時計"          : w.get("時計", ""),
             "内容"          : w.get("内容", ""),
