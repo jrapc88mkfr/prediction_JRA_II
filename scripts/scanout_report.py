@@ -317,3 +317,54 @@ if _jockey_rows:
         print(f'  {jk}: n={n} 1C位置率平均{avg:.3f}')
 else:
     print('  対象なし（passing_1c と騎手記録が揃う蓄積がまだ無い）')
+
+# ---- ラップ形状再現性（テスト項目6-10、2026-12-15追加） ----
+# sim側: DATA/races の simulation.lap_profile.median_laps
+#        （1000試行・先頭馬200m区間ラップの中央値列）。
+# 実績側: パケット actual_race_packet の lap_pace 内ラップ列。
+# 区間MAE＝|sim中央値ラップ−実績ラップ|の平均。
+# 形状MAE＝総時計差（区間差の平均）を除いた形だけのずれの平均。
+# 平坦基準＝実績ラップをその平均で置き換えた場合の形状MAE（形を
+# 全く予測しない場合の水準）。どちらか無いレースは対象外。
+print('\n## ラップ形状再現性（項目6-10）: sim中央値ラップ vs 実績ラップ')
+_lap_rows = []
+for p in packets:
+    actual = p.get('actual_race_packet') or {}
+    lp = actual.get('lap_pace') or ''
+    if 'ラップ' not in lp:
+        continue
+    act = [float(x) for x in _re.findall(r'\d+\.\d+', lp.split('ラップ')[-1])]
+    race_path = os.path.join(BASE, 'DATA', 'races', p.get('race_file') or '')
+    if not act or not os.path.exists(race_path):
+        continue
+    try:
+        race = json.load(open(race_path))
+    except Exception:
+        continue
+    prof = (race.get('simulation') or {}).get('lap_profile') or {}
+    sim_laps = prof.get('median_laps') or []
+    if len(sim_laps) != len(act):
+        continue
+    diffs = [s - a for s, a in zip(sim_laps, act)]
+    bias = sum(diffs) / len(diffs)
+    flat = sum(act) / len(act)
+    _lap_rows.append({
+        'race': p.get('race_name') or p.get('race_file'),
+        'mae': sum(abs(x) for x in diffs) / len(diffs),
+        'shape': sum(abs(x - bias) for x in diffs) / len(diffs),
+        'flat': sum(abs(a - flat) for a in act) / len(act),
+        'total': sum(diffs),
+    })
+if _lap_rows:
+    for r in _lap_rows:
+        print(f"  {r['race']}: 区間MAE{r['mae']:.2f}秒 形状MAE{r['shape']:.2f}秒 "
+              f"平坦基準{r['flat']:.2f}秒 総差{r['total']:+.1f}秒")
+    _n = len(_lap_rows)
+    print(f"  平均（{_n}レース）: 区間MAE{sum(r['mae'] for r in _lap_rows)/_n:.3f}秒 "
+          f"形状MAE{sum(r['shape'] for r in _lap_rows)/_n:.3f}秒 "
+          f"平坦基準{sum(r['flat'] for r in _lap_rows)/_n:.3f}秒")
+else:
+    print('  対象なし（lap_profile と実績ラップが揃うレースなし）')
+print('  判定（項目6-10）: 区間MAE平均≦0.60秒 かつ 形状MAE平均≦0.50秒 '
+      'かつ 形状MAEが平坦基準平均を下回ること（AND）。')
+print('  正式判定は対象20レース到達時（それ未満は暫定）。')
