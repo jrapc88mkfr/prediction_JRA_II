@@ -45,6 +45,20 @@ front_idx係数0.03→0.01に弱め、代わりに先頭（先頭との差0.5m�
 壊さず4コーナー1番手割合を実績方向へ下げることが目的で、係数は物理・行動の
 水準から置き、勝ち馬個体には合わせていない。判定は次の20レースで行う。
 
+2026-12-13 ability係数再較正（演算6故障修正、ユーザー承認済み）:
+今週3レース検証で、ability係数0.0025/zが構造的に小さすぎることが分かった
+（class_score±2zでも速度±0.5%しか変わらず、ノイズ合計数%とsharp係数
+0.025/z＝abilityの10倍に埋もれる。sim勝率とclass_scoreの順位相関は
+阪神JF0.34・カペラS0.29）。保存済み13レース（主判定）＋今週3レース
+（確認）で候補0.0025/0.005/0.0075/0.01/0.0125/0.015を同一シード・
+各1000回で比較し、テスト項目6-1〜6-8のANDで選んだ。0.005はPass項目を
+全て維持したまま相関0.512→0.609・勝ち馬sim順位平均6.23→6.08位へ改善し、
+6-5も6/13を維持した。0.0075以上は6-5が5/13へ低下し6-7も悪化、
+0.0125以上は6-8方向も崩れたため採用しない。sharp係数は分けて感度検証し
+（0.015/0.02/0.03）、弱めると6-5・6-7が悪化、強めると集中が増すため
+0.025を維持（ability:sharp比は1:10→1:5）。残Failは6-6暫定・6-7で不変。
+判定は次の20レースで行う。
+
 判定基準の整理（2026-12-13、コード変更なし）:
 - 6-4 先行偏り: 比較対象は13レース実績（逃げ勝ち2/13=15.4%）ではなく、
   パケット35レースの勝ち馬脚質ベンチマーク（不明4件を除く31件で逃35.5%）を
@@ -295,6 +309,8 @@ ENERGY_K = 0.0007         # 消耗1単位あたりの上がり速度低下率（
 PACE_H_DIFF = 1.2   # 後半3F−前半3F がこれ以上ならH（前が速く後半失速）
 PACE_S_DIFF = -1.0  # これ以下ならS（前が遅く後半加速）
 ENERGY_MAX = 0.06         # 上がり速度低下の上限（6%、安全弁）
+ABILITY_K = 0.0025         # ability（z(class_score)）1zあたりの速度係数
+                          # （2026-12-15変種: abilityは現行0.0025を維持し、コーナー記録のみ追加）
 
 
 def _segment_speeds(surface, distance):
@@ -371,7 +387,7 @@ class _Sim:
         n, total = self.n, self.dist_total
         seg_early, seg_mid, seg_late = self.seg
         pressure = self.pressure
-        base = [1.0 + self.ability[i] * 0.0025 + rng.gauss(0, 0.011)
+        base = [1.0 + self.ability[i] * ABILITY_K + rng.gauss(0, 0.011)
                 for i in range(n)]
         # 目標位置（先頭からの目標距離m）: 脚質は傾向であり当日の位置取りは
         # ばらつく（逃げ馬がハナを切れない・差し馬が好位を取る等）ため、
@@ -519,7 +535,7 @@ class _Sim:
                     finished[i] = t + DT * frac
                     finish_step[i] = step + frac
             lead_d = max(dist)
-            for _lbl, _tgt in (("1000", 1000.0), ("4c", total - self.straight)):
+            for _lbl, _tgt in (("1000", 1000.0), ("4c", total - self.straight)) + tuple(getattr(self, "extra_pos", ())):
                 if _lbl not in pos_at and lead_d >= _tgt:
                     _ord = sorted(range(n), key=lambda i: -dist[i])
                     pos_at[_lbl] = {self.horses[i]["no"]: k + 1
@@ -565,6 +581,24 @@ class _Sim:
         }
 
 
+def _corner_checkpoints(distance, straight, first_corner, lap):
+    """コーナー相当地点（スタートからの距離m）の近似定義（項目6-9）。
+
+    ジオメトリにコーナー位置が無い（positions_remaining_m は全コース
+    null）ため、次の近似で固定する:
+    4C = 直線入口（total-straight、項目6-7と同じ）
+    3C = 4Cの300m手前（最終コーナー区間の入口近似）
+    1C = start_to_first_corner_m（無ければ既定350m）。
+         2周以上のレースは最終周の1Cに合わせる（distance-lap を加算）
+    2C = 1Cの250m先
+    """
+    c1 = first_corner if first_corner else 350.0
+    if lap and distance - lap > 400:
+        c1 = c1 + (distance - lap)
+    return {"1c": c1, "2c": c1 + 250.0,
+            "3c": distance - straight - 300.0, "4c": distance - straight}
+
+
 def _run_all(sim):
     """集計1000回。着順・勝率・複勝率・期待着順を同一物理モデルから出す。
 
@@ -576,6 +610,10 @@ def _run_all(sim):
     trials = []  # (seed, finish_order)
     style_of = {h["no"]: h["style"] for h in sim.horses}
     pace_stats = {p: {"trials": 0, "wins": {}} for p in ("H", "M", "S")}
+    corner_labels = ("1c", "2c", "3c", "4c")
+    corner_sum = {lbl: {h["no"]: 0.0 for h in sim.horses}
+                  for lbl in corner_labels}
+    corner_n = {lbl: 0 for lbl in corner_labels}
     for s in range(N_RUNS):
         seed = SEED + s
         res = sim.one_run(random.Random(seed))
@@ -591,6 +629,12 @@ def _run_all(sim):
             ps["wins"][st] = ps["wins"].get(st, 0) + 1
         for no in fo[:3]:
             top3[no] += 1
+        for lbl in corner_labels:
+            pos = res.get("pos_at", {}).get(lbl)
+            if pos:
+                corner_n[lbl] += 1
+                for no, rk in pos.items():
+                    corner_sum[lbl][no] += rk
     exp_rank = {h["no"]: rank_sum[h["no"]] / N_RUNS for h in sim.horses}
     pace_style_stats = {}
     for p in ("H", "M", "S"):
@@ -601,7 +645,12 @@ def _run_all(sim):
                           if ps["trials"] else None
                           for st in ("逃", "先", "差", "追")},
         }
-    return wins, top3, exp_rank, trials, pace_style_stats
+    corner_mean_rank = {
+        lbl: ({str(no): round(v / corner_n[lbl], 2)
+               for no, v in corner_sum[lbl].items()}
+              if corner_n[lbl] else None)
+        for lbl in corner_labels}
+    return wins, top3, exp_rank, trials, pace_style_stats, corner_mean_rank
 
 
 def _pick_trial(trials, exp_rank, target_no=None):
@@ -722,7 +771,14 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
             (course or {}).get("start_to_first_corner_m"), squeeze,
             hills=_hills_for_trajectory(course, distance) if has_geometry else [],
             straight_m=(course or {}).get("final_straight_m"))
-        wins, top3, exp_rank, trials, pace_style_stats = _run_all(sim)
+        checkpoints = _corner_checkpoints(
+            distance, sim.straight, sim.first_corner,
+            (course or {}).get("lap_m"))
+        sim.extra_pos = [(lbl, checkpoints[lbl])
+                         for lbl in ("1c", "2c", "3c")
+                         if 0 < checkpoints[lbl] < distance]
+        (wins, top3, exp_rank, trials, pace_style_stats,
+         corner_mean_rank) = _run_all(sim)
         table = sorted(horses, key=lambda h: -wins[h["no"]])
         sim_rows = [{
             "no": h["no"], "name": h["name"], "waku": h["waku"],
@@ -758,6 +814,9 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                          if ana else None),
             "trajectory": trajectory,
             "pace_style_stats": pace_style_stats,
+            "corner_checkpoints_m": {k: round(v, 1)
+                                     for k, v in checkpoints.items()},
+            "corner_mean_rank": corner_mean_rank,
         }
     except Exception:
         return None
