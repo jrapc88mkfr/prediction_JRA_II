@@ -309,8 +309,9 @@ ENERGY_K = 0.0007         # 消耗1単位あたりの上がり速度低下率（
 PACE_H_DIFF = 1.2   # 後半3F−前半3F がこれ以上ならH（前が速く後半失速）
 PACE_S_DIFF = -1.0  # これ以下ならS（前が遅く後半加速）
 ENERGY_MAX = 0.06         # 上がり速度低下の上限（6%、安全弁）
-ABILITY_K = 0.0025         # ability（z(class_score)）1zあたりの速度係数
-                          # （2026-12-15変種: abilityは現行0.0025を維持し、コーナー記録のみ追加）
+ABILITY_K = 0.0025        # ability（z(class_score)）1zあたりの速度係数
+                          # （分離版: abilityは現行0.0025のまま、コーナー記録＋
+                          #   ラップ形状記録のみ追加。0.005版はパッケージ直下）
 
 
 def _segment_speeds(surface, distance):
@@ -416,6 +417,16 @@ class _Sim:
         last3f_start = total - 600.0
         t1000 = None
         t_lead = {}   # 先頭馬の600m・残り600m地点通過時刻（ペース判定用）
+        # ラップ形状記録（項目6-10、2026-12-15追加、記録のみ）:
+        # 先頭馬の200m区間通過時刻。区切りはゴールから200m刻みで合わせる
+        # （距離が200の倍数でない場合は最初の区間が短くなる。実ラップ表記と同じ）。
+        _first_seg = total - 200.0 * int((total - 1) // 200)
+        lap_targets = []
+        _x = _first_seg
+        while _x < total - 1e-9:
+            lap_targets.append(_x)
+            _x += 200.0
+        lap_pass = []   # lap_targets 各地点の先頭馬通過時刻（補間済み）
         pos_at = {}   # 検証用: 1000m地点・4コーナー相当地点の通過順位（テスト項目6-7）
         frames, frame_times = [], []
         t = 0.0
@@ -550,6 +561,11 @@ class _Sim:
                 if _lbl not in t_lead and dist[lead] >= _tgt:
                     over = dist[lead] - _tgt
                     t_lead[_lbl] = t + DT - over / max(spd[lead], 1e-9)
+            while len(lap_pass) < len(lap_targets) and \
+                    dist[lead] >= lap_targets[len(lap_pass)]:
+                _tgt = lap_targets[len(lap_pass)]
+                over = dist[lead] - _tgt
+                lap_pass.append(t + DT - over / max(spd[lead], 1e-9))
             t += DT
             step += 1
             if record and (step % 2 == 0 or len(finished) == n):
@@ -573,11 +589,18 @@ class _Sim:
             pace_diff = round(last3f_race - first3f, 2)
             pace_label = ("H" if pace_diff >= PACE_H_DIFF
                           else "S" if pace_diff <= PACE_S_DIFF else "M")
+        # 区間ラップ列（先頭馬基準、最後の区間は勝ち時計で閉じる）
+        _cum = lap_pass + [finished[order_idx[0]]]
+        lap_segments = [round(_cum[i] - (_cum[i - 1] if i else 0.0), 3)
+                        for i in range(len(_cum))]
         return {
             "finish_order": finish_order, "last3f": last3f,
             "race_times": race_times, "win_frame": win_frame,
             "frames": frames, "times": frame_times, "pos_at": pos_at,
             "pace": pace_label, "pace_diff": pace_diff,
+            "lap_segments": lap_segments,
+            "lap_checkpoints_m": [round(x, 1) for x in lap_targets]
+                                 + [round(total, 1)],
         }
 
 
@@ -614,6 +637,8 @@ def _run_all(sim):
     corner_sum = {lbl: {h["no"]: 0.0 for h in sim.horses}
                   for lbl in corner_labels}
     corner_n = {lbl: 0 for lbl in corner_labels}
+    lap_trials = []       # 項目6-10: 試行ごとの区間ラップ列（記録のみ）
+    lap_checkpoints = None
     for s in range(N_RUNS):
         seed = SEED + s
         res = sim.one_run(random.Random(seed))
@@ -635,6 +660,9 @@ def _run_all(sim):
                 corner_n[lbl] += 1
                 for no, rk in pos.items():
                     corner_sum[lbl][no] += rk
+        if res.get("lap_segments"):
+            lap_trials.append(res["lap_segments"])
+            lap_checkpoints = res.get("lap_checkpoints_m")
     exp_rank = {h["no"]: rank_sum[h["no"]] / N_RUNS for h in sim.horses}
     pace_style_stats = {}
     for p in ("H", "M", "S"):
@@ -650,7 +678,27 @@ def _run_all(sim):
                for no, v in corner_sum[lbl].items()}
               if corner_n[lbl] else None)
         for lbl in corner_labels}
-    return wins, top3, exp_rank, trials, pace_style_stats, corner_mean_rank
+    # ラップ形状プロファイル（項目6-10）: 区間ごとの中央値・平均・四分位。
+    # 実績ラップ（パケット lap_pace）との照合は scanout_report.py 側で行う。
+    lap_profile = None
+    if lap_trials:
+        nseg = len(lap_trials[0])
+        cols = [[tr[i] for tr in lap_trials if len(tr) == nseg]
+                for i in range(nseg)]
+
+        def _q(vals, q):
+            sv = sorted(vals)
+            return sv[min(len(sv) - 1, max(0, int(q * len(sv))))]
+        lap_profile = {
+            "checkpoints_m": lap_checkpoints,
+            "median_laps": [round(statistics.median(c), 3) for c in cols],
+            "mean_laps": [round(statistics.mean(c), 3) for c in cols],
+            "q25_laps": [round(_q(c, 0.25), 3) for c in cols],
+            "q75_laps": [round(_q(c, 0.75), 3) for c in cols],
+            "n_trials": len(lap_trials),
+        }
+    return (wins, top3, exp_rank, trials, pace_style_stats,
+            corner_mean_rank, lap_profile)
 
 
 def _pick_trial(trials, exp_rank, target_no=None):
@@ -778,7 +826,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                          for lbl in ("1c", "2c", "3c")
                          if 0 < checkpoints[lbl] < distance]
         (wins, top3, exp_rank, trials, pace_style_stats,
-         corner_mean_rank) = _run_all(sim)
+         corner_mean_rank, lap_profile) = _run_all(sim)
         table = sorted(horses, key=lambda h: -wins[h["no"]])
         sim_rows = [{
             "no": h["no"], "name": h["name"], "waku": h["waku"],
@@ -817,6 +865,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
             "corner_checkpoints_m": {k: round(v, 1)
                                      for k, v in checkpoints.items()},
             "corner_mean_rank": corner_mean_rank,
+            "lap_profile": lap_profile,
         }
     except Exception:
         return None
