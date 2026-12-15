@@ -18,6 +18,15 @@
 #     騎手継続・同脚質頭数・逃げ馬頭数等）を写す。scanout_report.py が
 #     実績 passing_1c との相関を測る。旧JSONに無い項目は None。
 #
+# 2026-12-15追加（人気凡走記録、演算には入れない）:
+#   - horse_elements に前走・前々走の人気・着順・頭数・乖離（着順-人気）・
+#     人気凡走フラグ（人気<=3 かつ 乖離>=4 かつ 着順>=6）と、しくじり補正
+#     （summary）を写す。scanout_report.py がフラグ有無×単勝・複勝率と
+#     しくじり補正>0との重なりを集計する。再評価目安は人気凡走累計100頭程度。
+#   - horse_data に記録が無い旧JSONは、保存済み rawdata の過去走テキストから
+#     同じ定義で遡って計算する（取得不可=海外・取消・除外・空欄は None）。
+#     定義は JRA_read_next.py の parse_popularity_features と同一に保つこと。
+#
 # 使い方: python make_packets.py <リポジトリのクローン> <出力フォルダ>
 import json, glob, os, sys, re
 from datetime import date
@@ -88,6 +97,33 @@ def surface_of(d):
                 return '芝' if parts[1] == '芝' else 'ダ'
     return None
 
+_POP_FINISH = re.compile(r'\d{2}\.\d{2}\.\d{2}\s+(\d{1,2})\s')
+_POP_POPULARITY = re.compile(r'(\d+)人')
+_POP_FIELD = re.compile(r'(\d+)ト\s*\d+ワク')
+
+def popularity_record(hd, raw_entry, label):
+    """(人気, 着順, 頭数, 乖離, 人気凡走) を返す。取得不可は全て None。
+
+    horse_data に記録項目があればそれを使い、無い旧JSONは rawdata の
+    過去走テキストから同じ定義で計算する（着順・人気・頭数の3点が
+    読める場合のみ取得可能。海外・取消・除外・空欄は None）。"""
+    if hd and f'{label}人気' in hd:
+        return (hd.get(f'{label}人気'), hd.get(f'{label}着順'),
+                hd.get(f'{label}頭数'), hd.get(f'{label}人気乖離'),
+                hd.get(f'{label}人気凡走'))
+    text = (raw_entry or {}).get(label, '') or ''
+    m_fin = _POP_FINISH.search(text)
+    m_pop = _POP_POPULARITY.search(text)
+    m_fld = _POP_FIELD.search(text)
+    if not (m_fin and m_pop and m_fld):
+        return (None, None, None, None, None)
+    finish = int(m_fin.group(1))
+    popularity = int(m_pop.group(1))
+    field = int(m_fld.group(1))
+    gap = finish - popularity
+    flop = (popularity <= 3 and gap >= 4 and finish >= 6)
+    return (popularity, finish, field, gap, flop)
+
 made, updated = [], []
 for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     base = os.path.basename(rf)
@@ -116,12 +152,26 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         if r.get('馬名') is not None and r.get('馬番') is not None:
             name_to_no[r['馬名']] = r['馬番']
     grade_by_name = {r.get('馬名'): r.get('追切評価') for r in summ}
+    shikujiri_by_name = {r.get('馬名'): r.get('しくじり補正') for r in summ}
     score_by_name = {h.get('馬名'): h.get('追切スコア') for h in horse_data}
     hd_by_name = {h.get('馬名'): h for h in horse_data}
     horse_elements = []
     for name, no in sorted(name_to_no.items(), key=lambda kv: kv[1]):
         grade = grade_by_name.get(name)
         hd = hd_by_name.get(name) or {}
+        _raw_entry = raw_by_name.get(name)
+        (_p_pop, _p_fin, _p_fld, _p_gap, _p_flop) = popularity_record(
+            hd, _raw_entry, '前走')
+        (_p2_pop, _p2_fin, _p2_fld, _p2_gap, _p2_flop) = popularity_record(
+            hd, _raw_entry, '前々走')
+        if '人気凡走あり' in hd:
+            _flop_any = hd.get('人気凡走あり')
+        elif _p_flop is True or _p2_flop is True:
+            _flop_any = True
+        elif _p_flop is False and _p2_flop is False:
+            _flop_any = False
+        else:
+            _flop_any = None
         horse_elements.append({
             'no': no,
             'name': name,
@@ -146,6 +196,19 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             'jockey_same_as_prev': hd.get('騎手継続'),
             'same_style_count': hd.get('同脚質頭数'),
             'nige_count': hd.get('逃げ馬頭数'),
+            # 人気凡走記録（2026-12-15追加。取得不可は None）
+            'prev_popularity': _p_pop,
+            'prev_finish': _p_fin,
+            'prev_field': _p_fld,
+            'prev_pop_gap': _p_gap,
+            'prev_pop_flop': _p_flop,
+            'prev2_popularity': _p2_pop,
+            'prev2_finish': _p2_fin,
+            'prev2_field': _p2_fld,
+            'prev2_pop_gap': _p2_gap,
+            'prev2_pop_flop': _p2_flop,
+            'pop_flop_any': _flop_any,
+            'shikujiri_correction': shikujiri_by_name.get(name),
         })
 
     comps = {}

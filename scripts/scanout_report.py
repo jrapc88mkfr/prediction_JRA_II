@@ -368,3 +368,72 @@ else:
 print('  判定（項目6-10）: 区間MAE平均≦0.60秒 かつ 形状MAE平均≦0.50秒 '
       'かつ 形状MAEが平坦基準平均を下回ること（AND）。')
 print('  正式判定は対象20レース到達時（それ未満は暫定）。')
+
+# ---- 人気凡走記録の集計（2026-12-15追加、記録のみ） ----
+# 定義: 人気<=3 かつ 乖離(着順-人気)>=4 かつ 着順>=6。
+# 2026-12-15検証では巻き返しは支持されず（前走人気凡走34頭の複勝
+# 11.8% vs 対照26.9%）、しくじり補正への加算はしない。再評価目安は
+# 人気凡走の累計100頭程度。取得不可（海外・取消・除外・空欄）は
+# 分母に入れず件数だけ明示する。
+print('\n## 人気凡走記録（フラグ有無×単勝・複勝率、しくじり補正との重なり）')
+_pop_elems = []
+for p in packets:
+    top3 = p.get('result_top3') or []
+    if not top3:
+        continue
+    winner_no = top3[0]['no']
+    top3_nos = {t['no'] for t in top3}
+    for e in p.get('horse_elements') or []:
+        _pop_elems.append((e, e.get('no') == winner_no,
+                           e.get('no') in top3_nos))
+if not any('prev_pop_flop' in e for e, _, _ in _pop_elems):
+    print('  対象なし（人気凡走記録がパケットにありません。'
+          'make_packets.py の再実行で旧JSONからも遡って入ります）')
+else:
+    def _pop_line(label, rows):
+        n = len(rows)
+        if not n:
+            print(f'  {label}: n=0')
+            return
+        w = sum(1 for _, win, _ in rows if win)
+        t = sum(1 for _, _, place in rows if place)
+        print(f'  {label}: n={n} 単勝{w}/{n} ({w/n:.1%}) '
+              f'複勝{t}/{n} ({t/n:.1%})')
+
+    for _key, _pop_key, _label in (
+            ('prev_pop_flop', 'prev_popularity', '前走'),
+            ('prev2_pop_flop', 'prev2_popularity', '前々走')):
+        _avail = [r for r in _pop_elems if r[0].get(_key) is not None]
+        _flop = [r for r in _avail if r[0].get(_key) is True]
+        _noflop = [r for r in _avail if r[0].get(_key) is False]
+        _control = [r for r in _noflop
+                    if isinstance(r[0].get(_pop_key), (int, float))
+                    and r[0][_pop_key] <= 3]
+        print(f'  [{_label}] 取得可能{len(_avail)}頭 / '
+              f'取得不可{len(_pop_elems) - len(_avail)}頭')
+        _pop_line(f'{_label}人気凡走', _flop)
+        _pop_line(f'{_label}凡走でない（取得可能全馬）', _noflop)
+        _pop_line(f'{_label}対照（人気3以内で凡走でない）', _control)
+    _any_flop = [r for r in _pop_elems if r[0].get('pop_flop_any') is True]
+    _any_no = [r for r in _pop_elems if r[0].get('pop_flop_any') is False]
+    _any_na = [r for r in _pop_elems if r[0].get('pop_flop_any') is None]
+    print(f'  [どちらか] 取得不可（片方以上）{len(_any_na)}頭')
+    _pop_line('前走・前々走どちらか人気凡走', _any_flop)
+    _pop_line('どちらも人気凡走でない', _any_no)
+    # しくじり補正との重なり（人気凡走のうち補正が付いているか）
+    for _rows, _label in ((_any_flop, 'どちらか人気凡走'),
+                          ([r for r in _pop_elems
+                            if r[0].get('prev_pop_flop') is True],
+                           '前走人気凡走')):
+        for _cond, _clabel in (
+                (lambda v: isinstance(v, (int, float)) and v > 0, '補正>0'),
+                (lambda v: v == 0, '補正=0'),
+                (lambda v: isinstance(v, (int, float)) and v < 0, '補正<0')):
+            _pop_line(f'{_label} × しくじり{_clabel}',
+                      [r for r in _rows
+                       if _cond(r[0].get('shikujiri_correction'))])
+    _prev_n = sum(1 for e, _, _ in _pop_elems
+                  if e.get('prev_pop_flop') is True)
+    print(f'  累計: 前走人気凡走{_prev_n}頭 / どちらか{len(_any_flop)}頭'
+          f'（再評価目安は人気凡走累計100頭程度。それまでは記録のみ、'
+          f'しくじり補正への加算はしない）')
