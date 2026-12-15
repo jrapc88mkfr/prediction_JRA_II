@@ -190,3 +190,130 @@ for p in 'HMS':
         print(f'  実績 {p}ペース: 対象なし')
 print('  判定（項目6-8）: Hで差・追シェア上昇、Sで逃・先シェア上昇、Mは中立。')
 print('  方向一致かつシェア差が実績と15pt以内がスペック。')
+
+# ---- コーナー位置再現性（テスト項目6-9、2026-12-14追加） ----
+# sim側: DATA/races の simulation.corner_mean_rank（1000試行平均順位）。
+# 実績側: パケット actual_race_packet の passing_1c〜4c（netkeiba通過順位）。
+# どちらか無いレース・コーナーは対象外（推測で埋めない）。
+import math as _math
+print('\n## コーナー位置再現性（項目6-9）: sim平均順位 vs 実績通過順位')
+
+def _spearman(xs, ys):
+    def _ranks(v):
+        order = sorted(range(len(v)), key=lambda i: v[i])
+        r = [0.0] * len(v)
+        i = 0
+        while i < len(v):
+            j = i
+            while j + 1 < len(v) and v[order[j + 1]] == v[order[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                r[order[k]] = (i + j) / 2.0 + 1
+            i = j + 1
+        return r
+    rx, ry = _ranks(xs), _ranks(ys)
+    mx = sum(rx) / len(rx); my = sum(ry) / len(ry)
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    den = _math.sqrt(sum((a - mx) ** 2 for a in rx) *
+                     sum((b - my) ** 2 for b in ry))
+    return num / den if den else float('nan')
+
+_corner_agg = {c: {'rho': [], 'mae_norm': []} for c in ('1c', '2c', '3c', '4c')}
+for p in packets:
+    actual = p.get('actual_race_packet') or {}
+    race_path = os.path.join(BASE, 'DATA', 'races', p.get('race_file') or '')
+    if not os.path.exists(race_path):
+        continue
+    try:
+        race = json.load(open(race_path))
+    except Exception:
+        continue
+    cmr = (race.get('simulation') or {}).get('corner_mean_rank') or {}
+    for c in ('1c', '2c', '3c', '4c'):
+        passing = actual.get(f'passing_{c}')
+        sim_mean = cmr.get(c)
+        if not passing or not sim_mean:
+            continue
+        nos = [int(x) for x in _re.findall(r'\d+', passing)]
+        actual_rank = {no: i + 1 for i, no in enumerate(nos)}
+        pairs = [(float(sim_mean[str(no)]), actual_rank[no])
+                 for no in nos if str(no) in sim_mean]
+        if len(pairs) < 5:
+            continue
+        xs = [a for a, _ in pairs]; ys = [b for _, b in pairs]
+        _corner_agg[c]['rho'].append(_spearman(xs, ys))
+        _corner_agg[c]['mae_norm'].append(
+            sum(abs(a - b) for a, b in pairs) / len(pairs) / len(pairs))
+for c in ('1c', '2c', '3c', '4c'):
+    a = _corner_agg[c]
+    if a['rho']:
+        print(f"  {c.upper()}: 対象{len(a['rho'])}レース "
+              f"Spearman平均{sum(a['rho'])/len(a['rho']):.3f} "
+              f"正規化MAE平均{sum(a['mae_norm'])/len(a['mae_norm']):.3f}")
+    else:
+        print(f'  {c.upper()}: 対象なし（corner_mean_rank と passing_{c} が揃うレースなし）')
+print('  判定（項目6-9）: コーナーごとに Spearman平均≧0.50 かつ '
+      '正規化MAE平均≦0.20、全コーナーPassで項目Pass（AND）。')
+print('  正式判定は各コーナー対象20レース到達時（それ未満は暫定）。')
+
+# ---- スタート〜1C記録項目 vs 実績1C位置（2026-12-15追加） ----
+# 記録項目（horse_elements）と実績 passing_1c の順位相関をレース平均で測る。
+# 位置率は小さいほど前なので、実績1C順位との相関は正が「効いている」方向。
+# 先行率系は大きいほど前なので負が効いている方向。対象が無い項目は明示する。
+print('\n## スタート〜1C記録項目 vs 実績1C位置（Spearmanレース平均）')
+_START_ITEMS = [
+    ('start_1c_rate', '1C位置率（真の1Cのみ）', '+'),
+    ('first_pass_rate', '最初通過位置率_記録', '+'),
+    ('prev_first_pass_rate', '前走最初通過位置率', '+'),
+    ('front_rate', '脚質前方率（既存）', '+'),
+    ('start_1c_front3_rate', '1C先行率（3番手以内）', '-'),
+    ('first_pass_front3_rate', '最初通過先行率', '-'),
+    ('passing_change_rate', '通過位置変化率', None),
+    ('waku', '枠番', None),
+    ('same_style_count', '同脚質頭数', None),
+]
+_start_agg = {k: [] for k, _, _ in _START_ITEMS}
+_jockey_1c = defaultdict(list)  # 騎手 -> 実績1C位置率の蓄積（自前先行率の材料）
+for p in packets:
+    actual = p.get('actual_race_packet') or {}
+    passing = actual.get('passing_1c')
+    elems = p.get('horse_elements') or []
+    if not passing or not elems:
+        continue
+    nos = [int(x) for x in _re.findall(r'\d+', passing)]
+    if len(nos) < 5:
+        continue
+    actual_rank = {no: i + 1 for i, no in enumerate(nos)}
+    field = len(nos)
+    for e in elems:
+        if e.get('no') in actual_rank and e.get('jockey'):
+            _jockey_1c[e['jockey']].append(actual_rank[e['no']] / field)
+    for key, _label, _sign in _START_ITEMS:
+        pairs = [(float(e[key]), actual_rank[e['no']])
+                 for e in elems
+                 if isinstance(e.get(key), (int, float))
+                 and e.get('no') in actual_rank]
+        if len(pairs) >= 5 and len({a for a, _ in pairs}) > 1:
+            _start_agg[key].append(
+                _spearman([a for a, _ in pairs], [b for _, b in pairs]))
+for key, label, sign in _START_ITEMS:
+    vals = _start_agg[key]
+    if vals:
+        print(f"  {label}: 対象{len(vals)}レース "
+              f"Spearman平均{sum(vals)/len(vals):+.3f}"
+              + (f"（効く方向は{sign}）" if sign else ""))
+    else:
+        print(f'  {label}: 対象なし（記録項目と passing_1c が揃うレースなし）')
+print('  目標: 1C相関0.7。項目単独で届かなくても、sim入力への上積みを')
+print('  scan-outで確認できた項目だけを導入する（パケット方式の順序）。')
+
+# 騎手別1C位置率の蓄積（生成時点では騎手先行率が取れないための自前蓄積。
+# 騎手名は出馬表の短縮表記。nが小さい間は参考値として読む）
+print('\n## 騎手別 実績1C位置率の蓄積（小さいほど前。n>=5のみ）')
+_jockey_rows = [(sum(v) / len(v), len(v), jk)
+                for jk, v in _jockey_1c.items() if len(v) >= 5]
+if _jockey_rows:
+    for avg, n, jk in sorted(_jockey_rows):
+        print(f'  {jk}: n={n} 1C位置率平均{avg:.3f}')
+else:
+    print('  対象なし（passing_1c と騎手記録が揃う蓄積がまだ無い）')

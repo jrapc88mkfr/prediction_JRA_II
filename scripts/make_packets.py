@@ -12,6 +12,12 @@
 #   - 既存パケットがある場合は、actual_race_packet / mismatch_types を保持したまま
 #     上記の検証用フィールドだけを更新する（実レース記入済み内容を守る）
 #
+# 2026-12-15追加（スタート〜1C記録、演算には入れない）:
+#   - horse_elements に騎手・脚質・枠番と、horse_data のスタート〜1C
+#     記録項目（1C位置率・1C先行率・最初通過位置率・前走最初通過位置率・
+#     騎手継続・同脚質頭数・逃げ馬頭数等）を写す。scanout_report.py が
+#     実績 passing_1c との相関を測る。旧JSONに無い項目は None。
+#
 # 使い方: python make_packets.py <リポジトリのクローン> <出力フォルダ>
 import json, glob, os, sys, re
 from datetime import date
@@ -111,9 +117,11 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             name_to_no[r['馬名']] = r['馬番']
     grade_by_name = {r.get('馬名'): r.get('追切評価') for r in summ}
     score_by_name = {h.get('馬名'): h.get('追切スコア') for h in horse_data}
+    hd_by_name = {h.get('馬名'): h for h in horse_data}
     horse_elements = []
     for name, no in sorted(name_to_no.items(), key=lambda kv: kv[1]):
         grade = grade_by_name.get(name)
+        hd = hd_by_name.get(name) or {}
         horse_elements.append({
             'no': no,
             'name': name,
@@ -121,6 +129,23 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             'workout_grade': grade,
             'workout_grade_point': GRADE_POINT.get(grade),
             'workout_score': score_by_name.get(name),
+            # スタート〜1C記録（2026-12-15追加。旧JSONでは None）
+            'jockey': hd.get('騎手'),
+            'style': hd.get('脚質'),
+            'waku': hd.get('枠番'),
+            'front_rate': hd.get('脚質前方率'),
+            'start_1c_rate': hd.get('1C位置率'),
+            'start_1c_n': hd.get('1C対象走数'),
+            'start_1c_lead_rate': hd.get('1Cハナ率'),
+            'start_1c_front3_rate': hd.get('1C先行率'),
+            'first_pass_rate': hd.get('最初通過位置率_記録'),
+            'first_pass_n': hd.get('最初通過対象走数'),
+            'first_pass_front3_rate': hd.get('最初通過先行率'),
+            'prev_first_pass_rate': hd.get('前走最初通過位置率'),
+            'passing_change_rate': hd.get('通過位置変化率'),
+            'jockey_same_as_prev': hd.get('騎手継続'),
+            'same_style_count': hd.get('同脚質頭数'),
+            'nige_count': hd.get('逃げ馬頭数'),
         })
 
     comps = {}
@@ -210,7 +235,8 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         'correction_delta': delta,
         'horse_elements': horse_elements,
         'actual_race_packet': {
-            'lap_pace': None, 'passing_4c': None, 'winner_last3f': None,
+            'lap_pace': None, 'passing_1c': None, 'passing_2c': None,
+            'passing_3c': None, 'passing_4c': None, 'winner_last3f': None,
             'win_time': None, 'race_day_going': None,
             'note': '未取得（週次収集で公開情報から取得して埋める）',
         },
