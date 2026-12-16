@@ -437,3 +437,90 @@ else:
     print(f'  累計: 前走人気凡走{_prev_n}頭 / どちらか{len(_any_flop)}頭'
           f'（再評価目安は人気凡走累計100頭程度。それまでは記録のみ、'
           f'しくじり補正への加算はしない）')
+
+# ---- 演算7 前方隊列再現（2026-12-16追加・事前登録） ----
+# 演算7は演算6の corner_mean_rank['1c']（1000試行平均順位）から
+# ハナ候補（平均順位1位）と前3頭（上位3頭）を抽出する演算。
+# 項目6-9（全頭の隊列相関）とは別軸で、「誰が前にいるか」の特定を測る。
+# 実績はパケット actual_race_packet.passing_1c の上位3頭。
+# どちらか無いレースは対象外（推測で埋めない）。係数変更はしない。
+# 外れた実績前3頭は脚質・騎手・sim順位を記録し、補正材料として蓄積する。
+print('\n## 演算7 前方隊列再現（ハナ・前3頭の特定、項目7-1〜7-4）')
+_front_rows = []
+_front_miss_style = defaultdict(int)
+_front_miss_total = 0
+for p in packets:
+    actual = p.get('actual_race_packet') or {}
+    passing = actual.get('passing_1c')
+    race_path = os.path.join(BASE, 'DATA', 'races', p.get('race_file') or '')
+    if not passing or not os.path.exists(race_path):
+        continue
+    try:
+        race = json.load(open(race_path))
+    except Exception:
+        continue
+    sim_mean = ((race.get('simulation') or {}).get('corner_mean_rank')
+                or {}).get('1c') or {}
+    nos = [int(x) for x in _re.findall(r'\d+', passing)]
+    nos = [no for no in nos if str(no) in sim_mean]
+    if len(nos) < 5:
+        continue
+    sim_order = sorted(nos, key=lambda no: float(sim_mean[str(no)]))
+    sim_rank = {no: i + 1 for i, no in enumerate(sim_order)}
+    sim_front3 = sim_order[:3]
+    act_front3 = nos[:3]
+    overlap = len(set(sim_front3) & set(act_front3))
+    elems = {e.get('no'): e for e in (p.get('horse_elements') or [])}
+    misses = []
+    for no in act_front3:
+        if no not in sim_front3:
+            e = elems.get(no) or {}
+            misses.append((no, e.get('style'), e.get('jockey'),
+                           sim_rank.get(no)))
+            _front_miss_style[e.get('style') or '不明'] += 1
+            _front_miss_total += 1
+    _front_rows.append({
+        'race': p.get('race_name') or p.get('race_file'),
+        'n': len(nos),
+        'sim_front3': sim_front3,
+        'act_front3': act_front3,
+        'overlap': overlap,
+        'hana_hit': sim_front3[0] == act_front3[0],
+        'leader_in_top3': act_front3[0] in sim_front3,
+        'leader_sim_rank': sim_rank.get(act_front3[0]),
+        'misses': misses,
+    })
+if _front_rows:
+    for r in _front_rows:
+        miss_s = '、'.join(
+            f"{no}番(脚質{st or '不明'}・騎手{jk or '不明'}・sim{rk}位)"
+            for no, st, jk, rk in r['misses']) or 'なし'
+        print(f"  {r['race']}: sim前3頭{r['sim_front3']} "
+              f"実績前3頭{r['act_front3']} 重なり{r['overlap']}/3 "
+              f"ハナ{'的中' if r['hana_hit'] else '外れ'} "
+              f"(実績ハナ馬sim{r['leader_sim_rank']}位) "
+              f"外れた実績前馬: {miss_s}")
+    _fn = len(_front_rows)
+    _ov = sum(r['overlap'] for r in _front_rows)
+    _hana = sum(1 for r in _front_rows if r['hana_hit'])
+    _lead = sum(1 for r in _front_rows if r['leader_in_top3'])
+    # 偶然水準: 重なり期待値=9/頭数、ハナ的中=1/頭数、包含=3/頭数
+    _ov_chance = sum(9.0 / r['n'] for r in _front_rows)
+    _hana_chance = sum(1.0 / r['n'] for r in _front_rows) / _fn
+    _lead_chance = sum(3.0 / r['n'] for r in _front_rows) / _fn
+    print(f"  平均（{_fn}レース）: 前3頭重なり{_ov}/{3 * _fn} "
+          f"(1レース平均{_ov / _fn:.2f}頭、偶然期待{_ov_chance:.1f}頭) "
+          f"ハナ的中{_hana}/{_fn} ({_hana / _fn:.1%}、偶然{_hana_chance:.1%}) "
+          f"実績ハナ馬のsim上位3頭包含{_lead}/{_fn} "
+          f"({_lead / _fn:.1%}、偶然{_lead_chance:.1%})")
+    if _front_miss_total:
+        print('  外れた実績前3頭の脚質内訳: ' + ' / '.join(
+            f'{st}{c}頭' for st, c in sorted(_front_miss_style.items()))
+            + f'（計{_front_miss_total}頭。補正は蓄積後の判断）')
+else:
+    print('  対象なし（corner_mean_rank 1c と passing_1c が揃うレースなし）')
+print('  判定（演算7、項目AND）: 7-1 前3頭重なり平均≧1.50頭/レース、')
+print('  7-2 実績ハナ馬のsim上位3頭包含率≧50%、7-3 ハナ的中率≧25%、')
+print('  7-4 外れた実績前3頭の記録率100%（脚質・騎手・sim順位）。')
+print('  正式判定は対象20レース到達時（それ未満は暫定）。項目6-9の')
+print('  スペックは変えず、演算7で置き換えない。')
