@@ -1,6 +1,38 @@
 {
-  "generated_at": "2026-12-16T12:23:31",
+  "generated_at": "2026-12-18T16:17:29",
   "races": [
+    {
+      "file": "races/261220_阪神_朝日杯フューチュリティステークス.html",
+      "stem": "261220_阪神_朝日杯フューチュリティステークス",
+      "date": "2026/12/20",
+      "venue": "阪神",
+      "race_name": "朝日杯フューチュリティステークス",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや荒れる",
+        "gap_ratio": 0.19
+      },
+      "race_shape_class": "yaya-are",
+      "betting_estimate": null
+    },
+    {
+      "file": "races/261219_中山_ターコイズステークス.html",
+      "stem": "261219_中山_ターコイズステークス",
+      "date": "2026/12/19",
+      "venue": "中山",
+      "race_name": "ターコイズステークス",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや荒れる",
+        "gap_ratio": 0.112
+      },
+      "race_shape_class": "yaya-are",
+      "betting_estimate": null
+    },
     {
       "file": "races/261213_阪神_阪神JF.html",
       "stem": "261213_阪神_阪神JF",
