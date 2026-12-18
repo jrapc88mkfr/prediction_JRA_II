@@ -109,12 +109,12 @@
   {"race_name": "中日新聞杯", "date": "2026/12/12", "venue": "中京", "race_no": "11", "work_slug": "chunichi-shimbun-hai", "active": false, "memo": " ✓処理済み ✓処理済み ✓処理済み", "surface": "芝", "distance": 2000},
   {"race_name": "カペラステークス", "date": "2026/12/13", "venue": "中山", "race_no": "11", "work_slug": "capella-stakes", "active": false, "memo": " ✓処理済み ✓処理済み ✓処理済み ✓処理済み ✓処理済み", "surface": "ダ", "distance": 1200},
   {"race_name": "阪神JF", "date": "2026/12/13", "venue": "阪神", "race_no": "11", "work_slug": "hanshin-juvenile-fillies", "active": false, "memo": " ✓処理済み ✓処理済み ✓処理済み ✓処理済み ✓処理済み", "surface": "芝", "distance": 1600},
-  {"race_name": "ターコイズステークス", "date": "2026/12/19", "venue": "中山", "race_no": "11", "work_slug": "turquoise-stakes", "active": true, "memo": "", "surface": "芝", "distance": 1600},
+  {"race_name": "ターコイズステークス", "date": "2026/12/19", "venue": "中山", "race_no": "11", "work_slug": "turquoise-stakes", "active": false, "memo": " ✓処理済み", "surface": "芝", "distance": 1600},
   {"race_name": "ホープフルステークス", "date": "2026/12/26", "venue": "中山", "race_no": "11", "work_slug": "hopeful-stakes", "active": false, "memo": "", "surface": "芝", "distance": 2000},
   {"race_name": "有馬記念", "date": "2026/12/27", "venue": "中山", "race_no": "11", "work_slug": "arima-kinen", "active": false, "memo": "", "surface": "芝", "distance": 2500},
   {"race_name": "東京ジャンプステークス", "date": "2026/6/13", "venue": "東京", "race_no": "4", "work_slug": "tokyo-jump-stakes", "active": false, "memo": ""},
   {"race_name": "函館スプリントステークス", "date": "2026/6/13", "venue": "函館", "race_no": "11", "work_slug": "hakodate-sprint-stakes", "active": false, "memo": "", "surface": "芝", "distance": 1200},
   {"race_name": "キーンランドカップ", "date": "2026/8/23", "venue": "札幌", "race_no": "11", "work_slug": "keeneland-cup", "active": false, "memo": "", "surface": "芝", "distance": 1200},
   {"race_name": "ジャパンカップ", "date": "2026/11/29", "venue": "東京", "race_no": "12", "work_slug": "japan-cup", "active": false, "memo": " ✓処理済み ✓処理済み", "surface": "芝", "distance": 2400},
-  {"race_name": "朝日杯フューチュリティステークス", "date": "2026/12/20", "venue": "阪神", "race_no": "11", "work_slug": "asahi-hai-futurity-stakes", "active": true, "memo": "", "surface": "芝", "distance": 1600}
+  {"race_name": "朝日杯フューチュリティステークス", "date": "2026/12/20", "venue": "阪神", "race_no": "11", "work_slug": "asahi-hai-futurity-stakes", "active": false, "memo": " ✓処理済み", "surface": "芝", "distance": 1600}
 ]}
