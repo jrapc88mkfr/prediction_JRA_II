@@ -84,10 +84,27 @@ def calc_mishap_bonus(comment: str) -> int:
         "長期休養明け" → 5
         "" → 0
     """
+    mishap, layoff = calc_mishap_bonus_split(comment)
+    return mishap + layoff
+
+
+# 休養系キーワード（しくじり補正の中でマイナスになる唯一のグループ）
+LAYOFF_KEYWORDS = {"年以上の長期休養", "長期休養明け", "ヵ月休養明け", "ぶりの実戦"}
+
+
+def calc_mishap_bonus_split(comment: str):
+    """しくじり補正を (休養を除くしくじり分, 休養ペナルティ分) に分けて返す。
+
+    【2026-12-19 記録追加・項目2-7用】従来は休養ペナルティがしくじり補正に
+    混ざって保存され、補正要素別Δ（項目2-5〜2-7）で分離できなかった。
+    分離記録のためだけの関数で、合計は従来の calc_mishap_bonus と完全一致
+    （上限15の切り捨て分はしくじり分から引く）。予想・補正値は変わらない。
+    """
     if not comment:
-        return 0
+        return 0, 0
 
     total = 0
+    layoff = 0
     for group in MISHAP_BONUS_GROUPS:
         # グループ内でマッチしたキーワードから1つだけ採用（二重計上防止）。
         # 【v4修正】従来は group_max の初期値が 0 だったため、マイナス補正
@@ -101,7 +118,10 @@ def calc_mishap_bonus(comment: str) -> int:
             if keyword in comment
         ]
         if matched:
-            total += max(matched, key=abs)
+            picked = max(matched, key=abs)
+            total += picked
+            if set(group) & LAYOFF_KEYWORDS:
+                layoff += picked
 
     # グループ未所属キーワード（距離・初距離等）
     ungrouped = set(MISHAP_BONUS_TABLE.keys())
@@ -111,7 +131,9 @@ def calc_mishap_bonus(comment: str) -> int:
         if keyword in comment:
             total += MISHAP_BONUS_TABLE.get(keyword, 0)
 
-    return min(total, MISHAP_BONUS_MAX)
+    capped = min(total, MISHAP_BONUS_MAX)
+    # 上限切り捨て分はしくじり分から引く（合計は従来値と完全一致）
+    return capped - layoff, layoff
 
 
 # ============================================================
