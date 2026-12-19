@@ -122,6 +122,21 @@ def build_sim_reasons(race):
     corner_4c = corner.get("4c") or {}
     pace = str(race.get("pace") or "")
     pace_label = pace[0] if pace[:1] in ("H", "M", "S") else ""
+    # 理由のペース文言は「想定ペース」表示ではなく、展開確率バーと同じ
+    # sim試行分布（pace_style_stats）に合わせる。試行で最大のペースが
+    # H/Sのときだけその文言を使い、M最大・同数のときはペース文言を
+    # 出さず脚質分岐（前崩れの受け皿等）に任せる。分布が無い旧レースは
+    # 従来どおり想定ペースで判定する（後方互換）。
+    pace_probs = build_pace_probs(race)
+    if pace_probs:
+        ranked = sorted(pace_probs["items"],
+                        key=lambda it: it["trials"], reverse=True)
+        if ranked[0]["trials"] == ranked[1]["trials"]:
+            pace_label = ""
+        elif ranked[0]["label"] in ("H", "S"):
+            pace_label = ranked[0]["label"]
+        else:  # Mが最大
+            pace_label = ""
 
     styles = [h.get("style") or "" for h in sim_horses]
     escape_n = styles.count("逃")
@@ -175,7 +190,8 @@ def build_sim_reasons(race):
                            + ("前へ行く形" if style in ("逃", "先")
                               else "後方から差す形"))
 
-        # 2) 展開との相性（想定ペース×脚質×逃げ馬頭数）
+        # 2) 展開との相性（試行分布で最大のペース×脚質×逃げ馬頭数。
+        #    分布が無い旧レースのみ想定ペースで判定）
         if pace_label == "H" and style in ("差", "追") and escape_n >= 3:
             phrases.append(f"Hペースで前崩れ恩恵")
         elif (pace_label == "H" and style in ("逃", "先") and escape_n >= 3
