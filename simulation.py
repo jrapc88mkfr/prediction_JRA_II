@@ -59,6 +59,14 @@ front_idx係数0.03→0.01に弱め、代わりに先頭（先頭との差0.5m�
 0.025を維持（ability:sharp比は1:10→1:5）。残Failは6-6暫定・6-7で不変。
 判定は次の20レースで行う。
 
+2026-12-20 ability・sharp中候補採用（ユーザー決定・効果が上がる方を先に）:
+ability 0.0025→0.005、sharp 0.025→0.0375。根拠: 実データ38レースでMペース
+16Rは勝ち馬4C後ろ1/3から0勝、後方かつsharp<=0は0/41勝。保存入力16R試算で
+Fail数（6-1〜6-8）4→3（6-8がPass転じ）、切れ味なし差追の勝ちシェア
+8.0%→5.4%。強候補（0.0075/0.05）はtop1最大52.4%の過集中で不採用。
+ペース代理指標は記録のみ（全距離、sim接続は後回し・効果切り分けのため）。
+判定は事前登録し次の20レースで継続/撤回（README参照）。
+
 判定基準の整理（2026-12-13、コード変更なし）:
 - 6-4 先行偏り: 比較対象は13レース実績（逃げ勝ち2/13=15.4%）ではなく、
   パケット35レースの勝ち馬脚質ベンチマーク（不明4件を除く31件で逃35.5%）を
@@ -309,9 +317,52 @@ ENERGY_K = 0.0007         # 消耗1単位あたりの上がり速度低下率（
 PACE_H_DIFF = 1.2   # 後半3F−前半3F がこれ以上ならH（前が速く後半失速）
 PACE_S_DIFF = -1.0  # これ以下ならS（前が遅く後半加速）
 ENERGY_MAX = 0.06         # 上がり速度低下の上限（6%、安全弁）
-ABILITY_K = 0.0025        # ability（z(class_score)）1zあたりの速度係数
-                          # （分離版: abilityは現行0.0025のまま、コーナー記録＋
-                          #   ラップ形状記録のみ追加。0.005版はパッケージ直下）
+ABILITY_K = 0.005         # ability（z(class_score)）1zあたりの速度係数
+                          # （2026-12-20中候補採用: 0.0025→0.005。判定は次の20レース）
+SHARP_K = 0.0375          # sharp（z(過去上がり3F)反転）1zあたりの直線速度係数
+                          # （2026-12-20中候補採用: 0.025→0.0375）
+
+# ---- ペース代理指標（2026-12-20、記録のみ・全距離） ----
+# 前方速度代理指標を記録するだけで sim には接続しない（接続は後回し。
+# ability・sharp変更と同時に入れると効果の切り分けができないため）。
+# 定義: 各馬の前走〜3走前で最初の通過順位1〜2番手だった走の
+# (距離-600)÷(走破時計-上がり3F) の最大値。レース指標は上位3頭平均。
+_PAST_RUN = re.compile(r"(\d{3,4})m\s+(\d+):(\d+\.\d)[良稍重不]?\s+(\d{2}\.\d)")
+_PAST_PASS = re.compile(r"(\d+)(?:-\d+){1,3}\s")
+
+
+def pace_proxy(rawdata):
+    if isinstance(rawdata, list):
+        entries = [(r.get("馬名"), r) for r in rawdata if isinstance(r, dict)]
+    elif isinstance(rawdata, dict):
+        entries = list(rawdata.items())
+    else:
+        entries = []
+    per_horse = {}
+    for name, r in entries:
+        if not name or not isinstance(r, dict):
+            continue
+        speeds = []
+        for key in ("前走", "前々走", "3走前"):
+            v = r.get(key)
+            if not isinstance(v, str):
+                continue
+            m, pm = _PAST_RUN.search(v), _PAST_PASS.search(v)
+            if not m or not pm or int(pm.group(1)) > 2:
+                continue
+            dist = int(m.group(1))
+            t = int(m.group(2)) * 60 + float(m.group(3))
+            agari = float(m.group(4))
+            if dist > 600 and t > agari:
+                speeds.append((dist - 600) / (t - agari))
+        if speeds:
+            per_horse[name] = round(max(speeds), 3)
+    vals = sorted(per_horse.values(), reverse=True)
+    value = round(statistics.mean(vals[:3]), 3) if len(vals) >= 3 else None
+    return {"value": value, "top3": vals[:3], "n_horses": len(vals),
+            "per_horse": per_horse, "applied": False,
+            "pace_mu": 0.0, "pace_sd": 0.0, "center": 17.5}
+
 
 
 def _segment_speeds(surface, distance):
@@ -463,7 +514,7 @@ class _Sim:
                                               (self.straight - rem)
                                               / max(self.straight, 1.0)))
                     v = seg_late * base[i] * (
-                        1.0 + self.sharp[i] * 0.025 + (0.5 - self.front[i]) * 0.005 - pressure * self.front[i] + late_form[i]
+                        1.0 + self.sharp[i] * SHARP_K + (0.5 - self.front[i]) * 0.005 - pressure * self.front[i] + late_form[i]
                         - energy - fade - exposure + straight_form[i] * straight_w)
                 elif d < 1000.0:
                     w = 1.0 - (d / 1000.0) * 0.5
@@ -862,6 +913,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
                          if ana else None),
             "trajectory": trajectory,
             "pace_style_stats": pace_style_stats,
+            "pace_proxy": pace_proxy(rawdata),
             "corner_checkpoints_m": {k: round(v, 1)
                                      for k, v in checkpoints.items()},
             "corner_mean_rank": corner_mean_rank,
