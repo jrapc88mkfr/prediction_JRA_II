@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T23:09:52",
+  "generated_at": "2026-12-19T01:59:09",
   "races": [
     {
       "file": "races/261220_阪神_朝日杯フューチュリティステークス.html",
@@ -15,7 +15,29 @@
         "gap_ratio": 0.19
       },
       "race_shape_class": "yaya-are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "2-11": 9.8,
+          "11-17": 16,
+          "11-13": 14
+        },
+        "umaren_avg": 13,
+        "sanrenpuku": {
+          "11-13-17": 41,
+          "11-13-14": 60,
+          "11-14-17": 70,
+          "2-11-17": 29,
+          "2-11-13": 25,
+          "2-11-14": 42,
+          "2-4-11": 17,
+          "4-11-17": 28,
+          "4-11-13": 24,
+          "4-11-14": 40
+        },
+        "sanrenpuku_avg": 37,
+        "assumed_hit_rate": 0.28,
+        "expected_value": 10
+      }
     },
     {
       "file": "races/261219_中山_ターコイズステークス.html",
@@ -31,7 +53,29 @@
         "gap_ratio": 0.112
       },
       "race_shape_class": "yaya-are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "2-12": 5.4,
+          "12-14": 11,
+          "1-12": 15
+        },
+        "umaren_avg": 11,
+        "sanrenpuku": {
+          "2-12-14": 15,
+          "2-7-12": 111,
+          "2-8-12": 43,
+          "1-12-14": 44,
+          "1-2-12": 19,
+          "1-7-12": 337,
+          "1-8-12": 130,
+          "7-12-14": 252,
+          "7-8-12": 744,
+          "8-12-14": 97
+        },
+        "sanrenpuku_avg": 179,
+        "assumed_hit_rate": 0.28,
+        "expected_value": 50
+      }
     },
     {
       "file": "races/261213_阪神_阪神JF.html",
