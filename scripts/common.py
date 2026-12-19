@@ -382,6 +382,9 @@ def generate_pace_forecast(horses: list[dict], race: dict) -> str:
         head = f"{course}。" if course else ""
 
     pace_label = race.get("pace", "") or ""
+    sim_pace = race.get("_sim_pace") or {}
+    sim_dom = (sim_pace.get("dominant") or {}).get("label", "")
+    sim_dom_pct = (sim_pace.get("dominant") or {}).get("pct")
     marked = _marked_horses(horses)
 
     hd = {e.get("馬名"): e for e in (race.get("horse_data") or []) if isinstance(e, dict)}
@@ -408,10 +411,16 @@ def generate_pace_forecast(horses: list[dict], race: dict) -> str:
     # ---- ① 先手争い ----
     if len(style_known) >= 4:
         if len(nige) >= 5:
-            sentences.append(f"逃げ・先行タイプが{len(nige) + len(senko)}頭と前に集中しており、先手争いが激しくなれば前半からペースが上がる。")
+            if sim_dom in ("M", "S"):
+                sentences.append(f"逃げ・先行タイプが{len(nige) + len(senko)}頭と前に集中するが、シミュレーション1000回ではペースは上がらず{sim_dom}ペース中心（{sim_dom_pct}%）の分布。前は固まるが速くはならない形が想定される。")
+            else:
+                sentences.append(f"逃げ・先行タイプが{len(nige) + len(senko)}頭と前に集中しており、先手争いが激しくなれば前半からペースが上がる。")
         elif len(nige) >= 3:
             names = _join_names(sorted(nige, key=lambda h: (_waku(h) is None, _waku(h) or 0)), with_mark=False)
-            sentences.append(f"逃げ馬は{names}の{len(nige)}頭と多く、先手争いが激しくなれば前半からペースが上がる。")
+            if sim_dom in ("M", "S"):
+                sentences.append(f"逃げ馬は{names}の{len(nige)}頭と多いが、シミュレーション1000回では{sim_dom}ペース中心（{sim_dom_pct}%）で、前は固まるが速くはならない形が想定される。")
+            else:
+                sentences.append(f"逃げ馬は{names}の{len(nige)}頭と多く、先手争いが激しくなれば前半からペースが上がる。")
         elif len(nige) == 2:
             a, b = sorted(nige, key=lambda h: (_waku(h) is None, _waku(h) or 0))
             wa, wb = _waku(a), _waku(b)
@@ -452,7 +461,7 @@ def generate_pace_forecast(horses: list[dict], race: dict) -> str:
             else:
                 sentences.append(f"想定は{pace_label}で、前が止まりにくい流れになりそうだ。")
         else:
-            sentences.append(f"想定は{pace_label}。極端な流れにはなりにくく、好位を確保した馬同士の力勝負になりそうだ。")
+            sentences.append(f"想定は{pace_label}（シミュレーション分布の最大）。極端な流れにはなりにくく、好位を確保した馬同士の力勝負になりそうだ。")
 
     # ---- ③ コース・馬場情報 ----
     ci = race.get("course_info") or {}

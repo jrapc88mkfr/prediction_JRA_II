@@ -106,7 +106,9 @@ def build_pace_probs(race):
         return None
     for it in items:
         it["pct"] = round(it["trials"] / total * 100, 1)
-    return {"total": total, "items": items}
+    ranked = sorted(items, key=lambda it: it["trials"], reverse=True)
+    return {"total": total, "items": items,
+            "dominant": ranked[0], "second": ranked[1]}
 
 
 def build_sim_reasons(race):
@@ -122,21 +124,15 @@ def build_sim_reasons(race):
     corner_4c = corner.get("4c") or {}
     pace = str(race.get("pace") or "")
     pace_label = pace[0] if pace[:1] in ("H", "M", "S") else ""
-    # 理由のペース文言は「想定ペース」表示ではなく、展開確率バーと同じ
-    # sim試行分布（pace_style_stats）に合わせる。試行で最大のペースが
-    # H/Sのときだけその文言を使い、M最大・同数のときはペース文言を
-    # 出さず脚質分岐（前崩れの受け皿等）に任せる。分布が無い旧レースは
-    # 従来どおり想定ペースで判定する（後方互換）。
+    # 理由のペース文言は展開確率バーと同じsim試行分布（pace_style_stats）
+    # の最大割合に合わせる。M最大ならM、S最大ならSの文言を出す。
+    # 分布が無い旧レースは従来どおり想定ペースで判定する（後方互換）。
     pace_probs = build_pace_probs(race)
+    pace_pct = {}
     if pace_probs:
-        ranked = sorted(pace_probs["items"],
-                        key=lambda it: it["trials"], reverse=True)
-        if ranked[0]["trials"] == ranked[1]["trials"]:
-            pace_label = ""
-        elif ranked[0]["label"] in ("H", "S"):
-            pace_label = ranked[0]["label"]
-        else:  # Mが最大
-            pace_label = ""
+        pace_pct = {it["label"]: it["pct"] for it in pace_probs["items"]}
+        # 最大割合のペースを想定として使う（M最大ならMとして文言を出す）
+        pace_label = pace_probs["dominant"]["label"]
 
     styles = [h.get("style") or "" for h in sim_horses]
     escape_n = styles.count("逃")
@@ -202,12 +198,23 @@ def build_sim_reasons(race):
             else:
                 phrases.append("Hペースで前消耗")
         elif pace_label == "S" and style in ("逃", "先"):
-            phrases.append("Sペースで前残り")
+            phrases.append("Sペース中心で前残り" if rank == 1 else "Sペース中心で前目有利")
         elif pace_label == "S" and style in ("差", "追"):
-            phrases.append("Sペースで届きにくい")
-        elif style in ("差", "追") and same_n <= 2 and escape_n >= 4:
+            phrases.append("Sペース中心で届きにくい")
+        elif pace_label == "M" and style in ("逃", "先"):
+            # 逃げが多くてもsimでペースが上がらない分布では「消耗」とは書かない
+            if rank == 1:
+                phrases.append("Mペース中心で" + ("逃げ粘る" if style == "逃" else "好位から抜け出す"))
+            else:
+                phrases.append("Mペース中心で好位有利")
+        elif pace_label == "M" and style in ("差", "追"):
+            if isinstance(c4, (int, float)) and field and c4 / field > 0.7:
+                phrases.append("Mペース中心で後方からは届きにくい")
+            else:
+                phrases.append("Mペース中心で好位から抜け出し狙い")
+        elif style in ("差", "追") and same_n <= 2 and escape_n >= 4 and pace_pct.get("H", 100) >= 30:
             phrases.append("前崩れの受け皿")
-        elif style == "逃" and escape_n >= 4:
+        elif style == "逃" and escape_n >= 4 and pace_pct.get("H", 100) >= 30:
             phrases.append(f"逃げ{escape_n}頭で消耗"
                            + ("だが逃げ粘る" if rank == 1 else ""))
 
@@ -326,7 +333,16 @@ def build_all():
                 review = build_review(race, load_json(ppath))
 
         horses = build_horses(race)
-        pace_forecast = generate_pace_forecast(horses, race)
+        # 展開予想の「想定ペース」は脚質頭数ベースの旧想定ではなく、
+        # sim試行分布の最大割合に合わせる（表示のみ、JSONのpaceは不変）。
+        _pp = build_pace_probs(race)
+        if _pp:
+            _race_disp = dict(race)
+            _race_disp["pace"] = f"{_pp['dominant']['label']}ペース"
+            _race_disp["_sim_pace"] = _pp
+            pace_forecast = generate_pace_forecast(horses, _race_disp)
+        else:
+            pace_forecast = generate_pace_forecast(horses, race)
 
         # 枠順の有利不利: 候補のコースキーを優先し、無ければ schedule から引く
         # 障害レースは平地の枠統計の対象外（候補キーの残留値も使わない）
