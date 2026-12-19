@@ -21,6 +21,8 @@ import shutil
 import sys
 import datetime
 import hashlib
+import re
+import statistics
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
@@ -59,6 +61,170 @@ def load_json(path):
 
 def result_path_for(stem):
     return os.path.join(RESULTS_DIR, f"{stem}_result.json")
+
+
+# ---------------------------------------------------------------------------
+# シミュレーション集計表の「なぜこの順位か」理由コメント（表示のみ）
+#
+# JSONに保存済みの数値だけから自動生成する。予想・シミュレーションの
+# 計算には一切使わない。材料は sim集計（勝率・複勝率・期待着順・脚質・
+# コーナー平均位置）、prediction（class_score・win_prob）、horse_data
+# （同脚質頭数・逃げ馬頭数）、rawdataの過去上がり3F平均（simのsharp入力と
+# 同じ取り方）で、調教・騎手・斤量などsim入力でない要素は理由に使わない。
+# ---------------------------------------------------------------------------
+_AGARI_RE = re.compile(r"\d+:\d+\.\d+\s*[良稍重不]?\s*(\d{2}\.\d)")
+_PAST_KEYS = ("前走", "前々走", "3走前", "4走前", "5走前")
+
+
+def _zscores(values):
+    """{キー: 数値} -> {キー: zスコア}。数値が無いキーは除く。"""
+    items = [(k, float(v)) for k, v in values.items()
+             if isinstance(v, (int, float))]
+    if len(items) < 2:
+        return {k: 0.0 for k, _ in items}
+    vals = [v for _, v in items]
+    mean = statistics.mean(vals)
+    sd = statistics.pstdev(vals) or 1.0
+    return {k: (v - mean) / sd for k, v in items}
+
+
+def build_sim_reasons(race):
+    """{馬番(str): 理由コメント} を返す。simulationが無ければ空dict。"""
+    sim = race.get("simulation") or {}
+    sim_horses = sim.get("horses") or []
+    if not sim_horses:
+        return {}
+
+    field = len(sim_horses)
+    pred = {p.get("馬番"): p for p in race.get("prediction") or []}
+    corner = sim.get("corner_mean_rank") or {}
+    corner_4c = corner.get("4c") or {}
+    pace = str(race.get("pace") or "")
+    pace_label = pace[0] if pace[:1] in ("H", "M", "S") else ""
+
+    styles = [h.get("style") or "" for h in sim_horses]
+    escape_n = styles.count("逃")
+
+    # 能力（class_score）と切れ味（過去上がり3F平均。速いほどsharpは+）のz
+    ability_z = _zscores({no: p.get("class_score")
+                          for no, p in pred.items()})
+    raw = race.get("rawdata") or {}
+    if isinstance(raw, list):  # 現行JSONは馬名入りのリスト形式
+        raw = {r.get("馬名"): r for r in raw if isinstance(r, dict)}
+    agari_mean = {}
+    for h in sim_horses:
+        vals = []
+        rec = raw.get(h.get("name")) or {}
+        for key in _PAST_KEYS:
+            text = rec.get(key)
+            if text:
+                m = _AGARI_RE.search(str(text))
+                if m:
+                    vals.append(float(m.group(1)))
+        if vals:
+            agari_mean[h.get("no")] = statistics.mean(vals)
+    sharp_z = {no: -z for no, z in _zscores(agari_mean).items()}
+
+    reasons = {}
+    for rank, h in enumerate(sim_horses, start=1):
+        no = h.get("no")
+        style = h.get("style") or ""
+        same_n = styles.count(style) if style else 0
+        win_rate = float(h.get("win_rate") or 0.0)
+        place_rate = float(h.get("place_rate") or 0.0)
+        exp_rank = h.get("exp_rank")
+        # 勝率計算版はオッズ更新後の最新prediction.win_probを正とし、
+        # 無ければ生成時点のスナップショット（win_prob_model）を使う
+        win_prob = (pred.get(no) or {}).get("win_prob")
+        if win_prob is None:
+            win_prob = h.get("win_prob_model")
+        az = ability_z.get(no)
+        sz = sharp_z.get(no)
+        c4 = corner_4c.get(str(no))
+
+        phrases = []
+
+        # 1) 位置取り（コーナー平均位置があればそれを、無ければ脚質で）
+        if isinstance(c4, (int, float)):
+            ratio = c4 / field if field else 0.5
+            where = "前目" if ratio <= 0.35 else ("中団" if ratio <= 0.7 else "後方")
+            phrases.append(f"4C平均{c4:.1f}番手の{where}（{style}）")
+        elif style:
+            phrases.append(f"{style}の脚質で"
+                           + ("前へ行く形" if style in ("逃", "先")
+                              else "後方から差す形"))
+
+        # 2) 展開との相性（想定ペース×脚質×逃げ馬頭数）
+        if pace_label == "H" and style in ("差", "追") and escape_n >= 3:
+            phrases.append(f"逃げ{escape_n}頭のHペース想定で、前崩れの恩恵を受けやすい")
+        elif (pace_label == "H" and style in ("逃", "先") and escape_n >= 3
+              and not (isinstance(c4, (int, float)) and field and c4 / field > 0.7)):
+            phrases.append(f"逃げ{escape_n}頭のHペース想定で、前での消耗を受けやすい")
+        elif pace_label == "S" and style in ("逃", "先"):
+            phrases.append("Sペース想定で前が残りやすい")
+        elif pace_label == "S" and style in ("差", "追"):
+            phrases.append("Sペース想定では後方から届きにくい")
+        elif style in ("差", "追") and same_n <= 2 and escape_n >= 4:
+            phrases.append(f"差し・追込が少なく（同脚質{same_n}頭）、前崩れ時の受け皿になりやすい")
+        elif style == "逃" and escape_n >= 4:
+            phrases.append(f"逃げ{escape_n}頭でハナ争い・消耗の対象になりやすい")
+
+        # 3) 切れ味と能力（sim入力の2要素。どちらか強い方を優先して両方まで）
+        if sz is not None and sz >= 0.7:
+            phrases.append(f"上がりの切れ味が上位（sharp {sz:+.1f}）")
+        elif sz is not None and sz <= -0.7:
+            phrases.append(f"上がりの切れ味は弱め（sharp {sz:+.1f}）")
+        if az is not None and az >= 0.8:
+            phrases.append("能力評価（class_score）も上位")
+        elif az is not None and az <= -0.8:
+            phrases.append("能力評価（class_score）は下位")
+
+        # 4) 勝率計算版との乖離（展開評価が順位を動かした馬を明示）
+        if isinstance(win_prob, (int, float)):
+            diff_pt = (win_rate - float(win_prob)) * 100
+            if diff_pt >= 8:
+                phrases.append(
+                    f"勝率計算版{float(win_prob) * 100:.1f}%よりsimが高く、"
+                    "展開面の評価が順位を押し上げた")
+            elif diff_pt <= -8:
+                phrases.append(
+                    f"勝率計算版{float(win_prob) * 100:.1f}%よりsimが低く、"
+                    "展開面で割り引かれた")
+
+        # 5) 安定感（材料が少ない馬の補足。最大3フレーズまで）
+        if len(phrases) < 3 and isinstance(exp_rank, (int, float)):
+            if exp_rank <= field / 3 and place_rate >= 0.3:
+                phrases.append(f"期待着順{exp_rank:.1f}で着順も安定")
+            elif win_rate >= 0.08 and exp_rank > field * 0.45:
+                phrases.append("勝ち切る形はあるが着順のばらつきが大きい")
+            elif rank > field * 0.7:
+                phrases.append("勝ち切る形が少なく下位評価")
+
+        # 勝率計算版との大きな乖離がある馬は、その説明を落とさないよう4文まで許す
+        divergence = [ph for ph in phrases if "勝率計算版" in ph]
+        cap = 4 if divergence else 3
+        chosen = phrases[:cap]
+        if divergence and divergence[0] not in chosen:
+            chosen = phrases[:cap - 1] + divergence
+        reasons[str(no)] = "。".join(chosen) + "。"
+    return reasons
+
+
+def sim_win_prob_display(race):
+    """集計表の勝率計算版列に出す値 {馬番(str): win_prob}。
+
+    オッズ更新でprediction.win_probが再計算されるため最新値を表示し、
+    predictionが無い旧レースでは生成時点のwin_prob_modelに落とす。
+    """
+    sim = race.get("simulation") or {}
+    pred = {p.get("馬番"): p for p in race.get("prediction") or []}
+    out = {}
+    for h in sim.get("horses") or []:
+        value = (pred.get(h.get("no")) or {}).get("win_prob")
+        if value is None:
+            value = h.get("win_prob_model")
+        out[str(h.get("no"))] = value
+    return out
 
 
 def build_all():
@@ -140,6 +306,8 @@ def build_all():
             result=result,
             review=review,
             pace_forecast=pace_forecast,
+            sim_reasons=build_sim_reasons(race),
+            sim_win_prob=sim_win_prob_display(race),
             waku=waku,
             waku_key=waku_key,
             waku_total=waku_total,
