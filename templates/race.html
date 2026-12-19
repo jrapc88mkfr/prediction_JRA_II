@@ -15,20 +15,6 @@
       <a class="btn-pixel ghost" href="{{ index_href }}">←レース選択</a>
       <div class="race-title">{{ race.date }}_{{ race.course }}{{ race.distance }}　{{ race.race_name }}</div>
       <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
-      {% set mark_order = ['◎','○','▲','△','☆'] %}
-      {% set marked = [] %}
-      {% for m in mark_order %}{% for h in horses if h.mark == m %}{% set _ = marked.append(h) %}{% endfor %}{% endfor %}
-      {% if marked %}
-      <div class="mark-order" aria-label="印順">
-        <span class="mo-label">印順</span>
-        {% for h in marked %}<span class="mo-item" onclick="showDetail({{ h.no }})"><span class="{{ h.mark_class }}">{{ h.mark }}</span>{{ h.no }} {{ h.name }}</span>{% endfor %}
-      </div>
-      <style>
-        .mark-order { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 12px; font-size: 0.88rem; color: var(--c7-white); padding: 2px 2px 4px; }
-        .mark-order .mo-label { color: var(--c10-yellow); font-size: 0.78rem; }
-        .mark-order .mo-item { white-space: nowrap; cursor: pointer; }
-      </style>
-      {% endif %}
     </div>
 
     <div class="horse-cards">
@@ -40,6 +26,7 @@
            data-no="{{ h.no }}"
            data-odds="{{ h.odds_val if h.odds_val is not none else 9999 }}"
            data-index="{{ h.index if h.index is not none else 0 }}"
+           data-mark="{{ {'◎':0,'○':1,'▲':2,'△':3,'☆':4}.get(h.mark, 9) }}"
            onclick="showDetail({{ h.no }})">
         <div class="hc-row1">
           <span class="mark-cell {{ h.mark_class }}">{{ h.mark }}</span>
