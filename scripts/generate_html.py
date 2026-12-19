@@ -20,6 +20,7 @@ import os
 import shutil
 import sys
 import datetime
+import hashlib
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
@@ -86,6 +87,21 @@ def build_all():
                 schedule_map[r.get("race_name", "")] = \
                     f"{r.get('venue', '')}_{r['surface']}_{r['distance']}"
 
+    # static資産のハッシュをバージョンとして付け、ブラウザキャッシュの旧JS/CSSを避ける。
+    # script.js は小さいのでHTMLへ埋め込み、キャッシュの影響を完全に無くす。
+    _h = hashlib.md5()
+    for _name in ("style.css", "script.js", "sim_viz.js"):
+        _path = os.path.join(STATIC_DIR, _name)
+        if os.path.exists(_path):
+            with open(_path, "rb") as _f:
+                _h.update(_f.read())
+    asset_version = _h.hexdigest()[:10]
+    inline_js = ""
+    _script_path = os.path.join(STATIC_DIR, "script.js")
+    if os.path.exists(_script_path):
+        with open(_script_path, encoding="utf-8") as _f:
+            inline_js = _f.read()
+
     race_tmpl = env.get_template("race.html")
     manifest = []
     bet_rows = []
@@ -128,6 +144,8 @@ def build_all():
             waku_key=waku_key,
             waku_total=waku_total,
             static_prefix="../static/",
+            asset_version=asset_version,
+            inline_js=inline_js,
             index_href="../index.html",
         )
         out_path = os.path.join(PUBLIC_DIR, "races", f"{stem}.html")
@@ -179,6 +197,7 @@ def build_all():
         bet_rows=bet_rows,
         bet_summary=bet_summary,
         static_prefix="static/",
+        asset_version=asset_version,
         generated_at=datetime.datetime.now().strftime("%Y/%m/%d %H:%M"),
     )
     with open(os.path.join(PUBLIC_DIR, "index.html"), "w", encoding="utf-8") as f:
