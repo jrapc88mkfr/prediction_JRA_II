@@ -148,7 +148,7 @@ def build_sim_reasons(race):
         if isinstance(c4, (int, float)):
             ratio = c4 / field if field else 0.5
             where = "前目" if ratio <= 0.35 else ("中団" if ratio <= 0.7 else "後方")
-            phrases.append(f"4C平均{c4:.1f}番手の{where}（{style}）")
+            phrases.append(f"4C{c4:.1f}番手・{where}（{style}）")
         elif style:
             phrases.append(f"{style}の脚質で"
                            + ("前へ行く形" if style in ("逃", "先")
@@ -156,56 +156,51 @@ def build_sim_reasons(race):
 
         # 2) 展開との相性（想定ペース×脚質×逃げ馬頭数）
         if pace_label == "H" and style in ("差", "追") and escape_n >= 3:
-            phrases.append(f"逃げ{escape_n}頭のHペース想定で、前崩れの恩恵を受けやすい")
+            phrases.append(f"Hペースで前崩れ恩恵")
         elif (pace_label == "H" and style in ("逃", "先") and escape_n >= 3
               and not (isinstance(c4, (int, float)) and field and c4 / field > 0.7)):
-            phrases.append(f"逃げ{escape_n}頭のHペース想定で、前での消耗を受けやすい")
+            phrases.append(f"Hペースで前消耗")
         elif pace_label == "S" and style in ("逃", "先"):
-            phrases.append("Sペース想定で前が残りやすい")
+            phrases.append("Sペースで前残り")
         elif pace_label == "S" and style in ("差", "追"):
-            phrases.append("Sペース想定では後方から届きにくい")
+            phrases.append("Sペースで届きにくい")
         elif style in ("差", "追") and same_n <= 2 and escape_n >= 4:
-            phrases.append(f"差し・追込が少なく（同脚質{same_n}頭）、前崩れ時の受け皿になりやすい")
+            phrases.append("前崩れの受け皿")
         elif style == "逃" and escape_n >= 4:
-            phrases.append(f"逃げ{escape_n}頭でハナ争い・消耗の対象になりやすい")
+            phrases.append(f"逃げ{escape_n}頭で消耗")
 
         # 3) 切れ味と能力（sim入力の2要素。どちらか強い方を優先して両方まで）
         if sz is not None and sz >= 0.7:
-            phrases.append(f"上がりの切れ味が上位（sharp {sz:+.1f}）")
+            phrases.append(f"切れ味上位（{sz:+.1f}）")
         elif sz is not None and sz <= -0.7:
-            phrases.append(f"上がりの切れ味は弱め（sharp {sz:+.1f}）")
+            phrases.append(f"切れ味弱め（{sz:+.1f}）")
         if az is not None and az >= 0.8:
-            phrases.append("能力評価（class_score）も上位")
+            phrases.append("能力上位")
         elif az is not None and az <= -0.8:
-            phrases.append("能力評価（class_score）は下位")
+            phrases.append("能力下位")
 
         # 4) 勝率計算版との乖離（展開評価が順位を動かした馬を明示）
         if isinstance(win_prob, (int, float)):
             diff_pt = (win_rate - float(win_prob)) * 100
             if diff_pt >= 8:
-                phrases.append(
-                    f"勝率計算版{float(win_prob) * 100:.1f}%よりsimが高く、"
-                    "展開面の評価が順位を押し上げた")
+                phrases.append(f"展開評価で押し上げ（勝率計算版{float(win_prob) * 100:.1f}%）")
             elif diff_pt <= -8:
-                phrases.append(
-                    f"勝率計算版{float(win_prob) * 100:.1f}%よりsimが低く、"
-                    "展開面で割り引かれた")
+                phrases.append(f"展開評価で割り引き（勝率計算版{float(win_prob) * 100:.1f}%）")
 
         # 5) 安定感（材料が少ない馬の補足。最大3フレーズまで）
         if len(phrases) < 3 and isinstance(exp_rank, (int, float)):
             if exp_rank <= field / 3 and place_rate >= 0.3:
-                phrases.append(f"期待着順{exp_rank:.1f}で着順も安定")
+                phrases.append("着順安定")
             elif win_rate >= 0.08 and exp_rank > field * 0.45:
-                phrases.append("勝ち切る形はあるが着順のばらつきが大きい")
+                phrases.append("着順ばらつき大")
             elif rank > field * 0.7:
-                phrases.append("勝ち切る形が少なく下位評価")
+                phrases.append("勝ち切る形少")
 
         # 勝率計算版との大きな乖離がある馬は、その説明を落とさないよう4文まで許す
         divergence = [ph for ph in phrases if "勝率計算版" in ph]
-        cap = 4 if divergence else 3
-        chosen = phrases[:cap]
+        chosen = phrases[:2]
         if divergence and divergence[0] not in chosen:
-            chosen = phrases[:cap - 1] + divergence
+            chosen = phrases[:1] + divergence
         reasons[str(no)] = "。".join(chosen) + "。"
     return reasons
 
