@@ -69,7 +69,7 @@ from pace      import get_running_style
 from rating    import single_race_rating, calc_trend_score , calc_current_ability
 from workout   import calc_workout_score, get_workout_rank
 from reporting   import predict_pace, calc_gekisou_index, make_comment
-from adjustment  import calc_mishap_bonus, calc_weight_bonus, \
+from adjustment  import calc_mishap_bonus, calc_mishap_bonus_split, calc_weight_bonus, \
                         get_max_weight, calc_adjusted_index, assign_marks
 from odds_estimate import build_formation
 from simulation import build_simulation
@@ -1814,6 +1814,11 @@ def build_json(race_name: str, horses: list[dict],
         adjusted      = calc_adjusted_index(base, mishap_comment, weight_str , max_weight , sex_str , max_sex_age , gekisou_bonus)
 
         r["しくじり補正"] = mishap_bonus
+        # 【2026-12-19 記録追加・項目2-7用】休養ペナルティを分離記録する。
+        # 合計はしくじり補正と一致し、補正後指数・予想は変わらない。
+        _mishap_ex_layoff, _layoff_bonus = calc_mishap_bonus_split(mishap_comment)
+        r["しくじり補正（休養除く）"] = _mishap_ex_layoff
+        r["休養補正"] = _layoff_bonus
         r["斤量補正"]     = weight_bonus
         r["adjusted_index"] = adjusted
 
@@ -1914,6 +1919,8 @@ def build_json(race_name: str, horses: list[dict],
         "能力指数"    : r["レース指数"],
         "補正後指数"  : r.get("adjusted_index", r["レース指数"]),
         "しくじり補正": r.get("しくじり補正", 0),
+        "しくじり補正（休養除く）": r.get("しくじり補正（休養除く）"),
+        "休養補正"    : r.get("休養補正"),
         "斤量補正"    : r.get("斤量補正", 0),
         "追切評価"    : r["追切評価"],
         "激走指数"    : r["激走指数"],
