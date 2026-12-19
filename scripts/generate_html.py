@@ -148,7 +148,7 @@ def build_sim_reasons(race):
         if isinstance(c4, (int, float)):
             ratio = c4 / field if field else 0.5
             where = "前目" if ratio <= 0.35 else ("中団" if ratio <= 0.7 else "後方")
-            phrases.append(f"4C{c4:.1f}番手・{where}（{style}）")
+            phrases.append(f"4コーナー{int(c4)}番手・{where}（{style}）")
         elif style:
             phrases.append(f"{style}の脚質で"
                            + ("前へ行く形" if style in ("逃", "先")
@@ -159,7 +159,11 @@ def build_sim_reasons(race):
             phrases.append(f"Hペースで前崩れ恩恵")
         elif (pace_label == "H" and style in ("逃", "先") and escape_n >= 3
               and not (isinstance(c4, (int, float)) and field and c4 / field > 0.7)):
-            phrases.append(f"Hペースで前消耗")
+            if rank == 1:
+                phrases.append("Hペースで前消耗だが"
+                               + ("逃げ粘る" if style == "逃" else "粘り切る"))
+            else:
+                phrases.append("Hペースで前消耗")
         elif pace_label == "S" and style in ("逃", "先"):
             phrases.append("Sペースで前残り")
         elif pace_label == "S" and style in ("差", "追"):
@@ -167,13 +171,14 @@ def build_sim_reasons(race):
         elif style in ("差", "追") and same_n <= 2 and escape_n >= 4:
             phrases.append("前崩れの受け皿")
         elif style == "逃" and escape_n >= 4:
-            phrases.append(f"逃げ{escape_n}頭で消耗")
+            phrases.append(f"逃げ{escape_n}頭で消耗"
+                           + ("だが逃げ粘る" if rank == 1 else ""))
 
         # 3) 切れ味と能力（sim入力の2要素。どちらか強い方を優先して両方まで）
         if sz is not None and sz >= 0.7:
-            phrases.append(f"切れ味上位（{sz:+.1f}）")
+            phrases.append("切れ味上位")
         elif sz is not None and sz <= -0.7:
-            phrases.append(f"切れ味弱め（{sz:+.1f}）")
+            phrases.append("切れ味弱め")
         if az is not None and az >= 0.8:
             phrases.append("能力上位")
         elif az is not None and az <= -0.8:
