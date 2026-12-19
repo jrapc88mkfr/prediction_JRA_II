@@ -3,10 +3,10 @@
   var listEl = document.getElementById('screen-list');
   var detailEl = document.getElementById('screen-detail');
 
-  // ---- 並び替え：単一ボタンで 馬番順→オッズ順→指数順 を循環 ----
+  // ---- 並び替え：単一ボタンで 馬番順→印順→オッズ順→指数順 を循環 ----
   var cardList = document.querySelector('.horse-cards');
-  var modes = ['no', 'odds', 'index'];
-  var labels = { no: '馬番順', odds: 'オッズ順', index: '指数順' };
+  var modes = ['no', 'mark', 'odds', 'index'];
+  var labels = { no: '馬番順', mark: '印順', odds: 'オッズ順', index: '指数順' };
   var sortBtn = document.getElementById('sort-btn');
 
   function sortBy(key) {
@@ -16,7 +16,8 @@
       var av = parseFloat(a.dataset[key]);
       var bv = parseFloat(b.dataset[key]);
       if (key === 'index') return bv - av; // 指数は高い順
-      return av - bv;                      // 馬番・オッズは低い順
+      if (av !== bv) return av - bv;       // 馬番・印・オッズは低い順
+      return parseFloat(a.dataset.no) - parseFloat(b.dataset.no); // 同値（☆2頭・無印）は馬番順
     });
     cards.forEach(function (c, i) {
       c.classList.remove('h-odd', 'h-even');
