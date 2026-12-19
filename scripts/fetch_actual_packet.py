@@ -1,6 +1,6 @@
 # 実レースパケットの自動取得（下書き・2026-12-08）
 #
-# 目的：パケットの actual_race_packet（ラップのペース判定・4角通過順位・
+# 目的：パケットの actual_race_packet（ラップのペース判定・1〜4角通過順位・
 # 勝ち馬の上がり3F・勝ち時計・当日馬場）を、netkeibaの結果ページから
 # Pythonで自動取得して埋める。make_packets.py が作るパケットの
 # 「未取得」枠を埋めるための後段スクリプト。
@@ -118,13 +118,19 @@ def parse_result_page(html):
     """netkeiba結果ページのHTMLから実レースパケットの5項目を抜く。
     取れない項目は None（推測で埋めない）。"""
     soup = BeautifulSoup(html, "html.parser")
-    out = {"lap_pace": None, "passing_4c": None, "winner_last3f": None,
-           "win_time": None, "race_day_going": None}
+    out = {"lap_pace": None, "passing_1c": None, "passing_2c": None,
+           "passing_3c": None, "passing_4c": None, "winner_last3f": None,
+           "win_time": None, "race_day_going": None,
+           # 【2026-12-19 記録追加・項目1-4〜1-7用】全馬の着順・タイム・
+           # 着差・後3F・コーナー通過順。取れない馬・項目は None のまま残し
+           # 推測で埋めない（取消・除外等は着順が数字でないため除外）。
+           "finish_results": None}
 
-    # --- 勝ち時計・勝ち馬の後3F：結果テーブル（見出しに タイム／後3F）---
+    # --- 勝ち時計・勝ち馬の後3F・全馬結果：結果テーブル（見出しに タイム／後3F）---
     table = _table_with_headers(soup, "タイム", "後3F")
     if table:
         header = None
+        finish_results = []
         for tr in table.find_all("tr"):
             cells = [c.get_text(strip=True) for c in tr.find_all(["th", "td"])]
             if not cells:
@@ -132,26 +138,51 @@ def parse_result_page(html):
             if header is None and "タイム" in cells and "後3F" in cells:
                 header = cells
                 continue
-            if header is not None and cells[0] == "1":
-                idx_time = header.index("タイム")
-                idx_last3f = header.index("後3F")
-                out["win_time"] = cells[idx_time] or None
-                try:
-                    out["winner_last3f"] = float(cells[idx_last3f])
-                except (ValueError, IndexError):
-                    out["winner_last3f"] = None
-                break
+            if header is None or len(cells) < len(header):
+                continue
 
-    # --- 4コーナー通過順位：「4コーナー」の行のセル ---
+            def _cell(name):
+                return cells[header.index(name)] if name in header else None
+
+            if cells[0] == "1" and out["win_time"] is None:
+                out["win_time"] = _cell("タイム") or None
+                try:
+                    out["winner_last3f"] = float(_cell("後3F"))
+                except (TypeError, ValueError):
+                    out["winner_last3f"] = None
+            # 全馬分（着順が数字の行だけ。取消・除外・中止は対象外）
+            if cells[0].isdigit() and (_cell("馬番") or "").isdigit():
+                try:
+                    last3f = float(_cell("後3F"))
+                except (TypeError, ValueError):
+                    last3f = None
+                finish_results.append({
+                    "finish": int(cells[0]),
+                    "no": int(_cell("馬番")),
+                    "name": _cell("馬名"),
+                    "time_sec": time_to_seconds(_cell("タイム")),
+                    "margin": _cell("着差") or None,
+                    "last3f": last3f,
+                    "passing": _cell("コーナー通過順") or None,
+                })
+        if finish_results:
+            out["finish_results"] = finish_results
+
+    # --- 1〜4コーナー通過順位：「Nコーナー」の行のセル ---
     # 実ページでは「4」が別要素に分かれていて文字列ノード単体では
     # 「4コーナー」にならないため、行全体のテキストで照合する。
+    # コースにより存在するコーナーは異なる（例：阪神芝1600は3・4のみ、
+    # 中山芝1600は2・3・4のみ）。無いコーナーは None のまま残し、
+    # 別のコーナーの値を流用しない（項目6-9・演算7の対象外になる）。
     for tr in soup.find_all("tr"):
         cells = [c.get_text(strip=True) for c in tr.find_all(["th", "td"])]
-        if cells and _norm(cells[0]) == "4コーナー":
+        if not cells:
+            continue
+        m_corner = re.fullmatch(r"([1-4])コーナー", _norm(cells[0]))
+        if m_corner:
             vals = [c for c in cells[1:] if c]
             if vals:
-                out["passing_4c"] = vals[-1]
-            break
+                out[f"passing_{m_corner.group(1)}c"] = vals[-1]
 
     # --- ラップタイム：「ラップタイム」見出しの後ろにある表 ---
     # 見出しは h2 等で、表はその後ろの兄弟要素にあるため、文書順で次を探す。
@@ -264,7 +295,11 @@ def fill_packets(repo_dir, packets_dir, backfill=False, dry_run=False):
         path = os.path.join(packets_dir, fname)
         packet = json.load(open(path, encoding="utf-8"))
         actual = packet.get("actual_race_packet") or {}
-        if actual.get("lap_pace") is not None and not backfill:
+        # 旧形式パケット（passing_1c / finish_results キー自体が無い）は
+        # lap_pace 取得済みでも1回だけ再取得して補う。補完後はキーが存在する
+        # （コーナーが無いレースは None）ので、毎週の再取得にはならない。
+        if (actual.get("lap_pace") is not None and "passing_1c" in actual
+                and "finish_results" in actual and not backfill):
             skipped.append(fname)
             continue
         stem = fname[:-len("_packet.json")]
@@ -287,15 +322,19 @@ def fill_packets(repo_dir, packets_dir, backfill=False, dry_run=False):
             continue
         new_actual = {
             "lap_pace": parsed.get("lap_pace"),
+            "passing_1c": parsed.get("passing_1c"),
+            "passing_2c": parsed.get("passing_2c"),
+            "passing_3c": parsed.get("passing_3c"),
             "passing_4c": parsed.get("passing_4c"),
             "winner_last3f": parsed.get("winner_last3f"),
             "win_time": parsed.get("win_time"),
             "race_day_going": parsed.get("race_day_going"),
+            "finish_results": parsed.get("finish_results"),
             "note": f"netkeiba結果ページ（race_id {parsed.get('_race_id')}）から取得 "
                     f"{time.strftime('%Y-%m-%d')}",
         }
         missing = [k for k in ("lap_pace", "passing_4c", "winner_last3f",
-                               "win_time", "race_day_going")
+                               "win_time", "race_day_going", "finish_results")
                    if new_actual.get(k) is None]
         if missing:
             new_actual["note"] += f"（未取得：{','.join(missing)}）"
@@ -319,7 +358,7 @@ _FIXTURE_HTML = """<html><head><title>チャンピオンズＣ(G1) 結果・払�
 <table class="RaceTable01"><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th><th>タイム</th><th>着差</th><th>後3F</th><th>コーナー通過順</th></tr>
 <tr><td>1</td><td>6</td><td>11</td><td>ミッキーファイト</td><td>1:50.0</td><td></td><td>35.8</td><td>5-3-3-6</td></tr>
 <tr><td>2</td><td>6</td><td>12</td><td>ウィルソンテソーロ</td><td>1:50.0</td><td>アタマ</td><td>35.6</td><td>7-7-8-9</td></tr></table>
-<h2>コーナー通過順位</h2><table><tr><th>4コーナー</th><td>(*4,10)(16,13,7)11(5,8)(12,15)(2,3)(6,1,14)9</td></tr></table>
+<h2>コーナー通過順位</h2><table><tr><th>1コーナー</th><td>4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9</td></tr><tr><th>2コーナー</th><td>4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9</td></tr><tr><th>3コーナー</th><td>4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9</td></tr><tr><th>4コーナー</th><td>(*4,10)(16,13,7)11(5,8)(12,15)(2,3)(6,1,14)9</td></tr></table>
 <h2>ラップタイム</h2><div>ペース:M<table><tr><th>200m</th><th>400m</th><th>600m</th><th>800m</th><th>1000m</th><th>1200m</th><th>1400m</th><th>1600m</th><th>1800m</th></tr>
 <tr><td>12.6</td><td>23.3</td><td>35.7</td><td>48.3</td><td>1:01.0</td><td>1:13.9</td><td>1:26.2</td><td>1:37.6</td><td>1:50.0</td></tr>
 <tr><td>12.6</td><td>10.7</td><td>12.4</td><td>12.6</td><td>12.7</td><td>12.9</td><td>12.3</td><td>11.4</td><td>12.4</td></tr></table></div>
@@ -333,8 +372,25 @@ def self_test():
     assert parsed["win_time"] == "1:50.0", parsed
     assert parsed["winner_last3f"] == 35.8, parsed
     assert parsed["passing_4c"] == "(*4,10)(16,13,7)11(5,8)(12,15)(2,3)(6,1,14)9", parsed
+    for _c in ("1c", "2c", "3c"):
+        assert parsed[f"passing_{_c}"] == "4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9", parsed
+    # 3・4コーナーのみのレース（阪神芝1600型）では1c・2cは None のまま
+    _html34 = _FIXTURE_HTML.replace(
+        "<tr><th>1コーナー</th><td>4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9</td></tr>", "").replace(
+        "<tr><th>2コーナー</th><td>4,10,16,13,7,11,5,8,12,15,2,3,6,1,14,9</td></tr>", "")
+    _p34 = parse_result_page(_html34)
+    assert _p34["passing_1c"] is None and _p34["passing_2c"] is None, _p34
+    assert _p34["passing_3c"] and _p34["passing_4c"], _p34
     assert parsed["lap_pace"] == "M（netkeiba判定）ラップ 12.6-10.7-12.4-12.6-12.7-12.9-12.3-11.4-12.4", parsed
     assert parsed["race_day_going"] == "ダート稍重", parsed
+    # 全馬結果（項目1-4〜1-7用）：着順・馬番・タイム秒・着差・後3F・通過順
+    fr = parsed["finish_results"]
+    assert len(fr) == 2, fr
+    assert fr[0] == {"finish": 1, "no": 11, "name": "ミッキーファイト",
+                     "time_sec": 110.0, "margin": None, "last3f": 35.8,
+                     "passing": "5-3-3-6"}, fr
+    assert fr[1]["finish"] == 2 and fr[1]["margin"] == "アタマ" \
+        and fr[1]["last3f"] == 35.6 and fr[1]["passing"] == "7-7-8-9", fr
     packet = {"prediction_assumptions": {"pace": "Hペース", "race_shape": {"label": "やや堅い"},
               "friday_going": "稍重", "sim_expected_win_time": 115.0}}
     mism = classify_mismatches(packet, parsed)

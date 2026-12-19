@@ -27,6 +27,13 @@
 #     同じ定義で遡って計算する（取得不可=海外・取消・除外・空欄は None）。
 #     定義は JRA_read_next.py の parse_popularity_features と同一に保つこと。
 #
+# 2026-12-19追加（演算1・2・5新項目、演算には入れない）:
+#   - component_scanout に補正要素別Δ成分「能力+斤量のみ」
+#     「能力+しくじりのみ」「能力+しくじり（休養除く）のみ」
+#     「能力+休養のみ」を追加（項目2-5〜2-7。休養系は分離記録がある
+#     生成分のみ）。horse_elements に分離記録値を写す。
+#   - actual_race_packet の枠に finish_results（全馬着順・タイム・後3F）を追加。
+#
 # 使い方: python make_packets.py <リポジトリのクローン> <出力フォルダ>
 import json, glob, os, sys, re
 from datetime import date
@@ -153,6 +160,9 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             name_to_no[r['馬名']] = r['馬番']
     grade_by_name = {r.get('馬名'): r.get('追切評価') for r in summ}
     shikujiri_by_name = {r.get('馬名'): r.get('しくじり補正') for r in summ}
+    # 休養分離記録（2026-12-19追加・項目2-7用。旧JSONでは None＝未記録）
+    mishap_ex_by_name = {r.get('馬名'): r.get('しくじり補正（休養除く）') for r in summ}
+    layoff_corr_by_name = {r.get('馬名'): r.get('休養補正') for r in summ}
     score_by_name = {h.get('馬名'): h.get('追切スコア') for h in horse_data}
     hd_by_name = {h.get('馬名'): h for h in horse_data}
     horse_elements = []
@@ -209,6 +219,8 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             'prev2_pop_flop': _p2_flop,
             'pop_flop_any': _flop_any,
             'shikujiri_correction': shikujiri_by_name.get(name),
+            'mishap_ex_layoff_correction': mishap_ex_by_name.get(name),
+            'layoff_correction': layoff_corr_by_name.get(name),
         })
 
     comps = {}
@@ -229,6 +241,28 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
     p = comp_packet(nogeki_rows, '補正後指数（激走なし）',
                     winner_name=wn, top3_names=t3n)
     if p: comps['補正後指数（激走なし）'] = p
+    # 補正要素別Δの分離成分（2026-12-19 追加・項目2-5〜2-7。公式順位は
+    # 変更せず検証だけに使う）。能力指数に各補正だけを加えた順位を作り、
+    # 能力指数単体との勝ち馬順位Δ・カバー差で要素ごとに判定する。
+    # 休養のみは分離記録（休養補正）がある生成分だけ作る（旧JSONは対象外）。
+    _variant_defs = [
+        ('能力+斤量のみ', '斤量補正'),
+        ('能力+しくじりのみ', 'しくじり補正'),
+        ('能力+しくじり（休養除く）のみ', 'しくじり補正（休養除く）'),
+        ('能力+休養のみ', '休養補正'),
+    ]
+    for _vname, _vkey in _variant_defs:
+        _vrows = []
+        for r in summ:
+            _base = r.get('能力指数')
+            _corr = r.get(_vkey)
+            if isinstance(_base, (int, float)) and isinstance(_corr, (int, float)):
+                _vrows.append({'馬番': name_to_no.get(r.get('馬名')),
+                               '馬名': r.get('馬名'),
+                               _vname: round(_base + _corr)})
+        if len(_vrows) == len(summ) and _vrows:
+            p = comp_packet(_vrows, _vname, winner_name=wn, top3_names=t3n)
+            if p: comps[_vname] = p
     for c in PRED_COMPS:
         p = comp_packet(pred, c, winner_no=wno, top3_nos=t3no)
         if p: comps[c] = p
@@ -300,7 +334,7 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         'actual_race_packet': {
             'lap_pace': None, 'passing_1c': None, 'passing_2c': None,
             'passing_3c': None, 'passing_4c': None, 'winner_last3f': None,
-            'win_time': None, 'race_day_going': None,
+            'win_time': None, 'race_day_going': None, 'finish_results': None,
             'note': '未取得（週次収集で公開情報から取得して埋める）',
         },
         'mismatch_types': [],

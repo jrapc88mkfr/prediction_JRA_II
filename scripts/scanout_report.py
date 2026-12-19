@@ -524,3 +524,197 @@ print('  7-2 実績ハナ馬のsim上位3頭包含率≧50%、7-3 ハナ的中�
 print('  7-4 外れた実績前3頭の記録率100%（脚質・騎手・sim順位）。')
 print('  正式判定は対象20レース到達時（それ未満は暫定）。項目6-9の')
 print('  スペックは変えず、演算7で置き換えない。')
+
+# ---- 演算1・2・5 新項目（2026-12-19追加・事前登録） ----
+# 演算1: 能力評価を着順だけでなく実走（着順相関・着差・4C位置・上がり）で測る。
+# 演算2: 補正要素ごとに「能力+その補正のみ vs 能力のみ」のΔで判定する。
+# 演算5: 候補=候補順位上位6頭と定義し、1〜3着捕捉と絞り込み効率を測る。
+# 取得できない量は対象外として件数を明示し、推測で埋めない。
+print('\n## 演算1・2・5 新項目（1-4〜1-7 / 2-5〜2-7 / 5-4〜5-6）')
+
+
+def _op_load_race(packet):
+    path = os.path.join(BASE, 'DATA', 'races', packet.get('race_file') or '')
+    if not os.path.exists(path):
+        return None
+    try:
+        return json.load(open(path))
+    except Exception:
+        return None
+
+
+def _op_rank_order(rows, key):
+    vals = [r for r in rows if isinstance(r.get(key), (int, float))]
+    return sorted(vals, key=lambda r: -r[key])
+
+
+def _op_winner_rank(order, winner_name):
+    for i, r in enumerate(order, 1):
+        if r.get('馬名') == winner_name:
+            return i
+    return None
+
+
+def _op_cover(order, top3_names, k=4):
+    top = {r.get('馬名') for r in order[:k]}
+    return sum(1 for n in top3_names if n in top)
+
+
+# --- 演算1 ---
+_rhos, _margin_ratios, _pos4_rates, _last3f_rates = [], [], [], []
+_n_finish = 0
+for p in packets:
+    race = _op_load_race(p)
+    if not race:
+        continue
+    summ = race.get('summary') or []
+    ability = {r.get('馬名'): r.get('能力指数') for r in summ
+               if isinstance(r.get('能力指数'), (int, float))}
+    if not ability:
+        continue
+    top4_names = [r.get('馬名') for r in _op_rank_order(summ, '能力指数')[:4]]
+    actual = p.get('actual_race_packet') or {}
+    fr = actual.get('finish_results') or []
+    fr = [r for r in fr if r.get('name') in ability]
+    if len(fr) >= 5:
+        _n_finish += 1
+        # 1-4: 能力指数順位 vs 実着順の Spearman（大きいほど能力評価が実走と一致）
+        _ab_rank = {name: i + 1 for i, name in enumerate(
+            sorted(ability, key=lambda n: -ability[n]))}
+        rho = _spearman([_ab_rank[r['name']] for r in fr],
+                        [r['finish'] for r in fr])
+        if rho is not None:
+            _rhos.append(rho)
+        # 1-5: 能力上位4頭の平均タイム差（勝ち馬比）/ 全馬平均
+        timed = [r for r in fr if isinstance(r.get('time_sec'), (int, float))]
+        if timed:
+            win_t = min(r['time_sec'] for r in timed)
+            all_gap = [r['time_sec'] - win_t for r in timed]
+            top_gap = [r['time_sec'] - win_t for r in timed
+                       if r['name'] in top4_names]
+            if top_gap and sum(all_gap) > 0:
+                _margin_ratios.append(
+                    (sum(top_gap) / len(top_gap)) / (sum(all_gap) / len(all_gap)))
+        # 1-7: 能力上位4頭の後3F順位率（速い順/頭数、小さいほど末脚が速い）
+        l3 = [r for r in fr if isinstance(r.get('last3f'), (int, float))]
+        if l3:
+            l3_sorted = sorted(l3, key=lambda r: r['last3f'])
+            l3_rank = {r['name']: i + 1 for i, r in enumerate(l3_sorted)}
+            rates = [l3_rank[n] / len(l3) for n in top4_names if n in l3_rank]
+            if rates:
+                _last3f_rates.append(sum(rates) / len(rates))
+    # 1-6: 能力上位4頭の4C平均位置率（passing_4c。finish_results不要）
+    passing4 = actual.get('passing_4c')
+    if passing4:
+        nums = [int(x) for x in _re.findall(r'\d+', passing4)]
+        pos = {no: i + 1 for i, no in enumerate(nums)}
+        name2no = {}
+        for r in (race.get('pyxel') or []) + (race.get('prediction') or []):
+            if r.get('馬名') and r.get('馬番'):
+                name2no[r['馬名']] = r['馬番']
+        rates = [pos[name2no[n]] / len(nums) for n in top4_names
+                 if name2no.get(n) in pos]
+        if rates:
+            _pos4_rates.append(sum(rates) / len(rates))
+
+
+def _op_mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+print('  [演算1] 能力評価の実走照合（正式判定は登録後20レース、それ未満は暫定）')
+if _rhos:
+    print(f'  1-4 着順相関: Spearman平均{_op_mean(_rhos):.3f}（{_n_finish}レース、スペック≧0.30）')
+else:
+    print('  1-4 着順相関: 対象なし（finish_results 未取得。取得後に測定）')
+if _margin_ratios:
+    print(f'  1-5 着差: 能力上位4頭の平均タイム差は全馬平均の{_op_mean(_margin_ratios):.1%}'
+          f'（{len(_margin_ratios)}レース、スペック≦75%）')
+else:
+    print('  1-5 着差: 対象なし（finish_results 未取得。取得後に測定）')
+if _pos4_rates:
+    print(f'  1-6 4C位置: 能力上位4頭の平均位置率{_op_mean(_pos4_rates):.3f}'
+          f'（{len(_pos4_rates)}レース、スペック≦0.45）')
+else:
+    print('  1-6 4C位置: 対象なし（passing_4c 未取得）')
+if _last3f_rates:
+    print(f'  1-7 上がり: 能力上位4頭の後3F平均順位率{_op_mean(_last3f_rates):.3f}'
+          f'（{len(_last3f_rates)}レース、スペック≦0.45）')
+else:
+    print('  1-7 上がり: 対象なし（finish_results 未取得。取得後に測定）')
+
+# --- 演算2 ---
+print('  [演算2] 補正要素別Δ（能力+その補正のみ vs 能力のみ。正式判定は登録後20レース）')
+for _label, _key, _item in (
+        ('斤量補正', '斤量補正', '2-5'),
+        ('しくじり補正（休養含む）', 'しくじり補正', '2-6'),
+        ('しくじり補正（休養除く）', 'しくじり補正（休養除く）', '2-6分離後'),
+        ('休養補正', '休養補正', '2-7')):
+    up = down = same = cov = base_cov = n = 0
+    for p in packets:
+        race = _op_load_race(p)
+        top3 = p.get('result_top3') or []
+        if not race or len(top3) < 3:
+            continue
+        summ = race.get('summary') or []
+        rows = []
+        for r in summ:
+            if isinstance(r.get('能力指数'), (int, float)) \
+                    and isinstance(r.get(_key), (int, float)):
+                rows.append({'馬名': r.get('馬名'), 'v': round(r['能力指数'] + r[_key]),
+                             'base': r['能力指数']})
+        if len(rows) != len(summ) or not rows:
+            continue  # 分離記録が無い生成分は対象外（推測で分離しない）
+        t3n = [t['name'] for t in top3]
+        w1 = _op_winner_rank(_op_rank_order(rows, 'v'), t3n[0])
+        w0 = _op_winner_rank(_op_rank_order(rows, 'base'), t3n[0])
+        if w1 is None or w0 is None:
+            continue
+        n += 1
+        cov += _op_cover(_op_rank_order(rows, 'v'), t3n)
+        base_cov += _op_cover(_op_rank_order(rows, 'base'), t3n)
+        if w1 < w0:
+            up += 1
+        elif w1 > w0:
+            down += 1
+        else:
+            same += 1
+    if n:
+        print(f'  {_item} {_label}: n={n} 勝ち馬順位Δ 上{up}/同{same}/下{down} '
+              f'top4カバー{cov}/{3 * n}（能力のみ{base_cov}）'
+              f'（スペック: 上>下 かつ カバー悪化なし）')
+    else:
+        print(f'  {_item} {_label}: 対象なし（分離記録のある生成分がまだ無い）')
+
+# --- 演算5 ---
+print('  [演算5] 候補捕捉（候補=候補順位上位6頭。正式判定は登録後30レース）')
+_cand_n = _cand_win = _cand_cap = 0
+_cand_rand = _cand_share = 0.0
+for p in packets:
+    race = _op_load_race(p)
+    top3 = p.get('result_top3') or []
+    if not race or len(top3) < 3:
+        continue
+    hs = (race.get('candidate_prediction') or {}).get('horses') or []
+    if not hs:
+        continue
+    hs = sorted(hs, key=lambda h: h.get('候補順位', 99))
+    cand = {h.get('馬番') for h in hs[:6]}
+    _cand_n += 1
+    _cand_win += top3[0]['no'] in cand
+    _cand_cap += sum(1 for t in top3 if t['no'] in cand)
+    _cand_rand += 6 / len(hs)
+    _cand_share += min(6, len(hs)) / len(hs)
+if _cand_n:
+    _rand_rate = _cand_rand / _cand_n
+    _cap_rate = _cand_cap / (3 * _cand_n)
+    print(f'  5-4 勝ち馬捕捉: {_cand_win}/{_cand_n}（{_cand_win / _cand_n:.1%}、スペック≧65%）')
+    print(f'  5-5 1〜3着捕捉: {_cand_cap}/{3 * _cand_n}（{_cap_rate:.1%}、スペック≧55%）')
+    print(f'  5-6 絞り込み効率: 捕捉率/ランダム期待（{_rand_rate:.1%}）='
+          f'{_cap_rate / _rand_rate:.2f}倍、候補割合平均{_cand_share / _cand_n:.1%}'
+          f'（スペック: 1.4倍以上 かつ 候補割合≦40%）')
+else:
+    print('  5-4〜5-6: 対象なし（候補版のあるレースがパケットに無い）')
+print('  判定（新項目AND）: 正式判定までは警告Fail（暫定）として記録し、')
+print('  正式判定でFailなら確定Failとして原因切り分け→最小修正→次の20レース')
+print('  （候補版30レース）で継続/撤回を判定する。既存項目のスペックは不変。')
