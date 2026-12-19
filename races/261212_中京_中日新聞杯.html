@@ -641,6 +641,7 @@
       <p class="pace-title">シミュレーション版（最終予想）</p>
       <p class="sim-note">凍結パラメータで1000回試走した集計が最終予想です。印と買い目はこの集計順で付けています。公式（補正後指数）・勝率計算版・変更候補版は参考表示です。下のアニメーションは代表シナリオ1回分で、最終予想そのものではありません。　コース：中京_芝_2000（序盤の外枠ロス係数 1.0）</p>
       
+      
       <div class="sim-table-wrap">
       <table class="ci-table sim-table">
         <tr><th>順位</th><th>馬番</th><th class="sim-name-th">馬名</th><th>勝率</th><th>複勝率</th><th>期待着順</th><th>勝率計算版</th><th class="sim-reason-th">理由（なぜこの順位か）</th></tr>
@@ -734,6 +735,15 @@
       .sim-note { color: var(--c7-white); font-size: 0.82rem; line-height: 1.6; }
       .sim-note b { color: var(--c10-yellow); font-weight: normal; }
       .sim-ana { color: #ff9d9d; font-size: 0.95rem; }
+      .pace-probs { margin: 6px 0 10px; max-width: 560px; }
+      .pace-prob-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: var(--c7-white); font-size: 0.9rem; }
+      .pace-prob-label { width: 5.5em; white-space: nowrap; }
+      .pace-prob-bar { flex: 1; height: 14px; background: #33404c; border-radius: 4px; overflow: hidden; }
+      .pace-prob-fill { display: block; height: 100%; }
+      .pace-prob-fill.pace-h { background: #e05252; }
+      .pace-prob-fill.pace-m { background: #e0a832; }
+      .pace-prob-fill.pace-s { background: #4a90d9; }
+      .pace-prob-pct { width: 8em; white-space: nowrap; }
       .sim-table { margin: 8px 0 14px; width: max-content; max-width: none; }
       .sim-table td { color: var(--c7-white); white-space: nowrap; }
       .sim-table-wrap { overflow-x: auto; }
