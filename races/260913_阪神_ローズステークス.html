@@ -15,20 +15,6 @@
       <a class="btn-pixel ghost" href="../index.html">←レース選択</a>
       <div class="race-title">2026/9/13_阪神　ローズステークス</div>
       <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
-      
-      
-      
-      
-      <div class="mark-order" aria-label="印順">
-        <span class="mo-label">印順</span>
-        <span class="mo-item" onclick="showDetail(6)"><span class="c-yellow">◎</span>6 イクシード</span><span class="mo-item" onclick="showDetail(12)"><span class="c-orange">○</span>12 タイセイボーグ</span><span class="mo-item" onclick="showDetail(2)"><span class="c-red">▲</span>2 エンネ</span><span class="mo-item" onclick="showDetail(11)"><span class="c-green">△</span>11 レイクラシック</span><span class="mo-item" onclick="showDetail(5)"><span class="c-gray">☆</span>5 ファストフォワード</span><span class="mo-item" onclick="showDetail(7)"><span class="c-gray">☆</span>7 モンローウォーク</span>
-      </div>
-      <style>
-        .mark-order { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 12px; font-size: 0.88rem; color: var(--c7-white); padding: 2px 2px 4px; }
-        .mark-order .mo-label { color: var(--c10-yellow); font-size: 0.78rem; }
-        .mark-order .mo-item { white-space: nowrap; cursor: pointer; }
-      </style>
-      
     </div>
 
     <div class="horse-cards">
@@ -40,6 +26,7 @@
            data-no="1"
            data-odds="11.9"
            data-index="70.0"
+           data-mark="9"
            onclick="showDetail(1)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -70,6 +57,7 @@
            data-no="2"
            data-odds="5.9"
            data-index="74.0"
+           data-mark="2"
            onclick="showDetail(2)">
         <div class="hc-row1">
           <span class="mark-cell c-red">▲</span>
@@ -100,6 +88,7 @@
            data-no="3"
            data-odds="32.2"
            data-index="63.0"
+           data-mark="9"
            onclick="showDetail(3)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -130,6 +119,7 @@
            data-no="4"
            data-odds="252.5"
            data-index="68.0"
+           data-mark="9"
            onclick="showDetail(4)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -160,6 +150,7 @@
            data-no="5"
            data-odds="52.4"
            data-index="73.0"
+           data-mark="4"
            onclick="showDetail(5)">
         <div class="hc-row1">
           <span class="mark-cell c-gray">☆</span>
@@ -190,6 +181,7 @@
            data-no="6"
            data-odds="5.3"
            data-index="78.0"
+           data-mark="0"
            onclick="showDetail(6)">
         <div class="hc-row1">
           <span class="mark-cell c-yellow">◎</span>
@@ -220,6 +212,7 @@
            data-no="7"
            data-odds="1.9"
            data-index="73.0"
+           data-mark="4"
            onclick="showDetail(7)">
         <div class="hc-row1">
           <span class="mark-cell c-gray">☆</span>
@@ -250,6 +243,7 @@
            data-no="8"
            data-odds="58.9"
            data-index="72.0"
+           data-mark="9"
            onclick="showDetail(8)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -280,6 +274,7 @@
            data-no="9"
            data-odds="44.0"
            data-index="72.0"
+           data-mark="9"
            onclick="showDetail(9)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -310,6 +305,7 @@
            data-no="10"
            data-odds="20.0"
            data-index="65.0"
+           data-mark="9"
            onclick="showDetail(10)">
         <div class="hc-row1">
           <span class="mark-cell c-muted"></span>
@@ -340,6 +336,7 @@
            data-no="11"
            data-odds="24.4"
            data-index="74.0"
+           data-mark="3"
            onclick="showDetail(11)">
         <div class="hc-row1">
           <span class="mark-cell c-green">△</span>
@@ -370,6 +367,7 @@
            data-no="12"
            data-odds="9.2"
            data-index="76.0"
+           data-mark="1"
            onclick="showDetail(12)">
         <div class="hc-row1">
           <span class="mark-cell c-orange">○</span>
