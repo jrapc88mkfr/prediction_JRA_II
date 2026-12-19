@@ -15,6 +15,20 @@
       <a class="btn-pixel ghost" href="../index.html">←レース選択</a>
       <div class="race-title">2026/11/7_東京　京王杯2歳ステークス</div>
       <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
+      
+      
+      
+      
+      <div class="mark-order" aria-label="印順">
+        <span class="mo-label">印順</span>
+        <span class="mo-item" onclick="showDetail(2)"><span class="c-yellow">◎</span>2 フレイコン</span><span class="mo-item" onclick="showDetail(10)"><span class="c-orange">○</span>10 ロンドンガーズ</span><span class="mo-item" onclick="showDetail(6)"><span class="c-red">▲</span>6 インパルスドライブ</span><span class="mo-item" onclick="showDetail(8)"><span class="c-green">△</span>8 ジオパークカツキ</span><span class="mo-item" onclick="showDetail(7)"><span class="c-gray">☆</span>7 シルバーノリダー</span><span class="mo-item" onclick="showDetail(9)"><span class="c-gray">☆</span>9 ブルージェイ</span>
+      </div>
+      <style>
+        .mark-order { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 12px; font-size: 0.88rem; color: var(--c7-white); padding: 2px 2px 4px; }
+        .mark-order .mo-label { color: var(--c10-yellow); font-size: 0.78rem; }
+        .mark-order .mo-item { white-space: nowrap; cursor: pointer; }
+      </style>
+      
     </div>
 
     <div class="horse-cards">
