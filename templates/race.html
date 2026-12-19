@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>{{ race.race_name }}｜3ハロンVII</title>
-{% if inline_css %}<style>{{ inline_css }}</style>{% else %}<link rel="stylesheet" href="{{ static_prefix }}style.css">{% endif %}
+{% if inline_css %}<style>{{ inline_css }}</style>{% else %}<link rel="stylesheet" href="{{ static_prefix }}style.css?v={{ asset_version }}">{% endif %}
 </head>
 <body>
 <div class="wrap">
@@ -14,7 +14,7 @@
     <div class="race-topbar">
       <a class="btn-pixel ghost" href="{{ index_href }}">←レース選択</a>
       <div class="race-title">{{ race.date }}_{{ race.course }}{{ race.distance }}　{{ race.race_name }}</div>
-      <button type="button" class="btn-pixel" id="sort-btn" data-mode="no">馬番順</button>
+      <button type="button" class="btn-pixel" id="sort-btn" data-mode="no" title="押すたびに 馬番順→印順→オッズ順→指数順（表示は現在の並び）">馬番順</button>
     </div>
 
     <div class="horse-cards">
@@ -145,7 +145,7 @@
       <div id="sim-orders"></div>
       <p class="sim-note" id="sim-finish-note"></p>
       <script>window.SIM_DATA = {{ sim | tojson | safe }};</script>
-      <script src="{{ static_prefix }}sim_viz.js"></script>
+      <script src="{{ static_prefix }}sim_viz.js?v={{ asset_version }}"></script>
       {% endif %}
     </section>
     <style>
