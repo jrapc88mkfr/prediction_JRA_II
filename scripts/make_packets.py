@@ -34,6 +34,14 @@
 #     生成分のみ）。horse_elements に分離記録値を写す。
 #   - actual_race_packet の枠に finish_results（全馬着順・タイム・後3F）を追加。
 #
+# 2026-12-20追加（ペース代理指標記録、全距離）:
+#   - prediction_assumptions に pace_proxy（前方速度代理指標・上位3頭・対象馬数・
+#     sim接続有無）を写す。sim接続は後回し（記録のみ）で、記録は1800m・2000m以上も
+#     含め全距離で行い、長距離で効く条件（単騎逃げ等）を後から検証できるようにする。
+#   - horse_elements に front_speed_proxy（馬ごとの前方速度）を写す。
+#   - simulation.pace_proxy が無い旧JSONは rawdata から同じ定義で遡って計算する。
+#     定義は simulation.py の pace_proxy() と同一に保つこと。
+#
 # 使い方: python make_packets.py <リポジトリのクローン> <出力フォルダ>
 import json, glob, os, sys, re
 from datetime import date
@@ -93,6 +101,28 @@ def layoff_days(raw_entry, race_day):
         return None
     days = (race_day - prev).days
     return days if days >= 0 else None
+
+_PAST_RUN = re.compile(r'(\d{3,4})m\s+(\d+):(\d+\.\d)[良稍重不]?\s+(\d{2}\.\d)')
+_PAST_PASS = re.compile(r'(\d+)(?:-\d+){1,3}\s')
+
+def front_speed_proxy(raw_entry):
+    """馬ごとの前方速度代理（simulation.pace_proxy と同一定義）。
+    前走〜3走前で最初の通過順位1〜2番手だった走の
+    (距離-600)÷(走破時計-上がり3F) の最大値。対象走なしは None。"""
+    speeds = []
+    for key in ('前走', '前々走', '3走前'):
+        v = (raw_entry or {}).get(key)
+        if not isinstance(v, str):
+            continue
+        m, pm = _PAST_RUN.search(v), _PAST_PASS.search(v)
+        if not m or not pm or int(pm.group(1)) > 2:
+            continue
+        dist = int(m.group(1))
+        t = int(m.group(2)) * 60 + float(m.group(3))
+        agari = float(m.group(4))
+        if dist > 600 and t > agari:
+            speeds.append((dist - 600) / (t - agari))
+    return round(max(speeds), 3) if speeds else None
 
 def surface_of(d):
     """候補版コースキー／シミュコースキーからサーフェス（芝/ダ）を解決する。"""
@@ -221,6 +251,7 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
             'shikujiri_correction': shikujiri_by_name.get(name),
             'mishap_ex_layoff_correction': mishap_ex_by_name.get(name),
             'layoff_correction': layoff_corr_by_name.get(name),
+            'front_speed_proxy': front_speed_proxy(_raw_entry),
         })
 
     comps = {}
@@ -305,6 +336,21 @@ for rf in sorted(glob.glob(BASE + '/DATA/races/*.json')):
         'candidate_going_source': cand.get('想定馬場出典'),
         'sim_expected_win_time': ((sim.get('trajectory') or {}).get('race_times') or {}).get('total') if isinstance(sim, dict) else None,
     }
+    # ペース代理指標（2026-12-20、全距離記録）。sim記録があればそれを正とし、
+    # 無い旧JSONは horse_elements の馬別値から同じ定義で組み立てる。
+    _pp = (sim.get('pace_proxy') if isinstance(sim, dict) else None)
+    if _pp:
+        assumptions['pace_proxy'] = {k: _pp.get(k) for k in
+            ('value', 'top3', 'n_horses', 'applied', 'pace_mu', 'pace_sd', 'center')}
+    else:
+        _vals = sorted((e['front_speed_proxy'] for e in horse_elements
+                        if e.get('front_speed_proxy') is not None), reverse=True)
+        assumptions['pace_proxy'] = {
+            'value': round(sum(_vals[:3]) / 3, 3) if len(_vals) >= 3 else None,
+            'top3': _vals[:3], 'n_horses': len(_vals),
+            'applied': False, 'pace_mu': 0.0, 'pace_sd': 0.0, 'center': 17.5,
+            'source': 'rawdata遡及計算（旧JSON）',
+        }
 
     out_name = base.replace('.json', '_packet.json')
     out_path = os.path.join(OUT, out_name)

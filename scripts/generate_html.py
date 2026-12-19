@@ -88,6 +88,27 @@ def _zscores(values):
     return {k: (v - mean) / sd for k, v in items}
 
 
+def build_pace_probs(race):
+    """展開確率: sim試行のH/M/S内訳。pace_style_statsが無ければNone。"""
+    sim = race.get("simulation") or {}
+    stats = sim.get("pace_style_stats") or {}
+    names = {"H": "ハイペース", "M": "ミドルペース", "S": "スローペース"}
+    items = []
+    total = 0
+    for label in ("H", "M", "S"):
+        trials = (stats.get(label) or {}).get("trials")
+        if not isinstance(trials, (int, float)):
+            return None
+        total += int(trials)
+        items.append({"label": label, "name": names[label],
+                      "trials": int(trials)})
+    if total <= 0:
+        return None
+    for it in items:
+        it["pct"] = round(it["trials"] / total * 100, 1)
+    return {"total": total, "items": items}
+
+
 def build_sim_reasons(race):
     """{馬番(str): 理由コメント} を返す。simulationが無ければ空dict。"""
     sim = race.get("simulation") or {}
@@ -307,6 +328,7 @@ def build_all():
             review=review,
             pace_forecast=pace_forecast,
             sim_reasons=build_sim_reasons(race),
+            pace_probs=build_pace_probs(race),
             sim_win_prob=sim_win_prob_display(race),
             waku=waku,
             waku_key=waku_key,
