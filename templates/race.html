@@ -110,8 +110,8 @@
     {% if race.get('simulation') %}
     {% set sim = race.get('simulation') %}
     <section class="sim-panel">
-      <p class="pace-title">シミュレーション版（並行記録）</p>
-      <p class="sim-note">凍結パラメータで{{ sim.n_runs }}回試走した集計です。公式予想とは別の並行記録で、買い目予想には使っていません。{% if sim.course_key %}　コース：{{ sim.course_key }}（序盤の外枠ロス係数 {{ sim.squeeze_factor }}）{% endif %}</p>
+      <p class="pace-title">シミュレーション版（最終予想）</p>
+      <p class="sim-note">凍結パラメータで{{ sim.n_runs }}回試走した集計が最終予想です。印と買い目はこの集計順で付けています。公式（補正後指数）・勝率計算版・変更候補版は参考表示です。下のアニメーションは代表シナリオ1回分で、最終予想そのものではありません。{% if sim.course_key %}　コース：{{ sim.course_key }}（序盤の外枠ロス係数 {{ sim.squeeze_factor }}）{% endif %}</p>
       {% if sim.ana_flag %}
       <p class="sim-ana">🚩 穴フラグ：{{ sim.ana_flag.no }} {{ sim.ana_flag.name }}（シミュレーション1位が、公式・勝率計算版・変更候補版いずれの上位4頭にも入っていません）</p>
       {% endif %}
@@ -203,7 +203,7 @@
       {% endif %}
 
       <div class="bet-group">
-        <p class="bet-group-title">馬連BOX（補正指数1〜3位）　{{ race.betting_formation.umaren|length }}点</p>
+        <p class="bet-group-title">馬連1位軸流し（{{ race.betting_basis.label if race.betting_basis else "旧基準：勝率計算版順" }}・相手2〜4位）　{{ race.betting_formation.umaren|length }}点</p>
         <div class="bet-grid">
           {% for combo in race.betting_formation.umaren %}
           <span class="bet-chip">
@@ -220,7 +220,7 @@
       </div>
 
       <div class="bet-group">
-        <p class="bet-group-title">3連複フォーメーション（1列目1-2位／2列目1-3位／3列目1-6位）　{{ race.betting_formation.sanrenpuku|length }}点</p>
+        <p class="bet-group-title">3連複フォーメーション（{{ race.betting_basis.label if race.betting_basis else "旧基準：勝率計算版順" }}・1位軸／相手2〜6位から2頭）　{{ race.betting_formation.sanrenpuku|length }}点</p>
         <div class="bet-grid">
           {% for combo in race.betting_formation.sanrenpuku %}
           <span class="bet-chip">

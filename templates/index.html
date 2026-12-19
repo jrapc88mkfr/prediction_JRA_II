@@ -76,7 +76,7 @@
       <span class="s-value {{ 'c-green' if bet_summary.recovery_rate >= 100 else 'c-red' }}">{{ bet_summary.recovery_rate }}%</span>
     </div>
     {% if bet_summary.by_type %}
-    {% for key, label in [('tansho','◎単勝'), ('fukusho','◎複勝'), ('umaren','馬連BOX'), ('sanrenpuku','3連複F')] %}
+    {% for key, label in [('tansho','◎単勝'), ('fukusho','◎複勝'), ('umaren','馬連流し'), ('sanrenpuku','3連複F')] %}
     {% set t = bet_summary.by_type[key] %}
     {% if t.n %}
     <div class="summary-row">
@@ -87,7 +87,7 @@
     {% endfor %}
     {% endif %}
   </div>
-  <p class="footer-help">◎の単勝 + ◎の複勝 + 馬連BOX(総合指数1〜3位:◎○▲) + 3連複フォーメーション(1列目◎○/2列目◎○▲/3列目◎○▲△☆1☆2) 計15点・1,500円/レースで判定。「勝」は4券種のうち1つでも的中した場合。{% if bet_summary.n_legacy %}※単勝・複勝の払戻が未取得の{{ bet_summary.n_legacy }}レースは従来の13点(1,300円)で判定しています。{% endif %}</p>
+  <p class="footer-help">◎の単勝 + ◎の複勝 + 馬連1位軸流し(相手2〜4位) + 3連複フォーメーション(1位軸/相手2〜6位から2頭) 計15点・1,500円/レースで判定。2026-12-19決定以降の生成分は印・買い目ともシミュレーション集計順（sim無しは勝率計算版順フォールバック）、それ以前は旧基準の保存買い目で判定します。「勝」は4券種のうち1つでも的中した場合。{% if bet_summary.n_legacy %}※単勝・複勝の払戻が未取得の{{ bet_summary.n_legacy }}レースは従来の13点(1,300円)で判定しています。{% endif %}</p>
   {% endif %}
 </div>
 </body>
