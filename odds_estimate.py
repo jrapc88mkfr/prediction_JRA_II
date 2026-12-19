@@ -28,7 +28,7 @@ PAYOUT_RATE = {
 
 def build_formation(ranked_nos: list[str]) -> dict:
     """
-    補正後指数の高い順に並んだ馬番リストから、決め打ちの買い目フォーメーションを生成する。
+    基準順位（2026-12-19以降はシミュレーション集計順、無ければ勝率計算版順）に並んだ馬番リストから、決め打ちの買い目フォーメーションを生成する。
 
     【v4変更】1位軸フォーメーション（点数は従来と同じ13点）
     馬連　　　　　　：1位から2・3・4位への流し　　　　　　　　　　　→ 3点
@@ -221,7 +221,7 @@ def estimate_formation(
 
 
 if __name__ == "__main__":
-    # 動作確認用のダミーデータ（補正後指数順に並んだ馬番。10頭立てを想定）
+    # 動作確認用のダミーデータ（基準順位に並んだ馬番。10頭立てを想定）
     ranked_nos = ["2", "5", "6", "8", "9", "10", "1", "3", "4", "7"]
     dummy_win_odds = {
         "2": 6.5, "5": 8.2, "6": 3.1, "8": 5.4,
@@ -230,7 +230,7 @@ if __name__ == "__main__":
     }
 
     formation = build_formation(ranked_nos)
-    print(f"馬連BOX: {len(formation['umaren'])}点  {formation['umaren']}")
+    print(f"馬連1位軸流し: {len(formation['umaren'])}点  {formation['umaren']}")
     print(f"3連複フォーメーション: {len(formation['sanrenpuku'])}点  {formation['sanrenpuku']}")
 
     out = estimate_formation(

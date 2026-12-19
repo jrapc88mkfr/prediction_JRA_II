@@ -1997,6 +1997,36 @@ def build_json(race_name: str, horses: list[dict],
         print(f"[SIM] シミュレーション版の生成に失敗（記録のみスキップ）: {_sim_e}")
         simulation = None
 
+    # 【2026-12-19 ユーザー決定】印と買い目の基準をシミュレーション集計に統一。
+    # 公式（補正後指数）・勝率計算版・変更候補版・sim集計の計算自体は不変。
+    # simが無い/6頭未満の場合は勝率計算版順をフォールバックとし、basisに明記する。
+    _sim_horses = (simulation or {}).get("horses") or []
+    if len(_sim_horses) >= 6:
+        _basis_nos = [str(h["no"]) for h in _sim_horses]
+        betting_basis = {"type": "simulation", "label": "シミュレーション集計順",
+                         "ranked_nos": _basis_nos}
+    else:
+        _basis_nos = [str(r["馬番"]) for r in sorted(rows, key=lambda r: -r.get("win_prob", 0))]
+        betting_basis = {"type": "win_prob_fallback",
+                         "label": "シミュレーション無しのため勝率計算版順（フォールバック）",
+                         "ranked_nos": _basis_nos}
+    _marks = ["◎", "○", "▲", "△", "☆", "☆"]
+    _mark_by_no = {no: _marks[i] for i, no in enumerate(_basis_nos[:len(_marks)])}
+    for r in rows:
+        r["印"] = _mark_by_no.get(str(r["馬番"]), "")
+    for r in pyxel_rows:
+        r["印"] = _mark_by_no.get(str(r["馬番"]), "")
+    try:
+        _formation = build_formation(_basis_nos)
+        betting_formation = {
+            "umaren": [list(c) for c in _formation["umaren"]],
+            "sanrenpuku": [list(c) for c in _formation["sanrenpuku"]],
+        }
+    except ValueError as e:
+        print(f"[FORMATION] フォーメーション生成スキップ: {e}")
+        betting_formation = {}
+    print(f"[FINAL] 印・買い目基準={betting_basis['label']} 軸={_basis_nos[0] if _basis_nos else '-'}")
+
     return {
         "race_name": race_name,
         "course"   : venue,
@@ -2009,6 +2039,7 @@ def build_json(race_name: str, horses: list[dict],
         "workdata" : work,
         "course_info": course_info,
         "betting_formation": betting_formation,
+        "betting_basis": betting_basis,
         "race_shape": race_shape,
         # v2追加: 確率と買い方判定。update_odds.py 側でオッズ更新時に
         # market_win_probs / blend_probs を再計算すると、最終オッズに
