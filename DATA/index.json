@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T23:27:55",
+  "generated_at": "2026-12-20T01:48:12",
   "races": [
     {
       "file": "races/261220_阪神_朝日杯フューチュリティステークス.html",
@@ -15,7 +15,29 @@
         "gap_ratio": 0.11
       },
       "race_shape_class": "yaya-are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "11-12": 25,
+          "9-11": 63,
+          "4-11": 13
+        },
+        "umaren_avg": 34,
+        "sanrenpuku": {
+          "11-12-13": 51,
+          "11-12-15": 1256,
+          "11-13-15": 704,
+          "9-11-12": 232,
+          "9-11-13": 130,
+          "9-11-15": 3191,
+          "4-11-12": 44,
+          "4-11-13": 25,
+          "4-11-15": 605,
+          "4-9-11": 112
+        },
+        "sanrenpuku_avg": 635,
+        "assumed_hit_rate": 0.28,
+        "expected_value": 178
+      }
     },
     {
       "file": "races/261219_中山_ターコイズステークス.html",
