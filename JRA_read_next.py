@@ -68,7 +68,9 @@ except ImportError:
 from pace      import get_running_style
 from rating    import single_race_rating, calc_trend_score , calc_current_ability
 from workout   import calc_workout_score, get_workout_rank
-from reporting   import predict_pace, calc_gekisou_index, make_comment
+from reporting   import (predict_pace, calc_gekisou_index, make_comment,
+                        pace_probs_from_sim, pace_label_from_probs,
+                        pace_fit_expected)
 from adjustment  import calc_mishap_bonus, calc_mishap_bonus_split, calc_weight_bonus, \
                         get_max_weight, calc_adjusted_index, assign_marks
 from odds_estimate import build_formation
@@ -1772,11 +1774,14 @@ def build_json(race_name: str, horses: list[dict],
         })
 
 
-    # ---- Step2: 展開予想（全馬の脚質が揃ってから） ----
-    df_pace = pd.DataFrame(rows)
-    # 2026-12-09: ペース判定に距離を使うため schedule.json 由来の
-    # _CANDIDATE_COURSE（main 側で対象レース分が設定済み）を渡す
-    pace = predict_pace(df_pace, distance=_CANDIDATE_COURSE.get("distance"))
+    # ---- Step2: 展開予想 ----
+    # 【2026-12-22 演算3欠陥修正】想定ペースは脚質頭数ルール
+    # （predict_pace: H想定23件に対し実H5件、一致14/39）ではなく
+    # sim試行分布に一本化する。simは後段で回るため、ここでは中立の
+    # Mペース（展開ボーナス0）で激走指数を仮計算し、sim後に
+    # 確率加重の展開ボーナスで再計算する（下記 Step6）。
+    pace = "Mペース"
+    pace_basis = {"type": "pending_simulation"}
 
 
     # ---- Step3: 激走指数・コメント ----
@@ -1997,6 +2002,52 @@ def build_json(race_name: str, horses: list[dict],
         print(f"[SIM] シミュレーション版の生成に失敗（記録のみスキップ）: {_sim_e}")
         simulation = None
 
+    # ---- Step6: 想定ペースをsim分布に一本化（2026-12-22 演算3修正） ----
+    # pace（JSON・パケット・表示の想定）と展開ボーナスを、同じsim分布
+    # から出す。simが無い場合は中立M・ボーナス0のまま旧ルールへ戻さない
+    # （二重基準を再導入しないため。basisに明記する）。
+    _pace_probs = pace_probs_from_sim(simulation)
+    if _pace_probs:
+        pace = pace_label_from_probs(_pace_probs)
+        pace_basis = {"type": "simulation_distribution",
+                      "probs": {k: round(v, 4) for k, v in _pace_probs.items()}}
+        # 展開ボーナスを確率加重で激走指数へ反映し直す。
+        # 仮計算はM（fit=0）だったので、差分は fit期待値*5.0 のみ。
+        for r in rows:
+            r["展開予想"] = pace
+            r["激走P"] = round(r["激走P"] + pace_fit_expected(r["脚質"], _pace_probs) * 5.0, 2)
+        _max_g = max(r["激走P"] for r in rows)
+        for r in rows:
+            r["激走指数"] = round(r["激走P"] / _max_g * 10, 1) if _max_g > 0 else 0
+            r["adjusted_index"] = calc_adjusted_index(
+                r["レース指数"], r.get("前走コメント", ""), r.get("斤量", ""),
+                max_weight, r.get("性齢", ""), max_sex_age, r["激走指数"])
+        # summary / pyxel へ反映（公式指数・備考の想定ペース）
+        _by_name = {r["馬名"]: r for r in rows}
+        for sr in summary_rows:
+            _r = _by_name.get(sr["馬名"])
+            if _r:
+                sr["補正後指数"] = _r["adjusted_index"]
+                sr["激走指数"] = _r["激走指数"]
+                sr["備考"] = f"予想ペース：{pace}"
+        for pr in pyxel_rows:
+            _r = _by_name.get(pr["馬名"])
+            if _r:
+                pr["総合指数"] = _r["adjusted_index"]
+        # race_shape（堅い/荒れる）も再計算後の公式指数で揃える
+        _adj2 = sorted(rows, key=lambda r: -r.get("adjusted_index", 0))
+        if len(_adj2) >= 6 and _adj2[0].get("adjusted_index", 0) > 0:
+            _gr = round((_adj2[0]["adjusted_index"] - _adj2[5]["adjusted_index"])
+                        / _adj2[0]["adjusted_index"], 3)
+            _lbl = ("堅い" if _gr >= 0.35 else "やや堅い" if _gr >= 0.20
+                    else "やや荒れる" if _gr >= 0.10 else "荒れる")
+            race_shape = {"label": _lbl, "gap_ratio": _gr}
+        print(f"[PACE] 想定={pace} sim分布=" +
+              "/".join(f"{k}{_pace_probs[k]*100:.1f}%" for k in ("H", "M", "S")))
+    else:
+        pace_basis = {"type": "neutral_fallback_no_simulation"}
+        print("[PACE] sim無しのため中立Mペース（旧脚質頭数ルールは使わない）")
+
     # 【2026-12-19 ユーザー決定】印と買い目の基準をシミュレーション集計に統一。
     # 公式（補正後指数）・勝率計算版・変更候補版・sim集計の計算自体は不変。
     # simが無い/6頭未満の場合は勝率計算版順をフォールバックとし、basisに明記する。
@@ -2033,6 +2084,7 @@ def build_json(race_name: str, horses: list[dict],
         "distance" : "",
         "date"     : date_str,
         "pace"     : pace,
+        "pace_basis": pace_basis,
         "pyxel"    : pyxel_rows,
         "summary"  : summary_rows,
         "rawdata"  : [rawdata.get(r["馬名"], {}) | {"馬名": r["馬名"]} for r in rows],

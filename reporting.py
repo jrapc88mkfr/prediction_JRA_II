@@ -4,6 +4,44 @@ import re
 # ① 予想ペース
 # =====================================
 
+def pace_probs_from_sim(simulation):
+    """【2026-12-22 演算3欠陥修正】sim試行分布からH/M/S確率を返す。
+
+    旧 predict_pace（脚質頭数の二値判定）はH想定23件に対し実H5件
+    （パケット39R、一致14/39）とHに寄せすぎ、sim分布（S寄り）と
+    二重基準になっていた。想定ペースの正はsim分布とし、表示・
+    パケット・展開ボーナスをすべて同じ分布から出す。
+    simulation が無い/試行数が取れない場合は None（呼び出し側は
+    中立M・ボーナス0に落とし、旧ルールへは戻さない）。
+    """
+    stats = (simulation or {}).get("pace_style_stats") or {}
+    trials = {}
+    for label in ("H", "M", "S"):
+        t = (stats.get(label) or {}).get("trials")
+        if not isinstance(t, (int, float)):
+            return None
+        trials[label] = int(t)
+    total = sum(trials.values())
+    if total <= 0:
+        return None
+    return {label: trials[label] / total for label in ("H", "M", "S")}
+
+
+def pace_label_from_probs(probs):
+    """sim分布の最大割合ペースを想定ラベル（Hペース等）にする。"""
+    if not probs:
+        return "Mペース"
+    return max(("H", "M", "S"), key=lambda k: probs.get(k, 0.0)) + "ペース"
+
+
+def pace_fit_expected(style, probs):
+    """展開ボーナスの確率加重期待値。probsが無ければ0（中立）。"""
+    if not probs:
+        return 0.0
+    return sum(probs.get(k, 0.0) * pace_fit_score(style, k + "ペース")
+               for k in ("H", "M", "S"))
+
+
 def predict_pace(df, distance=None):
     """
     脚質分布から展開予想
@@ -27,7 +65,8 @@ def predict_pace(df, distance=None):
         pace_fit_score で補正ゼロ ＝ 歪みを入れない。
       - distance が不明 (None) のときは H を出さない（安全側）。
     再検証（保存済み35レース）: 一致 11/35 → 16/35、
-    H想定 21件・精度4/21 → 8件・精度3/8。判定は今後20レースの
+    H想定 21件・精度4/21 → 8件・精度3/8。【2026-12-22】本関数は想定ペースの正ではなくなった（sim分布に一本化）。
+    互換のため残すが、予想生成では使わない。判定は今後20レースの
     パケットで行い、効かなければ戻す（検証台帳 2026-12-09 参照）。
     """
 
