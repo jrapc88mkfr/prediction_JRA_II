@@ -39,7 +39,7 @@
  {% if recent_results %}<h2 class="idx-section">直近結果</h2><div class="horse-list">{% for r in recent_results %}{{ race_row(r) }}{% endfor %}</div>{% endif %}
  {% endif %}
  <h2 class="idx-section">{{ g.year }}年アーカイブ</h2>
- {% for m in g.months %}<details class="month-archive"><summary>{{ m.year }}年{{ m.month }}月（{{ m.count }}レース）</summary><div class="horse-list">{% for r in m.races %}{{ race_row(r) }}{% endfor %}</div></details>{% endfor %}
+ {% for m in g.months %}<details class="month-archive"><summary>{{ m.year }}年{{ m.month }}月（{{ m.count }}レース）{% if m.summary and m.summary.n_races %}　{{ m.summary.wins }}勝{{ m.summary.losses }}敗・回収率<span class="{{ 'c-green' if m.summary.recovery_rate >= 100 else 'c-red' }}">{{ m.summary.recovery_rate }}%</span>{% endif %}</summary><div class="horse-list">{% for r in m.races %}{{ race_row(r) }}{% endfor %}</div></details>{% endfor %}
  {% if not g.months and not g.is_latest %}<p class="result-pending">レースデータがまだありません。</p>{% endif %}
 </section>
 {% endfor %}
