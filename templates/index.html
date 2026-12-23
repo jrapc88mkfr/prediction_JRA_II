@@ -19,40 +19,37 @@
     「期待値」はそこにバッジ別の想定的中率（参考値・実績未検証）を掛けた参考値で、いずれも実際の市場オッズ・的中率を保証するものではありません。
   </p>
 
-  <div class="horse-list">
-    {% for r in races %}
-    <a class="grid-row idx-row {{ 'h-odd' if loop.index0 % 2 == 0 else 'h-even' }}" href="races/{{ r.stem }}.html">
-      <div class="idx-line1">
-        <span class="idx-date">{{ r.date }}</span>
-        <span class="idx-venue">{{ r.venue }}{% if r.race_no %} {{ r.race_no }}R{% endif %}</span>
-        <span class="idx-name">{{ r.race_name }}</span>
-      </div>
-      <div class="idx-line2">
-        {% if r.race_shape and r.race_shape.label and r.race_shape.label != '判定不能' %}
-        <span class="idx-shape shape-{{ r.race_shape_class }}">{{ r.race_shape.label }}</span>
-        {% endif %}
-        {% if r.betting_estimate and r.betting_estimate.sanrenpuku_avg %}
-        <span class="idx-estodds">
-          想定{{ r.betting_estimate.sanrenpuku_avg }}倍
-          {% if r.betting_estimate.expected_value %}／期待値{{ r.betting_estimate.expected_value }}倍{% endif %}
-        </span>
-        {% endif %}
-        <span class="idx-badge {{ 'badge-confirmed' if r.has_result else 'badge-pending' }}">
-          {{ '確定' if r.has_result else '予想' }}
-        </span>
-        {% if r.bet %}
-        <span class="idx-bet {{ 'c-yellow' if r.bet.win else 'c-red' }}">
-          {{ '勝' if r.bet.win else '敗' }}{% if r.bet.win %}・{{ '{:,}'.format(r.bet.payout) }}円{% endif %}
-        </span>
-        {% endif %}
-      </div>
-    </a>
-    {% endfor %}
-    {% if not races %}
-    <p class="result-pending" style="padding:16px;">レースデータがまだありません。</p>
-    {% endif %}
-  </div>
-
+{% macro race_row(r, large=false) %}
+<a class="grid-row idx-row {{ 'idx-large' if large else '' }}" href="races/{{ r.stem }}.html">
+ <div class="idx-line1"><span class="idx-date">{{ r.date }}</span><span class="idx-venue">{{ r.venue }}{% if r.race_no %} {{ r.race_no }}R{% endif %}</span><span class="idx-name">{{ r.race_name }}</span></div>
+ <div class="idx-line2">
+  {% if r.race_shape and r.race_shape.label and r.race_shape.label != '判定不能' %}<span class="idx-shape shape-{{ r.race_shape_class }}">{{ r.race_shape.label }}</span>{% endif %}
+  {% if r.betting_estimate and r.betting_estimate.sanrenpuku_avg %}<span class="idx-estodds">想定{{ r.betting_estimate.sanrenpuku_avg }}倍{% if r.betting_estimate.expected_value %}／期待値{{ r.betting_estimate.expected_value }}倍{% endif %}</span>{% endif %}
+  <span class="idx-badge {{ 'badge-confirmed' if r.has_result else 'badge-pending' }}">{{ '確定' if r.has_result else '予想' }}</span>
+  {% if r.bet %}<span class="idx-bet {{ 'c-yellow' if r.bet.win else 'c-red' }}">{{ '勝' if r.bet.win else '敗' }}{% if r.bet.win %}・{{ '{:,}'.format(r.bet.payout) }}円{% endif %}</span>{% endif %}
+ </div></a>
+{% endmacro %}
+<nav class="year-tabs" aria-label="年切替">
+{% for y in years %}<button type="button" class="year-tab {{ 'active' if loop.first else '' }}" data-year="{{ y }}">{{ y }}年{% if not loop.first %}アーカイブ{% endif %}</button>{% endfor %}
+</nav>
+{% for g in year_groups %}
+<section class="year-panel {{ 'active' if g.is_latest else '' }}" data-year-panel="{{ g.year }}">
+ {% if g.is_latest and latest_week %}
+ <h2 class="idx-section">今週のレース</h2><div class="latest-grid">{% for r in latest_week %}{{ race_row(r,true) }}{% endfor %}</div>
+ {% if recent_results %}<h2 class="idx-section">直近結果</h2><div class="horse-list">{% for r in recent_results %}{{ race_row(r) }}{% endfor %}</div>{% endif %}
+ {% endif %}
+ <h2 class="idx-section">{{ g.year }}年アーカイブ</h2>
+ {% for m in g.months %}<details class="month-archive"><summary>{{ m.year }}年{{ m.month }}月（{{ m.count }}レース）</summary><div class="horse-list">{% for r in m.races %}{{ race_row(r) }}{% endfor %}</div></details>{% endfor %}
+ {% if not g.months and not g.is_latest %}<p class="result-pending">レースデータがまだありません。</p>{% endif %}
+</section>
+{% endfor %}
+{% if not races %}<p class="result-pending" style="padding:16px;">レースデータがまだありません。</p>{% endif %}
+<script>
+document.querySelectorAll('.year-tab').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('.year-tab').forEach(function(x){x.classList.toggle('active',x===b)});
+ document.querySelectorAll('[data-year-panel]').forEach(function(x){x.classList.toggle('active',x.dataset.yearPanel===b.dataset.year)});
+});});
+</script>
   <!-- ============ 通算成績サマリー ============ -->
   {% if bet_summary and bet_summary.n_races %}
   <div class="race-topbar" style="margin-top:20px;">
