@@ -413,9 +413,45 @@ def build_all():
     bet_rows.sort(key=lambda r: r["stem"], reverse=True)
     bet_summary = summarize_bets(bet_rows)
 
+    # トップ表示用グループ化（表示のみ。予想・集計は不変）
+    def _parse_date(value):
+        try:
+            return datetime.datetime.strptime(str(value), "%Y/%m/%d").date()
+        except Exception:
+            return None
+    for r in manifest:
+        d=_parse_date(r.get("date"))
+        r["_date_obj"]=d
+        r["year"]=d.year if d else 0
+        r["month"]=d.month if d else 0
+    years=sorted({r["year"] for r in manifest if r["year"]}, reverse=True)
+    latest_date=max((r["_date_obj"] for r in manifest if r["_date_obj"]), default=None)
+    latest_week=[]
+    if latest_date:
+        monday=latest_date-datetime.timedelta(days=latest_date.weekday())
+        sunday=monday+datetime.timedelta(days=6)
+        latest_week=[r for r in manifest if r["_date_obj"] and monday<=r["_date_obj"]<=sunday]
+    latest_stems={r["stem"] for r in latest_week}
+    recent_results=[r for r in manifest if r.get("has_result") and r["stem"] not in latest_stems][:6]
+    recent_stems={r["stem"] for r in recent_results}
+    year_groups=[]
+    for y in years:
+        months=[]
+        for m in sorted({r["month"] for r in manifest if r["year"]==y}, reverse=True):
+            races=[r for r in manifest if r["year"]==y and r["month"]==m and r["stem"] not in latest_stems and r["stem"] not in recent_stems]
+            if races:
+                months.append(dict(year=y, month=m, races=races, count=len(races)))
+        year_groups.append(dict(year=y, months=months, is_latest=(y==years[0] if years else False)))
+    for r in manifest:
+        r.pop("_date_obj", None)
+
     index_tmpl = env.get_template("index.html")
     index_html = index_tmpl.render(
         races=manifest,
+        years=years,
+        year_groups=year_groups,
+        latest_week=latest_week,
+        recent_results=recent_results,
         bet_rows=bet_rows,
         bet_summary=bet_summary,
         static_prefix="static/",
