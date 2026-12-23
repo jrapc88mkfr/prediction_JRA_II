@@ -438,9 +438,13 @@ def build_all():
     for y in years:
         months=[]
         for m in sorted({r["month"] for r in manifest if r["year"]==y}, reverse=True):
-            races=[r for r in manifest if r["year"]==y and r["month"]==m and r["stem"] not in latest_stems and r["stem"] not in recent_stems]
+            # 月別アーカイブは月全体を対象にする（今週・直近結果と重複しても
+            # アーカイブとしては欠けを作らず、見出しの勝敗・回収率を月全体で出す）
+            races=[r for r in manifest if r["year"]==y and r["month"]==m]
             if races:
-                months.append(dict(year=y, month=m, races=races, count=len(races)))
+                month_bets=[r["bet"] for r in races if r.get("bet")]
+                months.append(dict(year=y, month=m, races=races, count=len(races),
+                                   summary=summarize_bets(month_bets) if month_bets else None))
         year_groups.append(dict(year=y, months=months, is_latest=(y==years[0] if years else False)))
     for r in manifest:
         r.pop("_date_obj", None)
