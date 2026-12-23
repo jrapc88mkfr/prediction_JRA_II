@@ -331,3 +331,15 @@ html, body {
   .race-title { font-size: 0.82rem; }
   .grid-row { font-size: 0.82rem; padding: 6px 3px; }
 }
+
+/* index year archive */
+.year-tabs{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.year-tab{background:var(--c1-navy);color:var(--c6-ltgray);border:2px solid var(--c5-gray);font-family:var(--font-pixel);padding:8px 14px;cursor:pointer}
+.year-tab.active{background:var(--c10-yellow);color:var(--c1-navy);border-color:var(--c10-yellow)}
+.year-panel{display:none}.year-panel.active{display:block}
+.idx-section{color:var(--c10-yellow);font-family:var(--font-pixel);font-size:1.05rem;margin:18px 12px 8px}
+.latest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:0 10px}
+.latest-grid .idx-row{background:var(--c1-navy);border:2px solid var(--c13-lav);border-radius:8px;min-height:104px}
+.idx-large .idx-name{font-size:1.25rem;font-weight:700;white-space:normal}
+.month-archive{margin:8px 10px;border:1px solid var(--c5-gray);background:rgba(255,255,255,.03)}
+.month-archive summary{cursor:pointer;padding:12px 14px;color:var(--c7-white);font-family:var(--font-pixel)}
