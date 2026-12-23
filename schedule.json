@@ -1211,6 +1211,17 @@
       "distance": 1600
     },
     {
+      "race_name": "阪神カップ",
+      "date": "2026/12/26",
+      "venue": "阪神",
+      "race_no": "11",
+      "work_slug": "hanshin-cup",
+      "active": true,
+      "memo": "",
+      "surface": "芝",
+      "distance": 1400
+    },
+    {
       "race_name": "ホープフルステークス",
       "date": "2026/12/26",
       "venue": "中山",
