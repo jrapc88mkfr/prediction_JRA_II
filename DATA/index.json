@@ -1,6 +1,54 @@
 {
-  "generated_at": "2026-12-23T14:05:49",
+  "generated_at": "2026-12-25T11:58:47",
   "races": [
+    {
+      "file": "races/261227_中山_有馬記念.html",
+      "stem": "261227_中山_有馬記念",
+      "date": "2026/12/27",
+      "venue": "中山",
+      "race_name": "有馬記念",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや荒れる",
+        "gap_ratio": 0.168
+      },
+      "race_shape_class": "yaya-are",
+      "betting_estimate": null
+    },
+    {
+      "file": "races/261226_阪神_阪神カップ.html",
+      "stem": "261226_阪神_阪神カップ",
+      "date": "2026/12/26",
+      "venue": "阪神",
+      "race_name": "阪神カップ",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "やや荒れる",
+        "gap_ratio": 0.14
+      },
+      "race_shape_class": "yaya-are",
+      "betting_estimate": null
+    },
+    {
+      "file": "races/261226_中山_ホープフルステークス.html",
+      "stem": "261226_中山_ホープフルステークス",
+      "date": "2026/12/26",
+      "venue": "中山",
+      "race_name": "ホープフルステークス",
+      "race_no": "11",
+      "has_result": false,
+      "bet": null,
+      "race_shape": {
+        "label": "荒れる",
+        "gap_ratio": 0.057
+      },
+      "race_shape_class": "are",
+      "betting_estimate": null
+    },
     {
       "file": "races/261220_阪神_朝日杯フューチュリティステークス.html",
       "stem": "261220_阪神_朝日杯フューチュリティステークス",
