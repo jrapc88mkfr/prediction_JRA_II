@@ -278,9 +278,11 @@
   if (T.elev_profile && T.elev_profile.length > 1) {
     const eg = el('g', {}, sideSvg);
     el('rect', {x: 8, y: 292, width: 250, height: 60, rx: 6, fill: '#0d141b', opacity: 0.85}, eg);
-    const maxH = Math.max(...T.elev_profile.map(p => p[1]), 0.5);
+    const hs = T.elev_profile.map(p => p[1]);
+    const minH = Math.min(...hs), maxH = Math.max(...hs);
+    const spanH = Math.max(maxH - minH, 0.5);
     const pts = T.elev_profile.map(p =>
-      (16 + p[0] / dist * 234).toFixed(1) + ',' + (342 - p[1] / maxH * 30).toFixed(1)).join(' ');
+      (16 + p[0] / dist * 234).toFixed(1) + ',' + (342 - (p[1] - minH) / spanH * 30).toFixed(1)).join(' ');
     el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.8}, eg);
     sideElevDot = el('circle', {r: 3.4, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
     const et = el('text', {x: 16, y: 310, fill: '#cfe3cf', 'font-size': 13}, eg);
@@ -524,7 +526,9 @@
       tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 52 * leadSc - 10);
       if (sideElevDot) {
         const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
-        const ey = 342 - elevAt(Math.min(lead.dist, dist)) / Math.max(T.elev_diff_m || 0, 0.5) * 30;
+        const _hs = T.elev_profile.map(p => p[1]);
+        const _minH = Math.min(..._hs), _spanH = Math.max(Math.max(..._hs) - _minH, 0.5);
+        const ey = 342 - (elevAt(Math.min(lead.dist, dist)) - _minH) / _spanH * 30;
         sideElevDot.setAttribute('cx', ex); sideElevDot.setAttribute('cy', Math.max(316, ey));
         const grad = (elevAt(Math.min(lead.dist + 25, dist)) - elevAt(Math.max(lead.dist - 25, 0))) / 50 * 100;
         sideSlopeTx.textContent = Math.abs(grad) < 0.15 ? '平坦' :
