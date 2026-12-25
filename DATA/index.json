@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:50:53",
+  "generated_at": "2026-12-25T12:54:36",
   "races": [
     {
       "file": "races/261227_中山_有馬記念.html",
@@ -44,7 +44,7 @@
       "bet": null,
       "race_shape": {
         "label": "荒れる",
-        "gap_ratio": 0.057
+        "gap_ratio": 0.046
       },
       "race_shape_class": "are",
       "betting_estimate": null
