@@ -130,12 +130,77 @@ RACE_COURSE = {
 }
 
 
-def _load_geometry():
+def _load_geometry_doc():
     try:
         with open(_GEOMETRY_PATH, encoding="utf-8") as f:
-            return json.load(f).get("courses", {})
+            return json.load(f)
     except Exception:
         return {}
+
+
+def _load_geometry():
+    return _load_geometry_doc().get("courses", {})
+
+
+# 内回り/外回りの既定対応（JRA公式発走距離。両方ある距離は重賞の通常使用側。
+# 既存の距離別ジオメトリ courses に course 指定がある場合はそちらを優先する）
+_LOOP_DEFAULT = {
+    ("中山", "芝"): {1200: "外回り", 1600: "外回り", 1800: "内回り",
+                     2000: "内回り", 2200: "外回り", 2500: "内回り",
+                     2600: "外回り", 3200: "外回り", 3600: "内回り",
+                     4000: "外回り"},
+    ("新潟", "芝"): {1000: "内回り", 1200: "内回り", 1400: "外回り",
+                     1600: "外回り", 1800: "内回り", 2000: "外回り",
+                     2200: "内回り", 2400: "外回り"},
+    ("京都", "芝"): {1100: "内回り", 1200: "内回り", 1400: "外回り",
+                     1600: "外回り", 1800: "外回り", 2000: "内回り",
+                     2200: "外回り", 2400: "外回り", 3000: "外回り",
+                     3200: "外回り"},
+    ("阪神", "芝"): {1200: "内回り", 1400: "外回り", 1600: "外回り",
+                     1800: "外回り", 2000: "内回り", 2200: "内回り",
+                     2400: "外回り", 2600: "外回り", 3000: "内回り",
+                     3200: "外回り"},
+}
+# レース名で内/外が確定するもの（既定と異なる場合のみ）
+_LOOP_BY_RACE = {
+    "秋華賞": "内回り", "京都2歳ステークス": "内回り",
+    "マイルチャンピオンシップ": "外回り", "スワンステークス": "外回り",
+    "阪神カップ": "外回り", "セントウルステークス": "内回り",
+    "有馬記念": "内回り", "ホープフルステークス": "内回り",
+    "ターコイズステークス": "外回り", "新潟記念": "外回り",
+}
+
+
+def _parse_venue_surface_distance(course_key):
+    if not course_key:
+        return None, None, None
+    parts = course_key.split("_")
+    venue = parts[0] if parts else None
+    surface, distance = _parse_course_key(course_key)
+    return venue, surface, distance
+
+
+def _loop_profile_for(doc, course_key, race_name, exact_course=None):
+    """全10場×芝/ダート（内/外別）の1周標高プロファイルを解決する。"""
+    profiles = doc.get("loop_profiles", {})
+    venue, surface, distance = _parse_venue_surface_distance(course_key)
+    if not venue or not surface:
+        return None, None
+    loop = None
+    if exact_course and exact_course.get("course"):
+        loop = exact_course["course"]
+    elif race_name in _LOOP_BY_RACE:
+        loop = _LOOP_BY_RACE[race_name]
+    else:
+        loop = _LOOP_DEFAULT.get((venue, surface), {}).get(distance)
+    candidates = []
+    if loop:
+        candidates.append(f"{venue}_{surface}_{loop}")
+    candidates.append(f"{venue}_{surface}")
+    for key in candidates:
+        if key in profiles:
+            return key, profiles[key]
+    return None, None
 
 
 def _resolve_course_key(race_name, candidate_prediction):
@@ -206,9 +271,26 @@ def _build_horses(prediction, horse_data, rawdata):
     return horses
 
 
-def _hills_for_trajectory(course, dist_total):
-    """ジオメトリの hill 情報から、残り距離ベースの坂区間リストを作る。
-    位置が未確認の坂は最終直線に置く（中山・阪神型の直線の坂の近似）。"""
+def _hills_for_trajectory(course, dist_total, loop_profile=None,
+                          loop_key=None):
+    """1周標高プロファイルから坂情報を作る（2026-12-25 全コース修正）。
+
+    旧方式は距離別ジオメトリの hill 1件を三角型に近似し、山頂後に
+    標高ゼロへ下る実在しない下りを作っていた（例: 中山残り60mで
+    「下り1.4%」表示、実際はゴール後も上り）。新方式は
+    course_geometry.json の loop_profiles（JRA公式の全体高低差・
+    坂区間・最高/最低地点をアンカーにした1周プロファイル）を
+    残り距離の周期関数として使う。loop_profile が無い場合は
+    従来の三角型近似へフォールバックする。
+    """
+    if loop_profile and loop_profile.get("profile_remaining_m"):
+        return [{
+            "name": loop_key or "コース高低",
+            "profile_remaining_m": loop_profile["profile_remaining_m"],
+            "lap_m": float(loop_profile["lap_m"]),
+            "elev_diff_m": float(loop_profile["elev_diff_m"]),
+            "note": loop_profile.get("note", ""),
+        }]
     straight = course.get("final_straight_m") or 300.0
     hills = []
     for h in (course.get("hill") or []):
@@ -229,10 +311,36 @@ def _hills_for_trajectory(course, dist_total):
     return hills
 
 
+def _profile_height(remaining, profile, lap_m):
+    """残り距離 remaining の標高。1周で周期化し、区間内は線形補間する。"""
+    if not profile or not lap_m:
+        return 0.0
+    r = remaining % lap_m
+    pts = profile
+    if r <= pts[0][0]:
+        return float(pts[0][1])
+    for i in range(1, len(pts)):
+        if r <= pts[i][0]:
+            x0, y0 = float(pts[i - 1][0]), float(pts[i - 1][1])
+            x1, y1 = float(pts[i][0]), float(pts[i][1])
+            if x1 <= x0:
+                return y1
+            # 線形補間: 区間勾配=高低差/区間長となり、公式の最大勾配
+            # （中山2.24%等）を超えない。滑らかな補間は最大勾配を
+            # 平均の1.5倍に膨らませるため使わない。
+            t = (r - x0) / (x1 - x0)
+            return y0 + (y1 - y0) * t
+    return float(pts[-1][1])
+
+
 def _elev_height(remaining, hills):
-    """残り距離 remaining における標高（坂を三角型に近似）。"""
+    """残り距離 remaining における標高（最低点基準）。"""
     total = 0.0
-    for h in hills:
+    for h in hills or []:
+        if h.get("profile_remaining_m"):
+            total += _profile_height(remaining, h["profile_remaining_m"],
+                                     h.get("lap_m"))
+            continue
         hi, lo = h["remaining"]
         length = hi - lo
         if lo <= remaining <= hi:
@@ -812,18 +920,26 @@ def _trajectory(sim, trials, exp_rank, win_rates):
     hills = sim.hills
     elev_profile = []
     d = 0.0
-    while d <= sim.dist_total:
+    while d < sim.dist_total:
         elev_profile.append([round(d, 1),
                              round(_elev_height(sim.dist_total - d, hills), 2)])
-        d += 25.0
-    if elev_profile[-1][0] < sim.dist_total:
-        elev_profile.append([sim.dist_total,
-                             round(_elev_height(0.0, hills), 2)])
+        d += 10.0
+    elev_profile.append([sim.dist_total,
+                         round(_elev_height(0.0, hills), 2)])
     heights = [p[1] for p in elev_profile]
-    elev_diff = round(max(heights) - min(heights), 1) if heights else 0.0
+    race_elev_diff = round(max(heights) - min(heights), 1) if heights else 0.0
+    # 表示する「高低差」はコース全体の公式値（旧: サンプル最大-最小で
+    # 中山5.3mが2.1mと表示されていた）。プロファイルが無い場合のみ実測幅。
+    course_diff = None
+    for h in hills or []:
+        if h.get("elev_diff_m") is not None:
+            course_diff = float(h["elev_diff_m"])
+            break
+    elev_diff = course_diff if course_diff is not None else race_elev_diff
     for sc in scenarios.values():
         sc["elev_profile"] = elev_profile
         sc["elev_diff_m"] = elev_diff
+        sc["race_elev_diff_m"] = race_elev_diff
         sc["hills"] = hills
     return {
         "distance": sim.dist_total,
@@ -840,6 +956,7 @@ def _trajectory(sim, trials, exp_rank, win_rates):
         "hills": hills,
         "elev_profile": elev_profile,
         "elev_diff_m": elev_diff,
+        "race_elev_diff_m": race_elev_diff,
     }
 
 
@@ -880,21 +997,41 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
         horses = _build_horses(prediction, horse_data, rawdata or {})
         if not horses:
             return None
-        courses = _load_geometry()
+        doc = _load_geometry_doc()
+        courses = doc.get("courses", {})
         course_key = _resolve_course_key(race_name, candidate_prediction)
         course = courses.get(course_key) if course_key else None
-        squeeze = _squeeze_factor(course)
-
+        loop_key, loop_profile = _loop_profile_for(
+            doc, course_key, race_name, exact_course=course)
         surface_key, dist_key = _parse_course_key(course_key)
         distance = (course or {}).get("distance_m") or dist_key or 2000
         surface = (course or {}).get("surface") or surface_key or "芝"
+        if course is None and loop_profile:
+            # 距離別ジオメトリ未収録でも、1周プロファイルから
+            # lap/直線/高低を解決する（旧: 坂なし・軌跡なしだった。
+            # 例: 阪神芝1400・京都芝1600・福島芝2000）。
+            # start_to_first_corner_m は未確認のため squeeze は1.0のまま。
+            venue, _, _ = _parse_venue_surface_distance(course_key)
+            course = {
+                "venue": venue, "surface": surface,
+                "course": loop_profile.get("course"),
+                "distance_m": distance,
+                "lap_m": loop_profile.get("lap_m"),
+                "final_straight_m": loop_profile.get("final_straight_m"),
+                "direction": loop_profile.get("direction", "right"),
+                "start_to_first_corner_m": None,
+            }
+        squeeze = _squeeze_factor(course)
         has_geometry = bool(course and course.get("lap_m")
                             and course.get("final_straight_m")
                             and course.get("distance_m"))
         sim = _Sim(
             horses, distance, surface,
             (course or {}).get("start_to_first_corner_m"), squeeze,
-            hills=_hills_for_trajectory(course, distance) if has_geometry else [],
+            hills=(_hills_for_trajectory(course, distance,
+                                         loop_profile=loop_profile,
+                                         loop_key=loop_key)
+                   if has_geometry else []),
             straight_m=(course or {}).get("final_straight_m"))
         checkpoints = _corner_checkpoints(
             distance, sim.straight, sim.first_corner,
@@ -933,6 +1070,7 @@ def build_simulation(prediction, horse_data, rawdata, race_name,
         return {
             "n_runs": N_RUNS,
             "course_key": course_key,
+            "loop_profile_key": loop_key,
             "squeeze_factor": round(squeeze, 3),
             "horses": sim_rows,
             "ana_flag": ({"no": top1["no"], "name": top1["name"]}
