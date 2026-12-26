@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:54:36",
+  "generated_at": "2026-12-26T02:53:32",
   "races": [
     {
       "file": "races/261227_中山_有馬記念.html",
@@ -15,7 +15,29 @@
         "gap_ratio": 0.168
       },
       "race_shape_class": "yaya-are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "5-16": 215,
+          "5-13": 154,
+          "2-5": 86
+        },
+        "umaren_avg": 152,
+        "sanrenpuku": {
+          "5-13-16": 730,
+          "5-10-16": 597,
+          "5-10-13": 420,
+          "5-10-11": 237,
+          "5-11-16": 413,
+          "5-11-13": 290,
+          "2-5-16": 396,
+          "2-5-13": 278,
+          "2-5-10": 227,
+          "2-5-11": 157
+        },
+        "sanrenpuku_avg": 375,
+        "assumed_hit_rate": 0.28,
+        "expected_value": 105
+      }
     },
     {
       "file": "races/261226_阪神_阪神カップ.html",
@@ -31,7 +53,29 @@
         "gap_ratio": 0.14
       },
       "race_shape_class": "yaya-are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "10-11": 1356,
+          "9-11": 543,
+          "5-11": 50
+        },
+        "umaren_avg": 650,
+        "sanrenpuku": {
+          "10-11-14": 9160,
+          "9-11-14": 3630,
+          "9-10-11": 11778,
+          "5-11-14": 273,
+          "5-10-11": 888,
+          "5-9-11": 352,
+          "4-11-14": 4151,
+          "4-10-11": 13469,
+          "4-9-11": 5338,
+          "4-5-11": 402
+        },
+        "sanrenpuku_avg": 4944,
+        "assumed_hit_rate": 0.28,
+        "expected_value": 1384
+      }
     },
     {
       "file": "races/261226_中山_ホープフルステークス.html",
@@ -47,7 +91,29 @@
         "gap_ratio": 0.046
       },
       "race_shape_class": "are",
-      "betting_estimate": null
+      "betting_estimate": {
+        "umaren": {
+          "14-15": 104,
+          "1-14": 142,
+          "14-16": 3312
+        },
+        "umaren_avg": 1186,
+        "sanrenpuku": {
+          "14-15-16": 7263,
+          "1-14-15": 297,
+          "1-14-16": 10194,
+          "1-12-14": 2942,
+          "1-6-14": 3002,
+          "12-14-15": 2096,
+          "12-14-16": 71927,
+          "6-14-15": 2139,
+          "6-14-16": 73387,
+          "6-12-14": 21181
+        },
+        "sanrenpuku_avg": 19443,
+        "assumed_hit_rate": 0.18,
+        "expected_value": 3500
+      }
     },
     {
       "file": "races/261220_阪神_朝日杯フューチュリティステークス.html",
