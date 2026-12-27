@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T14:51:08",
+  "generated_at": "2026-12-27T02:26:56",
   "races": [
     {
       "file": "races/261227_中山_有馬記念.html",
@@ -17,26 +17,26 @@
       "race_shape_class": "yaya-are",
       "betting_estimate": {
         "umaren": {
-          "5-16": 230,
-          "5-13": 164,
-          "2-5": 91
+          "5-16": 243,
+          "5-13": 181,
+          "2-5": 93
         },
-        "umaren_avg": 162,
+        "umaren_avg": 172,
         "sanrenpuku": {
-          "5-13-16": 743,
-          "5-10-16": 547,
-          "5-10-13": 386,
-          "5-10-11": 247,
-          "5-11-16": 476,
-          "5-11-13": 335,
-          "2-5-16": 396,
-          "2-5-13": 279,
-          "2-5-10": 205,
-          "2-5-11": 178
+          "5-13-16": 818,
+          "5-10-16": 572,
+          "5-10-13": 421,
+          "5-10-11": 261,
+          "5-11-16": 506,
+          "5-11-13": 373,
+          "2-5-16": 402,
+          "2-5-13": 296,
+          "2-5-10": 207,
+          "2-5-11": 183
         },
-        "sanrenpuku_avg": 379,
+        "sanrenpuku_avg": 404,
         "assumed_hit_rate": 0.28,
-        "expected_value": 106
+        "expected_value": 113
       }
     },
     {
@@ -46,8 +46,27 @@
       "venue": "阪神",
       "race_name": "阪神カップ",
       "race_no": "11",
-      "has_result": false,
-      "bet": null,
+      "has_result": true,
+      "bet": {
+        "n_points": 15,
+        "investment": 1500,
+        "honmei_no": 11,
+        "has_honmei": true,
+        "tansho_points": 1,
+        "fukusho_points": 1,
+        "umaren_points": 3,
+        "sanrenpuku_points": 10,
+        "tansho_hit": false,
+        "tansho_pay": 0,
+        "fukusho_hit": false,
+        "fukusho_pay": 0,
+        "umaren_hit": false,
+        "umaren_pay": 0,
+        "sanrenpuku_hit": false,
+        "sanrenpuku_pay": 0,
+        "payout": 0,
+        "win": false
+      },
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.14
@@ -84,8 +103,27 @@
       "venue": "中山",
       "race_name": "ホープフルステークス",
       "race_no": "11",
-      "has_result": false,
-      "bet": null,
+      "has_result": true,
+      "bet": {
+        "n_points": 15,
+        "investment": 1500,
+        "honmei_no": 14,
+        "has_honmei": true,
+        "tansho_points": 1,
+        "fukusho_points": 1,
+        "umaren_points": 3,
+        "sanrenpuku_points": 10,
+        "tansho_hit": false,
+        "tansho_pay": 0,
+        "fukusho_hit": false,
+        "fukusho_pay": 0,
+        "umaren_hit": false,
+        "umaren_pay": 0,
+        "sanrenpuku_hit": false,
+        "sanrenpuku_pay": 0,
+        "payout": 0,
+        "win": false
+      },
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.046
