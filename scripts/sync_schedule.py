@@ -75,7 +75,7 @@ KNOWN_SLUGS = {
     "小倉記念": "kokura-kinen", "関屋記念": "sekiya-kinen", "クイーン": "queen-stakes",
     "CBC賞": "cbc-sho", "中京記念": "chukyo-kinen", "札幌記念": "sapporo-kinen",
     "キーンランドC": "keeneland-cup", "新潟記念": "niigata-kinen",
-    "セントウル": "centaur-stakes", "セントライト記念": "kobe-shimbun-hai",
+    "セントウル": "centaur-stakes", "セントライト記念": "st-lite-kinen",
     "オールカマー": "all-comers", "スプリンターズ": "sprinters-stakes",
     "毎日王冠": "mainichi-osho", "秋華賞": "shuka-sho", "菊花賞": "kikka-sho",
     "天皇賞秋": "tenno-sho-autumn", "アルゼンチン共和国杯": "argentina-kyowakoku-hai",
@@ -85,10 +85,10 @@ KNOWN_SLUGS = {
     "有馬記念": "arima-kinen",
 
     # 追加（2026年重賞・OP・ジャンプ）
-    "中山金杯": "nakayama-kinpai",
-    "京都金杯": "kyoto-kinpai",
+    "中山金杯": "nakayama-kimpai",
+    "京都金杯": "kyoto-kimpai",
     "フェアリーステークス": "fairy-stakes",
-    "シンザン記念": "shinzankinen",
+    "シンザン記念": "shinzan-kinen",
     "日経新春杯": "nikkei-shinshun-hai",
     "小倉牝馬ステークス": "kokura-himba-stakes",
     "アメリカジョッキークラブカップ": "american-jockey-club-cup",
@@ -162,9 +162,46 @@ KNOWN_SLUGS = {
 KNOWN_SLUGS_NORM = {_race_core(k): v for k, v in KNOWN_SLUGS.items()}
 
 
-def resolve_work_slug(race_name):
+def infer_race_date(month, day, today=None):
+    """月日だけの日程に年を付ける（年越し対応）。
+
+    実行日を基準に、直近の未来側の日付として解釈する。
+    例: 2026/12/30実行で1月4日 -> 2027/1/4（翌年）。
+        2027/1/6実行で12月28日 -> 2027/12/28（同年）。
+    実行日より14日以上過去になる場合は翌年として扱う
+    （年末に翌年1月の日程が載るケース）。日程ページは未来分が
+    中心のため、年明けに12月の日付があれば同年12月として扱う。
+    """
+    today = today or datetime.date.today()
+    try:
+        d = datetime.date(today.year, month, day)
+    except ValueError:
+        return None
+    if (today - d).days > 14:
+        d = datetime.date(today.year + 1, month, day)
+    return d
+
+
+def slugs_from_schedule(schedule):
+    """既存schedule.jsonの実績から レース名の核->work_slug を作る。
+
+    KNOWN_SLUGSの手書き表記と実績がずれる（例: nakayama-kinpai vs
+    nakayama-kimpai）と調教URLが壊れるため、実績を優先する。
+    同名レースが複数年ある場合は後のエントリ（新しい年）を優先。
+    """
+    out = {}
+    for r in schedule.get("races", []):
+        slug = (r.get("work_slug") or "").strip()
+        if slug:
+            out[_race_core(r["race_name"])] = slug
+    return out
+
+
+def resolve_work_slug(race_name, schedule_slugs=None):
     """レース名から work_slug を解決する。分からなければ None を返す。"""
     core = _race_core(race_name)
+    if schedule_slugs and core in schedule_slugs:
+        return schedule_slugs[core]
     if core in KNOWN_SLUGS_NORM:
         return KNOWN_SLUGS_NORM[core]
     # 前方一致・部分一致でも軽く探す(表記ゆれ対策)
@@ -203,7 +240,7 @@ def fetch_grade_schedule():
         print(f"[DEBUG] ページ取得: {len(html)} 文字")
 
     races = []
-    year = datetime.date.today().year
+    today = datetime.date.today()
 
     # 候補1: よくあるクラス名で行要素を探す
     rows = soup.select(".RaceList_DataItem, .Schedule_RaceList li, table tr")
@@ -236,8 +273,11 @@ def fetch_grade_schedule():
         raceno_m = re.search(r"(\d{1,2})\s*R", text)
         race_no = raceno_m.group(1).zfill(2) if raceno_m else ""
 
+        d = infer_race_date(month, day, today)
+        if d is None:
+            continue
         races.append({
-            "date": f"{year}/{month}/{day}",
+            "date": f"{d.year}/{d.month}/{d.day}",
             "venue": venue,
             "race_no": race_no,
             "race_name": race_name,
@@ -272,14 +312,23 @@ def main():
         print(f"[警告] netkeibaからの日程取得に失敗しました: {e}")
         return
 
+    schedule_slugs = slugs_from_schedule(schedule)
+    today = datetime.date.today()
     added = []
     for r in scraped:
+        # 過去レースの再追加防止（14日より前の日付は対象外）
+        try:
+            rd = datetime.datetime.strptime(r["date"], "%Y/%m/%d").date()
+        except ValueError:
+            continue
+        if (today - rd).days > 14:
+            continue
         key = (_race_core(r["race_name"]), r["date"])
         if key in existing_keys:
             continue  # 既に登録済み
         if not r["venue"] or not r["race_name"]:
             continue  # 情報不足はスキップ(誤検出対策)
-        slug = resolve_work_slug(r["race_name"])
+        slug = resolve_work_slug(r["race_name"], schedule_slugs)
         schedule.setdefault("races", []).append({
             "race_name": r["race_name"],
             "date": r["date"],
