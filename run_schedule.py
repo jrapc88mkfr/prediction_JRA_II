@@ -18,6 +18,7 @@ GitHub Actions から呼ばれる。ローカルでも動作する。
 import json
 import os
 import sys
+import datetime
 from pathlib import Path
 
 # ============================================================
@@ -58,9 +59,10 @@ def get_target_races(schedule: dict) -> list[str]:
     if manual:
         print(f"[SCHEDULE] 手動指定レース: {manual}")
         # schedule.json から該当レースの辞書を返す
-        for r in schedule.get("races", []):
-            if r["race_name"] == manual:
-                return [r]
+        # 同名レースが複数年ある場合は最も新しい日付のものを選ぶ
+        cands = [r for r in schedule.get("races", []) if r["race_name"] == manual]
+        if cands:
+            return [max(cands, key=lambda r: r.get("date", ""))]
         # 見つからない場合は最低限の辞書を返す
         return [{"race_name": manual, "date": "", "venue": "", "race_no": "", "work_slug": ""}]
 
@@ -70,6 +72,21 @@ def get_target_races(schedule: dict) -> list[str]:
         r for r in schedule.get("races", [])
         if r.get("active", False)
     ]
+    # 月曜開催（金杯・祝日月曜）は枠順確定が前日（日曜）のため、
+    # 金曜・土曜の生成では処理せず active のまま残し、日曜19:17／
+    # 月曜07:23 の生成で枠順入りにする。土日開催は従来どおり。
+    today = datetime.date.today()
+    kept = []
+    for r in targets:
+        try:
+            d = datetime.datetime.strptime(r.get("date", ""), "%Y/%m/%d").date()
+        except ValueError:
+            kept.append(r); continue
+        if d.weekday() == 0 and today < d - datetime.timedelta(days=1):
+            print(f"[SCHEDULE] {r['race_name']} ({r['date']} 月曜開催) は枠順確定後の生成まで保留")
+            continue
+        kept.append(r)
+    targets = kept
 
     if not targets:
         print("[SCHEDULE] active なレースが見つかりません")
@@ -84,7 +101,7 @@ def get_target_races(schedule: dict) -> list[str]:
 def mark_as_done(schedule: dict, race_name: str, date: str = ""):
     """処理完了したレースを active:false に更新する"""
     for r in schedule.get("races", []):
-        if r["race_name"] == race_name and r.get("active", False):
+        if r["race_name"] == race_name and r.get("active", False) and (not date or r.get("date") == date):
             r["active"] = False
             r["memo"] = r.get("memo", "") + " ✓処理済み"
             print(f"[SCHEDULE] {race_name} ({date}) → active:false に更新")
