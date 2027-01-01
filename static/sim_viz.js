@@ -13,6 +13,10 @@
   const lapM = T.lap_m, strM = T.final_straight_m, dist = T.distance;
   const direction = T.direction || 'left';
   const flip = direction === 'right';
+  // レースビュー: 右回りは左向き走行（左が前）、左回りは右向き走行（右が前）。
+  // ホームストレッチを実際に見る向きに合わせ、回り方向が一目で分かるようにする。
+  const mirrorSide = flip;
+  const mx = x => mirrorSide ? 900 - x : x;
   const W = 900, H = 400;
 
   // ---- コース形状（2直線＋2半円のスタジアム型。比率はジオメトリ通り） ----
@@ -208,17 +212,25 @@
   drawSideGrid();
   const gBend = el('g', {}, sideSvg);
   const gSideHorses = el('g', {}, sideSvg);
-  const labIn = el('text', {x: 10, y: 208, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
+  const labAttrs = mirrorSide ? {x: 890, 'text-anchor': 'end'} : {x: 10};
+  const labIn = el('text', Object.assign({}, labAttrs, {y: 208, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}), sideSvg);
   labIn.textContent = '内';
-  const labOut = el('text', {x: 10, y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
+  const labOut = el('text', Object.assign({}, labAttrs, {y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}), sideSvg);
   labOut.textContent = '外';
-  // 進行方向バナー（馬は右向き＝この矢印の向きに走る）
+  // 進行方向バナー（右回り=左向き／左回り=右向き。矢印の向きに走る）
   {
     const bg = el('g', {}, sideSvg);
-    el('rect', {x: 712, y: 10, width: 178, height: 34, rx: 17, fill: '#141a21', opacity: 0.88}, bg);
-    const bt = el('text', {x: 730, y: 33, fill: '#ffd94d', 'font-size': 17, 'font-weight': 'bold'}, bg);
-    bt.textContent = '進行方向';
-    el('polygon', {points: '812,20 812,34 838,34 838,41 862,27 838,13 838,20', fill: '#ffd94d'}, bg);
+    const bx = mirrorSide ? 10 : 672;
+    el('rect', {x: bx, y: 10, width: 218, height: 34, rx: 17, fill: '#141a21', opacity: 0.88}, bg);
+    const bt = el('text', {x: mirrorSide ? bx + 62 : bx + 18, y: 33, fill: '#ffd94d', 'font-size': 17, 'font-weight': 'bold'}, bg);
+    bt.textContent = (flip ? '右回り' : '左回り') + '・進行方向';
+    el('polygon', {points: mirrorSide
+      ? `${bx+50},20 ${bx+50},34 ${bx+24},34 ${bx+24},41 ${bx+8},27 ${bx+24},13 ${bx+24},20`
+      : `${bx+168},20 ${bx+168},34 ${bx+194},34 ${bx+194},41 ${bx+210},27 ${bx+194},13 ${bx+194},20`,
+      fill: '#ffd94d'}, bg);
+    const note = document.getElementById('sim-side-note');
+    if (note) note.textContent = '表示幅（先頭を追跡）。' +
+      (mirrorSide ? '左が前（右回り）' : '右が前（左回り）') + '、縦の位置は内・外を表します';
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -249,7 +261,8 @@
     el('ellipse', {cx: -4, cy: 8, rx: 17, ry: 9, fill: mid, opacity: 0.5}, g);
     // ゼッケン
     el('rect', {x: -9, y: -3, width: 23, height: 16, rx: 3, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.8}, g);
-    const num = el('text', {x: 2.5, y: 10.5, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#222'}, g);
+    const num = el('text', {x: 2.5, y: 10.5, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#222',
+      transform: mirrorSide ? 'translate(5 0) scale(-1 1)' : ''}, g);
     num.textContent = h.no;
     // 騎手（小さめ・ちょこんと）
     el('path', {d: 'M-6 -12 L4 -21 Q7 -23.5 9.5 -21 L8 -14 L-1 -8 Z', fill: silk}, g);
@@ -276,7 +289,8 @@
     el('circle', {cx: 28.8, cy: -21.4, r: 0.62, fill: '#fff'}, g);
     // 馬番バッジ（隊列の中で誰か分かるよう頭上に枠色で表示）
     el('circle', {cx: -2, cy: -44, r: 11, fill: silk, stroke: '#ffffff', 'stroke-width': 2}, g);
-    const bnum = el('text', {x: -2, y: -39.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: WAKU_TEXT[h.waku] || '#222'}, g);
+    const bnum = el('text', {x: -2, y: -39.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: WAKU_TEXT[h.waku] || '#222',
+      transform: mirrorSide ? 'translate(-4 0) scale(-1 1)' : ''}, g);
     bnum.textContent = h.no;
     const legFe = leg(15, 13.5, coat), legBe = leg(-17, 13.5, coat);
     return {g, legF: {el: legFe, x: 15, y: 13.5}, legB: {el: legBe, x: -17, y: 13.5},
@@ -293,17 +307,18 @@
   let sideElevDot = null, sideSlopeTx = null;
   if (T.elev_profile && T.elev_profile.length > 1) {
     const eg = el('g', {}, sideSvg);
-    el('rect', {x: 8, y: 292, width: 250, height: 60, rx: 6, fill: '#0d141b', opacity: 0.85}, eg);
+    const elevX = mirrorSide ? 642 : 8;
+    el('rect', {x: elevX, y: 292, width: 250, height: 60, rx: 6, fill: '#0d141b', opacity: 0.85}, eg);
     const hs = T.elev_profile.map(p => p[1]);
     const minH = Math.min(...hs), maxH = Math.max(...hs);
     const spanH = Math.max(maxH - minH, 0.5);
     const pts = T.elev_profile.map(p =>
-      (16 + p[0] / dist * 234).toFixed(1) + ',' + (342 - (p[1] - minH) / spanH * 30).toFixed(1)).join(' ');
+      (elevX + 8 + p[0] / dist * 234).toFixed(1) + ',' + (342 - (p[1] - minH) / spanH * 30).toFixed(1)).join(' ');
     el('polyline', {points: pts, fill: 'none', stroke: '#7fc97f', 'stroke-width': 1.8}, eg);
     sideElevDot = el('circle', {r: 3.4, fill: '#ffd94d', stroke: '#0c0f12', 'stroke-width': 0.8}, eg);
-    const et = el('text', {x: 16, y: 310, fill: '#cfe3cf', 'font-size': 13}, eg);
+    const et = el('text', {x: elevX + 8, y: 310, fill: '#cfe3cf', 'font-size': 13}, eg);
     et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
-    sideSlopeTx = el('text', {x: 108, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
+    sideSlopeTx = el('text', {x: elevX + 100, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
   }
   function kappaAt(q) {
     const arcM = Math.PI * rM;
@@ -313,10 +328,20 @@
   // ---- 順位リスト ----
   const ordersBox = document.getElementById('sim-orders');
   ordersBox.style.gridTemplateRows = `repeat(${Math.ceil(T.horses.length / 2)}, auto)`;
+  const orderInfo = window.SIM_ORDER_INFO || {};
+  const simAgg = {};
+  (SIM.horses || []).forEach(h => { simAgg[h.no] = h; });
   T.horses.forEach(h => {
     const d = document.createElement('div');
     d.className = 'ord'; d.id = 'sim-ord' + h.no;
-    d.innerHTML = `<span class="rk"></span><span class="chip" style="background:${WAKU_COLORS[h.waku]};color:${WAKU_TEXT[h.waku]}">${h.no}</span> ${h.name}`;
+    const oi = orderInfo[h.no] || orderInfo[String(h.no)] || {};
+    const pop = oi.pop ? `${oi.pop}人気` : '';
+    const odds = oi.odds && oi.odds !== '---' ? `(${oi.odds})` : '';
+    const agg = simAgg[h.no] || {};
+    const wr = agg.win_rate != null ? `sim勝率${(agg.win_rate * 100).toFixed(1)}%` : '';
+    const meta = [pop + odds, wr].filter(Boolean).join(' ');
+    d.innerHTML = `<span class="rk"></span><span class="chip" style="background:${WAKU_COLORS[h.waku]};color:${WAKU_TEXT[h.waku]}">${h.no}</span> <span class="oname">${h.name}</span>` +
+      (meta ? ` <span class="ometa">${meta}</span>` : '');
     ordersBox.appendChild(d);
   });
   const nameOf = {};
@@ -473,7 +498,7 @@
       };
       const nIn = phi => ({x: Math.sin(phi), y: -Math.cos(phi)});
       while (gBend.firstChild) gBend.removeChild(gBend.firstChild);
-      const line = (pts, attrs) => el('polyline', Object.assign({points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', 'stroke-linecap': 'round'}, attrs), gBend);
+      const line = (pts, attrs) => el('polyline', Object.assign({points: pts.map(p => mx(p[0]).toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', 'stroke-linecap': 'round'}, attrs), gBend);
       const bandC = [], grassC = [], fenceC = [];
       for (let i = 0; i < N; i++) {
         const n = nIn(ph[i]);
@@ -494,7 +519,7 @@
       [-52, -16, 22].forEach((uu, ti) => {
         if (uu < -viewW * 0.78 || uu > viewW * 0.34) return;
         const pt = ptU(uu), n = nIn(pt.phi);
-        const tx = pt.x + n.x * 168, ty = pt.y + n.y * 168;
+        const tx = mx(pt.x + n.x * 168), ty = pt.y + n.y * 168;
         if (tx < -30 || tx > 930) return;
         el('rect', {x: tx - 2, y: ty - 6, width: 4, height: 16, fill: '#5a4632'}, gBend);
         el('circle', {cx: tx, cy: ty - 16, r: 15 + ti * 3, fill: '#3e6b34'}, gBend);
@@ -503,18 +528,18 @@
       const gStep = viewW >= 120 ? 20 : 10;
       for (let m = gStep; m < viewW; m += gStep) {
         const pt = ptU(leaderU - m), n = nIn(pt.phi);
-        if (pt.x < 6) break;
-        el('line', {x1: pt.x + n.x * 88, y1: pt.y + n.y * 88, x2: pt.x - n.x * 26, y2: pt.y - n.y * 26,
+        if (mx(pt.x) < 6 || mx(pt.x) > 894) break;
+        el('line', {x1: mx(pt.x + n.x * 88), y1: pt.y + n.y * 88, x2: mx(pt.x - n.x * 26), y2: pt.y - n.y * 26,
           stroke: '#e8edf2', 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: 0.35}, gBend);
-        const tx2 = el('text', {x: pt.x, y: pt.y + 56, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gBend);
+        const tx2 = el('text', {x: mx(pt.x), y: pt.y + 56, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gBend);
         tx2.textContent = '-' + m + 'm';
       }
       // ゴール板
       if (dist - camD > 0 && dist - camD < viewW * 1.05) {
         const pt = ptU(dist - camD), n = nIn(pt.phi);
-        el('line', {x1: pt.x + n.x * 96, y1: pt.y + n.y * 96, x2: pt.x - n.x * 28, y2: pt.y - n.y * 28,
+        el('line', {x1: mx(pt.x + n.x * 96), y1: pt.y + n.y * 96, x2: mx(pt.x - n.x * 28), y2: pt.y - n.y * 28,
           stroke: '#2b5fc7', 'stroke-width': 5}, gBend);
-        const gt = el('text', {x: pt.x + n.x * 108, y: pt.y + n.y * 108, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 'bold'}, gBend);
+        const gt = el('text', {x: mx(pt.x + n.x * 108), y: pt.y + n.y * 108, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 'bold'}, gBend);
         gt.textContent = 'ゴール';
       }
       const order = [...st].sort((a, b) => a.lat - b.lat);
@@ -533,7 +558,7 @@
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
         const pitch = (still ? 0 : Math.sin(phase) * 2.2) + pt.phi * 180 / Math.PI;
-        se.g.setAttribute('transform', `translate(${hx} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
+        se.g.setAttribute('transform', `translate(${mx(hx)} ${sy + bob}) scale(${mirrorSide ? -sc : sc} ${sc}) rotate(${pitch})`);
         const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
         se.legF.el.setAttribute('transform', `translate(${se.legF.x} ${se.legF.y}) rotate(${sw})`);
         se.legB.el.setAttribute('transform', `translate(${se.legB.x} ${se.legB.y}) rotate(${sw2})`);
@@ -544,14 +569,14 @@
       const leadSc = PXM * 0.102 + (lead.lat + 9) * 0.006;
       const lpt = ptU(leaderU);
       const ln = nIn(lpt.phi);
-      const lx = lpt.x - ln.x * lead.lat * latPx, ly = lpt.y - ln.y * lead.lat * latPx - (34 * leadSc - 24);
+      const lx = mx(lpt.x - ln.x * lead.lat * latPx), ly = lpt.y - ln.y * lead.lat * latPx - (34 * leadSc - 24);
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
       tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 52 * leadSc - 30);
       tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
       tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 52 * leadSc - 10);
       if (sideElevDot) {
-        const ex = 16 + Math.min(lead.dist, dist) / dist * 234;
+        const ex = (mirrorSide ? 650 : 16) + Math.min(lead.dist, dist) / dist * 234;
         const _hs = T.elev_profile.map(p => p[1]);
         const _minH = Math.min(..._hs), _spanH = Math.max(Math.max(..._hs) - _minH, 0.5);
         const ey = 342 - (elevAt(Math.min(lead.dist, dist)) - _minH) / _spanH * 30;
