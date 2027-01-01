@@ -56,13 +56,13 @@
       [strM + arcM * 0.25, '1コーナー'], [strM + arcM * 0.75, '2コーナー'],
       [strM + arcM + backM / 2, '向正面'],
       [strM + arcM + backM + arcM * 0.25, '3コーナー'], [strM + arcM + backM + arcM * 0.75, '4コーナー'],
-      [strM / 2, '最後の直線']];
+      [strM / 2, '最後の直線（' + strM + 'm）']];
     items.forEach(([p, label]) => {
       const pt = ptAt(p);
       let x = flip ? W - pt.x : pt.x, y = pt.y;
       const ox = x - cx, oy = y - cy, m = Math.hypot(ox, oy) || 1;
       const t = el('text', {x: Math.max(46, Math.min(854, x - ox / m * 36)), y: y - oy / m * 36 + 4, 'text-anchor': 'middle',
-        fill: '#9fb0c0', 'font-size': 12.5}, svg);
+        fill: '#c8d4de', 'font-size': 13.5, 'font-weight': 'bold'}, svg);
       t.textContent = label;
     });
     // 進行方向の矢印（2か所）
@@ -72,8 +72,8 @@
       if (flip) dx = -dx;
       const x = flip ? W - a.x : a.x, y = a.y;
       const px = -dy, py = dx;
-      const poly = el('polygon', {fill: '#e8edf2', opacity: 0.8,
-        points: `${x + dx * 10},${y + dy * 10} ${x - dx * 7 + px * 5},${y - dy * 7 + py * 5} ${x - dx * 7 - px * 5},${y - dy * 7 - py * 5}`}, svg);
+      const poly = el('polygon', {fill: '#ffffff', opacity: 0.95, stroke: '#0c0f12', 'stroke-width': 1.5,
+        points: `${x + dx * 17},${y + dy * 17} ${x - dx * 11 + px * 9},${y - dy * 11 + py * 9} ${x - dx * 11 - px * 9},${y - dy * 11 - py * 9}`}, svg);
     });
   }
   function screenPt(p, lat) {
@@ -105,14 +105,15 @@
       'font-size': size || 13, 'text-anchor': 'middle'}, svg);
     tx.textContent = text;
   }
-  label(strM / 2, 'ホームストレッチ（' + strM + 'm）', 42);
-  label(strM + Math.PI * rM + strM / 2, '向正面', -30);
   const ctr = el('text', {x: cx, y: cy - 14, fill: '#9fb0c0', 'font-size': 13,
     'text-anchor': 'middle'}, svg);
   ctr.textContent = `${T.venue || ''} ${T.surface || ''}（1周 ${lapM}m・${flip ? '右回り' : '左回り'}）`;
-  const dirT = el('text', {x: cx, y: cy + 26, fill: '#e8edf2', 'font-size': 12,
+  const dirT = el('text', {x: cx, y: cy + 30, fill: '#ffd94d', 'font-size': 19,
+    'font-weight': 'bold', 'text-anchor': 'middle'}, svg);
+  dirT.textContent = flip ? '右回り ↻（時計回り）' : '左回り ↺（反時計回り）';
+  const dirT2 = el('text', {x: cx, y: cy + 54, fill: '#9fb0c0', 'font-size': 12,
     'text-anchor': 'middle'}, svg);
-  dirT.textContent = flip ? '◀ 進行方向' : '進行方向 ▶';
+  dirT2.textContent = '白い矢印の向きに走ります';
   const l3t = el('text', {x: cx, y: yBot + 62, fill: '#f07d1c', 'font-size': 12,
     'text-anchor': 'middle'}, svg);
   l3t.textContent = '最後の3F（残り600m〜）';
@@ -122,7 +123,7 @@
     const pt = lapPath.getPointAtLength(fr * Lpx);
     const pt2 = lapPath.getPointAtLength(fr * Lpx + 3);
     const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
-    el('polygon', {points: '-7,-6 10,0 -7,6', fill: '#e8edf2', opacity: 0.85,
+    el('polygon', {points: '-11,-9 16,0 -11,9', fill: '#ffffff', opacity: 0.95, stroke: '#0c0f12', 'stroke-width': 1.5,
       transform: `translate(${pt.x} ${pt.y}) rotate(${ang})`}, ag);
   });
 
