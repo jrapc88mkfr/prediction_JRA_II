@@ -212,13 +212,21 @@
   labIn.textContent = '内';
   const labOut = el('text', {x: 10, y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}, sideSvg);
   labOut.textContent = '外';
+  // 進行方向バナー（馬は右向き＝この矢印の向きに走る）
+  {
+    const bg = el('g', {}, sideSvg);
+    el('rect', {x: 712, y: 10, width: 178, height: 34, rx: 17, fill: '#141a21', opacity: 0.88}, bg);
+    const bt = el('text', {x: 730, y: 33, fill: '#ffd94d', 'font-size': 17, 'font-weight': 'bold'}, bg);
+    bt.textContent = '進行方向';
+    el('polygon', {points: '812,20 812,34 838,34 838,41 862,27 838,13 838,20', fill: '#ffd94d'}, bg);
+  }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
     const r = Math.round(((n >> 16) & 255) * f), gg = Math.round(((n >> 8) & 255) * f), bb = Math.round((n & 255) * f);
     return `rgb(${r},${gg},${bb})`;
   }
   function buildSideHorse(h, hi) {
-    const g = el('g', {}, sideSvg);
+    const g = el('g', {}, gSideHorses);
     const coat = COATS[hi % COATS.length];
     const dark = shade(coat, 0.62), mid = shade(coat, 0.82);
     const silk = WAKU_COLORS[h.waku] || '#888';
@@ -229,12 +237,15 @@
       el('rect', {x: -2, y: 14.5, width: 7, height: 3.4, rx: 1.4, fill: '#241a12'}, lg);
       return lg;
     }
+    el('ellipse', {cx: 0, cy: 31, rx: 27, ry: 5, fill: '#000', opacity: 0.28}, g);
+    // 進行方向（右）への疾走感：尾の後ろの風切り線
+    el('path', {d: 'M-34 -2 L-52 -2 M-32 7 L-46 7', stroke: '#ffffff', 'stroke-width': 2, opacity: 0.45, 'stroke-linecap': 'round'}, g);
     const legB2 = leg(-11, 14, dark), legF2 = leg(8, 14.5, dark);
     // 尾
     const tail = el('g', {transform: 'translate(-23 -4)'}, g);
     el('path', {d: 'M0 0 q-8 6 -9 16 q-0.5 7 2 11 q-4 -13 -1.5 -22 q1 -5 7.5 -5 z', fill: '#2e2119'}, tail);
     // 丸い体
-    el('ellipse', {cx: -2, cy: 1, rx: 24, ry: 17.5, fill: coat}, g);
+    el('ellipse', {cx: -2, cy: 1, rx: 24, ry: 17.5, fill: coat, stroke: dark, 'stroke-width': 1.6}, g);
     el('ellipse', {cx: -4, cy: 8, rx: 17, ry: 9, fill: mid, opacity: 0.5}, g);
     // ゼッケン
     el('rect', {x: -9, y: -3, width: 23, height: 16, rx: 3, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.8}, g);
@@ -263,6 +274,10 @@
     el('ellipse', {cx: 27.5, cy: -20.5, rx: 2.1, ry: 3.1, fill: '#fff', transform: 'rotate(18 27.5 -20.5)'}, g);
     el('ellipse', {cx: 28.2, cy: -20.3, rx: 1.3, ry: 2.1, fill: '#14100c', transform: 'rotate(18 28.2 -20.3)'}, g);
     el('circle', {cx: 28.8, cy: -21.4, r: 0.62, fill: '#fff'}, g);
+    // 馬番バッジ（隊列の中で誰か分かるよう頭上に枠色で表示）
+    el('circle', {cx: -2, cy: -44, r: 11, fill: silk, stroke: '#ffffff', 'stroke-width': 2}, g);
+    const bnum = el('text', {x: -2, y: -39.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: WAKU_TEXT[h.waku] || '#222'}, g);
+    bnum.textContent = h.no;
     const legFe = leg(15, 13.5, coat), legBe = leg(-17, 13.5, coat);
     return {g, legF: {el: legFe, x: 15, y: 13.5}, legB: {el: legBe, x: -17, y: 13.5},
             legF2: {el: legF2, x: 8, y: 14.5}, legB2: {el: legB2, x: -11, y: 14},
@@ -403,7 +418,7 @@
     const lead = sorted[0];
     // ズーム連動：縦のレーン間隔も表示幅に連動させる（150m時は従来通り5.2px/m）。
     // 上限9px/mで画面内に収める。足元が地面ライン（y≈357）に来るよう馬の大きさ分だけ持ち上げる。
-    const latPx = Math.min(5.2 * PXM / (850 / 150), 9);
+    const latPx = Math.min(7.4 * PXM / (850 / 150), 8.2);
     const sideY = (lat, sc) => 252 + lat * latPx - (34 * sc - 24);
     st.forEach(s => {
       const sp = screenPt(pStart + s.dist, s.lat);
@@ -425,7 +440,7 @@
     // レースビュー描画（コースの曲がりに合わせて路面が曲がる）
     {
       if (gWorld.parentNode) { gWorld.remove(); gGrid.remove(); }
-      const latPx = Math.min(5.2 * PXM / (850 / 150), 9);
+      const latPx = Math.min(7.4 * PXM / (850 / 150), 8.2);
       const camD = lead.dist - viewW * 0.30;
       const stepM = 4, leaderU = viewW * 0.30;
       const nBack = Math.ceil((leaderU + viewW * 0.78) / stepM);
@@ -469,6 +484,12 @@
       line(grassC, {stroke: '#5d9450', 'stroke-width': 52});
       line(bandC, {stroke: T.surface === 'ダート' ? '#c8a06a' : '#79b264', 'stroke-width': 128});
       line(fenceC, {stroke: '#eef3f7', 'stroke-width': 3});
+      // レーン線（内〜外の隊列の列が分かるよう路面に薄く引く）
+      [-8, -4, 0, 4, 8].forEach(lo => {
+        const pts = [];
+        for (let i = 0; i < N; i++) { const n = nIn(ph[i]); pts.push([px[i] - n.x * lo * latPx, py[i] - n.y * lo * latPx]); }
+        line(pts, {stroke: '#ffffff', 'stroke-width': 1.2, 'stroke-dasharray': '7 7', opacity: 0.28});
+      });
       // 木（内側の遠景）
       [-52, -16, 22].forEach((uu, ti) => {
         if (uu < -viewW * 0.78 || uu > viewW * 0.34) return;
@@ -503,13 +524,16 @@
         if (u < -viewW * 0.80 || u > viewW * 0.38) { se.g.style.display = 'none'; return; }
         se.g.style.display = '';
         const pt = ptU(u);
-        const sc = PXM * 0.117 + (s2.lat + 12) * 0.004;
-        const sy = pt.y + s2.lat * latPx - (34 * sc - 24);
+        const sc = PXM * 0.102 + (s2.lat + 9) * 0.006;
+        const nn = nIn(pt.phi);
+        const hx = pt.x - nn.x * s2.lat * latPx;
+        const sy = pt.y - nn.y * s2.lat * latPx - (34 * sc - 24);
+        gSideHorses.appendChild(se.g);  // 外の馬を手前に描く
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
         const pitch = (still ? 0 : Math.sin(phase) * 2.2) + pt.phi * 180 / Math.PI;
-        se.g.setAttribute('transform', `translate(${pt.x} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
+        se.g.setAttribute('transform', `translate(${hx} ${sy + bob}) scale(${sc}) rotate(${pitch})`);
         const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
         se.legF.el.setAttribute('transform', `translate(${se.legF.x} ${se.legF.y}) rotate(${sw})`);
         se.legB.el.setAttribute('transform', `translate(${se.legB.x} ${se.legB.y}) rotate(${sw2})`);
@@ -517,9 +541,10 @@
         se.legB2.el.setAttribute('transform', `translate(${se.legB2.x} ${se.legB2.y}) rotate(${sw * 0.85})`);
         se.tail.el.setAttribute('transform', `translate(-24 -6) rotate(${still ? 0 : Math.sin(phase * 0.5) * 7})`);
       });
-      const leadSc = PXM * 0.117 + (lead.lat + 12) * 0.004;
+      const leadSc = PXM * 0.102 + (lead.lat + 9) * 0.006;
       const lpt = ptU(leaderU);
-      const lx = lpt.x, ly = lpt.y + lead.lat * latPx - (34 * leadSc - 24);
+      const ln = nIn(lpt.phi);
+      const lx = lpt.x - ln.x * lead.lat * latPx, ly = lpt.y - ln.y * lead.lat * latPx - (34 * leadSc - 24);
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
       tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 52 * leadSc - 30);
