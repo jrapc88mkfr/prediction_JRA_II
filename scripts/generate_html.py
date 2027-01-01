@@ -353,10 +353,12 @@ def build_all():
         waku = waku_data.get(waku_key) if waku_key else None
         waku_total = sum(int(v.get("出走", 0)) for v in waku.values()) if waku else 0
 
+        bet = evaluate_race_bet(horses, result, race)
         html = race_tmpl.render(
             race=race,
             horses=horses,
             result=result,
+            bet=bet,
             review=review,
             pace_forecast=pace_forecast,
             sim_reasons=build_sim_reasons(race),
@@ -383,6 +385,7 @@ def build_all():
             race_no=race.get("race_no"),
             has_result=bool(result and result.get("confirmed")),
             bet=None,
+            betting_basis_type=(race.get("betting_basis") or {}).get("type"),
             race_shape=race.get("race_shape"),
             race_shape_class=SHAPE_CLASS.get((race.get("race_shape") or {}).get("label"), ""),
             betting_estimate=race.get("betting_estimate"),
@@ -390,7 +393,6 @@ def build_all():
         status = "確定" if manifest[-1]["has_result"] else "予想"
         print(f"  - {stem}.html ({status})")
 
-        bet = evaluate_race_bet(horses, result, race)
         if bet:
             manifest[-1]["bet"] = bet
             bet_rows.append(dict(
