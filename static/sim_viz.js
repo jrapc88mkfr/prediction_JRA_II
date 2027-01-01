@@ -13,10 +13,10 @@
   const lapM = T.lap_m, strM = T.final_straight_m, dist = T.distance;
   const direction = T.direction || 'left';
   const flip = direction === 'right';
-  // レースビュー: 右回りは左向き走行（左が前）、左回りは右向き走行（右が前）。
-  // ホームストレッチを実際に見る向きに合わせ、回り方向が一目で分かるようにする。
-  const mirrorSide = flip;
-  const mx = x => mirrorSide ? 900 - x : x;
+  // レースビュー: 区間ごとに実際の進行方向で描く（固定した視点からの投影）。
+  // 右回り: 向正面は右向き、1〜4コーナーは右カーブ、最後の直線は左向き（左が前）。
+  // 左回り: 向正面は左向き、コーナーは左カーブ、最後の直線は右向き（右が前）。
+  const mirrorSide = flip;  // 高低差インセットの置き場所だけに使う
   const W = 900, H = 400;
 
   // ---- コース形状（2直線＋2半円のスタジアム型。比率はジオメトリ通り） ----
@@ -212,25 +212,18 @@
   drawSideGrid();
   const gBend = el('g', {}, sideSvg);
   const gSideHorses = el('g', {}, sideSvg);
-  const labAttrs = mirrorSide ? {x: 890, 'text-anchor': 'end'} : {x: 10};
+  const labAttrs = {x: 10};
   const labIn = el('text', Object.assign({}, labAttrs, {y: 208, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}), sideSvg);
   labIn.textContent = '内';
   const labOut = el('text', Object.assign({}, labAttrs, {y: 330, fill: '#e8edf2', 'font-size': 13, opacity: 0.85}), sideSvg);
   labOut.textContent = '外';
-  // 進行方向バナー（右回り=左向き／左回り=右向き。矢印の向きに走る）
+  // 進行方向バナー（区間ごとに更新。矢印の向きに走る）
+  let bannerTx = null, bannerArrow = null;
   {
     const bg = el('g', {}, sideSvg);
-    const bx = mirrorSide ? 10 : 672;
-    el('rect', {x: bx, y: 10, width: 218, height: 34, rx: 17, fill: '#141a21', opacity: 0.88}, bg);
-    const bt = el('text', {x: mirrorSide ? bx + 62 : bx + 18, y: 33, fill: '#ffd94d', 'font-size': 17, 'font-weight': 'bold'}, bg);
-    bt.textContent = (flip ? '右回り' : '左回り') + '・進行方向';
-    el('polygon', {points: mirrorSide
-      ? `${bx+50},20 ${bx+50},34 ${bx+24},34 ${bx+24},41 ${bx+8},27 ${bx+24},13 ${bx+24},20`
-      : `${bx+168},20 ${bx+168},34 ${bx+194},34 ${bx+194},41 ${bx+210},27 ${bx+194},13 ${bx+194},20`,
-      fill: '#ffd94d'}, bg);
-    const note = document.getElementById('sim-side-note');
-    if (note) note.textContent = '表示幅（先頭を追跡）。' +
-      (mirrorSide ? '左が前（右回り）' : '右が前（左回り）') + '、縦の位置は内・外を表します';
+    el('rect', {x: 10, y: 10, width: 352, height: 34, rx: 17, fill: '#141a21', opacity: 0.88}, bg);
+    bannerTx = el('text', {x: 24, y: 33, fill: '#ffd94d', 'font-size': 16.5, 'font-weight': 'bold'}, bg);
+    bannerArrow = el('polygon', {fill: '#ffd94d'}, bg);
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -261,8 +254,7 @@
     el('ellipse', {cx: -4, cy: 8, rx: 17, ry: 9, fill: mid, opacity: 0.5}, g);
     // ゼッケン
     el('rect', {x: -9, y: -3, width: 23, height: 16, rx: 3, fill: '#f4f6f8', stroke: '#9aa4ad', 'stroke-width': 0.8}, g);
-    const num = el('text', {x: 2.5, y: 10.5, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#222',
-      transform: mirrorSide ? 'translate(5 0) scale(-1 1)' : ''}, g);
+    const num = el('text', {x: 2.5, y: 10.5, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#222'}, g);
     num.textContent = h.no;
     // 騎手（小さめ・ちょこんと）
     el('path', {d: 'M-6 -12 L4 -21 Q7 -23.5 9.5 -21 L8 -14 L-1 -8 Z', fill: silk}, g);
@@ -289,13 +281,12 @@
     el('circle', {cx: 28.8, cy: -21.4, r: 0.62, fill: '#fff'}, g);
     // 馬番バッジ（隊列の中で誰か分かるよう頭上に枠色で表示）
     el('circle', {cx: -2, cy: -44, r: 11, fill: silk, stroke: '#ffffff', 'stroke-width': 2}, g);
-    const bnum = el('text', {x: -2, y: -39.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: WAKU_TEXT[h.waku] || '#222',
-      transform: mirrorSide ? 'translate(-4 0) scale(-1 1)' : ''}, g);
+    const bnum = el('text', {x: -2, y: -39.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: WAKU_TEXT[h.waku] || '#222'}, g);
     bnum.textContent = h.no;
     const legFe = leg(15, 13.5, coat), legBe = leg(-17, 13.5, coat);
     return {g, legF: {el: legFe, x: 15, y: 13.5}, legB: {el: legBe, x: -17, y: 13.5},
             legF2: {el: legF2, x: 8, y: 14.5}, legB2: {el: legB2, x: -11, y: 14},
-            tail: {el: tail}, phaseOff: hi * 0.9};
+            tail: {el: tail}, phaseOff: hi * 0.9, num, bnum};
   }
   const sels = {};
   T.horses.forEach((h, hi) => { sels[h.no] = buildSideHorse(h, hi); });
@@ -320,10 +311,32 @@
     et.textContent = '高低差 ' + (T.elev_diff_m || 0) + 'm';
     sideSlopeTx = el('text', {x: elevX + 100, y: 310, fill: '#ffd94d', 'font-size': 13}, eg);
   }
-  function kappaAt(q) {
+  // コース上の位置 q（最後の直線の始まり=0、走行方向に増加）での進行方向。
+  // hx: 画面右が正 / hy: 画面下が正（コース図と同じ向き）。
+  function headingAt(q) {
     const arcM = Math.PI * rM;
-    const inArc = (q >= strM && q <= strM + arcM) || (q >= 2 * strM + arcM);
-    return inArc ? (flip ? 1 : -1) / rM : 0;
+    q = ((q % lapM) + lapM) % lapM;
+    let hx, hy, seg;
+    if (q < strM) { seg = '最後の直線'; hx = flip ? -1 : 1; hy = 0; }
+    else if (q < strM + arcM) {
+      seg = '1・2コーナー';
+      const a = (q - strM) / rM;
+      if (flip) { hx = -Math.cos(a); hy = -Math.sin(a); }
+      else { hx = Math.cos(a); hy = -Math.sin(a); }
+    } else if (q < 2 * strM + arcM) { seg = '向正面'; hx = flip ? 1 : -1; hy = 0; }
+    else {
+      seg = '3・4コーナー';
+      const a = (q - 2 * strM - arcM) / rM;
+      if (flip) { hx = Math.cos(a); hy = Math.sin(a); }
+      else { hx = -Math.cos(a); hy = Math.sin(a); }
+    }
+    return {hx, hy, seg};
+  }
+  // 内側（コース中心側）の画面方向。右回りは進行方向の右、左回りは左。
+  function insideNormal(hx, hy) {
+    const vx = flip ? -hy : hy, vy = flip ? hx : -hx;
+    const m = Math.hypot(vx, vy) || 1;
+    return {x: vx / m, y: vy / m};
   }
   // ---- 順位リスト ----
   const ordersBox = document.getElementById('sim-orders');
@@ -462,46 +475,62 @@
         : '3・4コーナー';
     }
     document.getElementById('sim-leader').textContent = lead.no + ' ' + lead.name;
-    // レースビュー描画（コースの曲がりに合わせて路面が曲がる）
+    // レースビュー描画（区間ごとの進行方向で投影。コーナーは回り方向に曲がる）
     {
       if (gWorld.parentNode) { gWorld.remove(); gGrid.remove(); }
       const latPx = Math.min(7.4 * PXM / (850 / 150), 8.2);
+      const curvePxM = Math.min(PXM * 0.22, 1.7);  // 縦方向の圧縮（投影の奥行き）
       const camD = lead.dist - viewW * 0.30;
       const stepM = 4, leaderU = viewW * 0.30;
+      const leadHead = headingAt(pStart + lead.dist);
+      // バナー・注記・内/外ラベルを区間に合わせて更新
+      {
+        const arrow = leadHead.hx > 0.35 ? '➡' : leadHead.hx < -0.35 ? '⬅'
+          : (flip ? '右カーブ ↻' : '左カーブ ↺');
+        bannerTx.textContent = (flip ? '右回り' : '左回り') + '・' + leadHead.seg + ' ' + arrow;
+        const bx = 318;
+        bannerArrow.setAttribute('points', leadHead.hx >= 0
+          ? `${bx},20 ${bx},34 ${bx+16},34 ${bx+16},41 ${bx+32},27 ${bx+16},13 ${bx+16},20`
+          : `${bx+32},20 ${bx+32},34 ${bx+16},34 ${bx+16},41 ${bx},27 ${bx+16},13 ${bx+16},20`);
+        const note = document.getElementById('sim-side-note');
+        if (note) note.textContent = '表示幅（先頭を追跡）。' +
+          (leadHead.hx > 0.35 ? '右が前' : leadHead.hx < -0.35 ? '左が前'
+            : (flip ? '右に曲がっています' : '左に曲がっています')) +
+          '、内・外はコースの向きに合わせて表示';
+        const nLead = insideNormal(leadHead.hx, leadHead.hy);
+        labIn.setAttribute('y', nLead.y <= 0 ? 208 : 330);
+        labOut.setAttribute('y', nLead.y <= 0 ? 330 : 208);
+      }
       const nBack = Math.ceil((leaderU + viewW * 0.78) / stepM);
       const nFwd = Math.ceil((viewW * 0.36) / stepM);
       const N = nBack + nFwd + 1, iL = nBack;
-      const px = new Array(N), py = new Array(N), ph = new Array(N);
-      px[iL] = 610; py[iL] = 258; ph[iL] = 0;
+      const px = new Array(N), py = new Array(N), phx = new Array(N), phy = new Array(N);
+      const qAt = i => pStart + camD + leaderU + (i - iL) * stepM;
+      for (let i = 0; i < N; i++) { const h = headingAt(qAt(i)); phx[i] = h.hx; phy[i] = h.hy; }
+      px[iL] = 450 + leadHead.hx * 160; py[iL] = 258;
       for (let i = iL + 1; i < N; i++) {
-        const u = leaderU + (i - iL - 0.5) * stepM;
-        const k = kappaAt(((pStart + camD + u) % lapM + lapM) % lapM);
-        ph[i] = ph[i - 1] + k * stepM;
-        const pm = (ph[i] + ph[i - 1]) / 2;
-        px[i] = px[i - 1] + stepM * PXM * Math.cos(pm);
-        py[i] = py[i - 1] + stepM * PXM * Math.sin(pm);
+        const h = headingAt(qAt(i) - stepM / 2);
+        px[i] = px[i - 1] + stepM * PXM * h.hx;
+        py[i] = py[i - 1] + stepM * curvePxM * h.hy;
       }
       for (let i = iL - 1; i >= 0; i--) {
-        const u = leaderU + (i - iL + 0.5) * stepM;
-        const k = kappaAt(((pStart + camD + u) % lapM + lapM) % lapM);
-        ph[i] = ph[i + 1] - k * stepM;
-        const pm = (ph[i] + ph[i + 1]) / 2;
-        px[i] = px[i + 1] - stepM * PXM * Math.cos(pm);
-        py[i] = py[i + 1] - stepM * PXM * Math.sin(pm);
+        const h = headingAt(qAt(i) + stepM / 2);
+        px[i] = px[i + 1] - stepM * PXM * h.hx;
+        py[i] = py[i + 1] - stepM * curvePxM * h.hy;
       }
       const ptU = u => {
         const fi = (u - leaderU) / stepM + iL;
         const i0 = Math.max(0, Math.min(N - 2, Math.floor(fi))), fr = Math.max(0, Math.min(1, fi - i0));
         return {x: px[i0] + (px[i0 + 1] - px[i0]) * fr,
                 y: py[i0] + (py[i0 + 1] - py[i0]) * fr,
-                phi: ph[i0] + (ph[i0 + 1] - ph[i0]) * fr};
+                hx: phx[i0] + (phx[i0 + 1] - phx[i0]) * fr,
+                hy: phy[i0] + (phy[i0 + 1] - phy[i0]) * fr};
       };
-      const nIn = phi => ({x: Math.sin(phi), y: -Math.cos(phi)});
       while (gBend.firstChild) gBend.removeChild(gBend.firstChild);
-      const line = (pts, attrs) => el('polyline', Object.assign({points: pts.map(p => mx(p[0]).toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', 'stroke-linecap': 'round'}, attrs), gBend);
+      const line = (pts, attrs) => el('polyline', Object.assign({points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', 'stroke-linecap': 'round'}, attrs), gBend);
       const bandC = [], grassC = [], fenceC = [];
       for (let i = 0; i < N; i++) {
-        const n = nIn(ph[i]);
+        const n = insideNormal(phx[i], phy[i]);
         bandC.push([px[i] + n.x * 34, py[i] + n.y * 34]);
         grassC.push([px[i] + n.x * 118, py[i] + n.y * 118]);
         fenceC.push([px[i] + n.x * 88, py[i] + n.y * 88]);
@@ -512,53 +541,63 @@
       // レーン線（内〜外の隊列の列が分かるよう路面に薄く引く）
       [-8, -4, 0, 4, 8].forEach(lo => {
         const pts = [];
-        for (let i = 0; i < N; i++) { const n = nIn(ph[i]); pts.push([px[i] - n.x * lo * latPx, py[i] - n.y * lo * latPx]); }
+        for (let i = 0; i < N; i++) { const n = insideNormal(phx[i], phy[i]); pts.push([px[i] - n.x * lo * latPx, py[i] - n.y * lo * latPx]); }
         line(pts, {stroke: '#ffffff', 'stroke-width': 1.2, 'stroke-dasharray': '7 7', opacity: 0.28});
       });
       // 木（内側の遠景）
       [-52, -16, 22].forEach((uu, ti) => {
         if (uu < -viewW * 0.78 || uu > viewW * 0.34) return;
-        const pt = ptU(uu), n = nIn(pt.phi);
-        const tx = mx(pt.x + n.x * 168), ty = pt.y + n.y * 168;
-        if (tx < -30 || tx > 930) return;
+        const pt = ptU(uu), n = insideNormal(pt.hx, pt.hy);
+        const tx = pt.x + n.x * 168, ty = pt.y + n.y * 168;
+        if (tx < -30 || tx > 930 || ty < 40) return;
         el('rect', {x: tx - 2, y: ty - 6, width: 4, height: 16, fill: '#5a4632'}, gBend);
         el('circle', {cx: tx, cy: ty - 16, r: 15 + ti * 3, fill: '#3e6b34'}, gBend);
       });
       // 先頭からの距離グリッド
       const gStep = viewW >= 120 ? 20 : 10;
       for (let m = gStep; m < viewW; m += gStep) {
-        const pt = ptU(leaderU - m), n = nIn(pt.phi);
-        if (mx(pt.x) < 6 || mx(pt.x) > 894) break;
-        el('line', {x1: mx(pt.x + n.x * 88), y1: pt.y + n.y * 88, x2: mx(pt.x - n.x * 26), y2: pt.y - n.y * 26,
+        const pt = ptU(leaderU - m), n = insideNormal(pt.hx, pt.hy);
+        if (pt.x < 6 || pt.x > 894) continue;
+        el('line', {x1: pt.x + n.x * 88, y1: pt.y + n.y * 88, x2: pt.x - n.x * 26, y2: pt.y - n.y * 26,
           stroke: '#e8edf2', 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: 0.35}, gBend);
-        const tx2 = el('text', {x: mx(pt.x), y: pt.y + 56, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gBend);
+        const tx2 = el('text', {x: pt.x, y: pt.y + 56, 'text-anchor': 'middle', fill: '#c8d4de', 'font-size': 12}, gBend);
         tx2.textContent = '-' + m + 'm';
       }
       // ゴール板
       if (dist - camD > 0 && dist - camD < viewW * 1.05) {
-        const pt = ptU(dist - camD), n = nIn(pt.phi);
-        el('line', {x1: mx(pt.x + n.x * 96), y1: pt.y + n.y * 96, x2: mx(pt.x - n.x * 28), y2: pt.y - n.y * 28,
+        const pt = ptU(dist - camD), n = insideNormal(pt.hx, pt.hy);
+        el('line', {x1: pt.x + n.x * 96, y1: pt.y + n.y * 96, x2: pt.x - n.x * 28, y2: pt.y - n.y * 28,
           stroke: '#2b5fc7', 'stroke-width': 5}, gBend);
-        const gt = el('text', {x: mx(pt.x + n.x * 108), y: pt.y + n.y * 108, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 'bold'}, gBend);
+        const gt = el('text', {x: pt.x + n.x * 108, y: pt.y + n.y * 108, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 'bold'}, gBend);
         gt.textContent = 'ゴール';
       }
-      const order = [...st].sort((a, b) => a.lat - b.lat);
-      order.forEach(s2 => {
-        const se = sels[s2.no];
+      // 馬の位置を先に計算し、画面の奥（上）から手前（下）へ描く
+      const placed = [];
+      st.forEach(s2 => {
         const u = s2.dist - camD;
-        if (u < -viewW * 0.80 || u > viewW * 0.38) { se.g.style.display = 'none'; return; }
-        se.g.style.display = '';
+        if (u < -viewW * 0.80 || u > viewW * 0.38) { sels[s2.no].g.style.display = 'none'; return; }
         const pt = ptU(u);
         const sc = PXM * 0.102 + (s2.lat + 9) * 0.006;
-        const nn = nIn(pt.phi);
-        const hx = pt.x - nn.x * s2.lat * latPx;
-        const sy = pt.y - nn.y * s2.lat * latPx - (34 * sc - 24);
-        gSideHorses.appendChild(se.g);  // 外の馬を手前に描く
+        const nn = insideNormal(pt.hx, pt.hy);
+        placed.push({s2, pt, sc,
+          hxPos: pt.x - nn.x * s2.lat * latPx,
+          sy: pt.y - nn.y * s2.lat * latPx - (34 * sc - 24)});
+      });
+      placed.sort((a, b) => a.sy - b.sy);
+      placed.forEach(({s2, pt, sc, hxPos, sy}) => {
+        const se = sels[s2.no];
+        se.g.style.display = '';
+        gSideHorses.appendChild(se.g);
         const phase = s2.dist / 4.6 * Math.PI * 2 + se.phaseOff;
         const still = s2.dist >= dist - 0.01 && fe >= NF - 1;
         const bob = still ? 0 : Math.sin(phase) * 1.6;
-        const pitch = (still ? 0 : Math.sin(phase) * 2.2) + pt.phi * 180 / Math.PI;
-        se.g.setAttribute('transform', `translate(${mx(hx)} ${sy + bob}) scale(${mirrorSide ? -sc : sc} ${sc}) rotate(${pitch})`);
+        // 向き: その馬がいる区間の進行方向。コーナー中央では体が縮んで見える
+        const sx = (pt.hx >= 0 ? 1 : -1) * Math.max(Math.abs(pt.hx), 0.38);
+        let pitch = Math.atan2(curvePxM * pt.hy, PXM * Math.max(Math.abs(pt.hx), 0.25)) * 180 / Math.PI;
+        pitch = Math.max(-28, Math.min(28, pitch)) + (still ? 0 : Math.sin(phase) * 2.2);
+        se.g.setAttribute('transform', `translate(${hxPos} ${sy + bob}) scale(${sc * sx} ${sc}) rotate(${pitch})`);
+        se.num.setAttribute('transform', sx < 0 ? 'translate(5 0) scale(-1 1)' : '');
+        se.bnum.setAttribute('transform', sx < 0 ? 'translate(-4 0) scale(-1 1)' : '');
         const sw = still ? 0 : Math.sin(phase) * 26, sw2 = still ? 0 : Math.sin(phase + Math.PI) * 26;
         se.legF.el.setAttribute('transform', `translate(${se.legF.x} ${se.legF.y}) rotate(${sw})`);
         se.legB.el.setAttribute('transform', `translate(${se.legB.x} ${se.legB.y}) rotate(${sw2})`);
@@ -568,13 +607,13 @@
       });
       const leadSc = PXM * 0.102 + (lead.lat + 9) * 0.006;
       const lpt = ptU(leaderU);
-      const ln = nIn(lpt.phi);
-      const lx = mx(lpt.x - ln.x * lead.lat * latPx), ly = lpt.y - ln.y * lead.lat * latPx - (34 * leadSc - 24);
+      const ln = insideNormal(lpt.hx, lpt.hy);
+      const lx = lpt.x - ln.x * lead.lat * latPx, ly = lpt.y - ln.y * lead.lat * latPx - (34 * leadSc - 24);
       tagTx.textContent = lead.name;
       const tw = lead.name.length * 18 + 22;
-      tagRect.setAttribute('x', lx - tw / 2); tagRect.setAttribute('y', ly - 52 * leadSc - 30);
+      tagRect.setAttribute('x', Math.max(4, Math.min(896 - tw, lx - tw / 2))); tagRect.setAttribute('y', ly - 52 * leadSc - 30);
       tagRect.setAttribute('width', tw); tagRect.setAttribute('height', 27);
-      tagTx.setAttribute('x', lx); tagTx.setAttribute('y', ly - 52 * leadSc - 10);
+      tagTx.setAttribute('x', Math.max(4 + tw / 2, Math.min(896 - tw / 2, lx))); tagTx.setAttribute('y', ly - 52 * leadSc - 10);
       if (sideElevDot) {
         const ex = (mirrorSide ? 650 : 16) + Math.min(lead.dist, dist) / dist * 234;
         const _hs = T.elev_profile.map(p => p[1]);
