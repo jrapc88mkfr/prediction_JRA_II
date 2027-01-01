@@ -26,7 +26,7 @@
   {% if r.race_shape and r.race_shape.label and r.race_shape.label != '判定不能' %}<span class="idx-shape shape-{{ r.race_shape_class }}">{{ r.race_shape.label }}</span>{% endif %}
   {% if r.betting_estimate and r.betting_estimate.sanrenpuku_avg %}<span class="idx-estodds">想定{{ r.betting_estimate.sanrenpuku_avg }}倍{% if r.betting_estimate.expected_value %}／期待値{{ r.betting_estimate.expected_value }}倍{% endif %}</span>{% endif %}
   <span class="idx-badge {{ 'badge-confirmed' if r.has_result else 'badge-pending' }}">{{ '確定' if r.has_result else '予想' }}</span>
-  {% if r.bet %}<span class="idx-bet {{ 'c-yellow' if r.bet.win else 'c-red' }}">{{ '勝' if r.bet.win else '敗' }}{% if r.bet.win %}・{{ '{:,}'.format(r.bet.payout) }}円{% endif %}</span>{% endif %}
+  {% if r.bet %}<span class="idx-bet {{ 'c-yellow' if r.bet.win else 'c-red' }}">{{ '勝' if r.bet.win else '敗' }}{% if r.bet.win %}・{{ '{:,}'.format(r.bet.payout) }}円{% endif %}{% if not r.betting_basis_type %}（旧基準）{% endif %}</span>{% endif %}
  </div></a>
 {% endmacro %}
 <nav class="year-tabs" aria-label="年切替">
