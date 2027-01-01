@@ -271,6 +271,19 @@ def sim_win_prob_display(race):
     return out
 
 
+def sim_order_info(race):
+    """隊列順位表に出す人気・オッズ {馬番(str): {pop, odds}}（表示のみ）。
+
+    人気は単勝オッズの小さい順。オッズが無い馬は pop=None。
+    """
+    horses = build_horses(race)
+    ranked = sorted([h for h in horses if h.get("odds_val") is not None],
+                    key=lambda h: h["odds_val"])
+    pop = {h["no"]: i + 1 for i, h in enumerate(ranked)}
+    return {str(h["no"]): {"pop": pop.get(h["no"]), "odds": h.get("odds_disp")}
+            for h in horses if h.get("no") is not None}
+
+
 def build_all():
     if not os.path.isdir(RACES_DIR):
         print(f"[警告] {RACES_DIR} が見つかりません。DATA/races/ に予想JSONを配置してください。")
@@ -364,6 +377,7 @@ def build_all():
             sim_reasons=build_sim_reasons(race),
             pace_probs=build_pace_probs(race),
             sim_win_prob=sim_win_prob_display(race),
+            sim_order_info=sim_order_info(race),
             waku=waku,
             waku_key=waku_key,
             waku_total=waku_total,
