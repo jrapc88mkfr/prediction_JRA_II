@@ -89,6 +89,7 @@ KNOWN_SLUGS = {
     "京都金杯": "kyoto-kimpai",
     "フェアリーステークス": "fairy-stakes",
     "シンザン記念": "shinzan-kinen",
+    "京成杯": "keisei-hai",
     "日経新春杯": "nikkei-shinshun-hai",
     "小倉牝馬ステークス": "kokura-himba-stakes",
     "アメリカジョッキークラブカップ": "american-jockey-club-cup",
@@ -305,6 +306,17 @@ def main():
     schedule = load_schedule(SCHEDULE_PATH)
 
     existing_keys = {(_race_core(r["race_name"]), r["date"]) for r in schedule.get("races", [])}
+    # 同じレースが同じ年に2件入らないようにする（日付がずれても重複させない）
+    existing_core_year = set()
+    # 前年と月日まで同じエントリ（年末に前年日程ページを拾った疑い）の判定用
+    existing_core_monthday = set()
+    for r in schedule.get("races", []):
+        try:
+            rd0 = datetime.datetime.strptime(r["date"], "%Y/%m/%d").date()
+        except (ValueError, KeyError):
+            continue
+        existing_core_year.add((_race_core(r["race_name"]), rd0.year))
+        existing_core_monthday.add((_race_core(r["race_name"]), rd0.year, rd0.month, rd0.day))
 
     try:
         scraped = fetch_grade_schedule()
@@ -323,7 +335,19 @@ def main():
             continue
         if (today - rd).days > 14:
             continue
-        key = (_race_core(r["race_name"]), r["date"])
+        # 60日より先は登録しない（週次同期は直近分だけで足りる。
+        # 年末に前年の日程ページ全体を拾って翌年に移植する事故を防ぐ）
+        if (rd - today).days > 60:
+            continue
+        core = _race_core(r["race_name"])
+        if (core, rd.year) in existing_core_year:
+            continue  # 同年・同レースは日付がずれていても重複登録しない
+        # 年末実行で「翌年・前年と月日が完全一致」は、前年日程ページの
+        # 移植の疑いが強いので見送る（年明けの同期で正しい日付が入る）
+        if (today.month == 12 and rd.year == today.year + 1
+                and (core, today.year, rd.month, rd.day) in existing_core_monthday):
+            continue
+        key = (core, r["date"])
         if key in existing_keys:
             continue  # 既に登録済み
         if not r["venue"] or not r["race_name"]:
@@ -339,6 +363,7 @@ def main():
             "memo": "" if slug else "要work_slug設定",
         })
         existing_keys.add(key)
+        existing_core_year.add((core, rd.year))
         added.append((r["race_name"], bool(slug)))
 
     if added:
