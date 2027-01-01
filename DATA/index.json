@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T07:36:18",
+  "generated_at": "2027-01-01T07:36:34",
   "races": [
     {
       "file": "races/261227_中山_有馬記念.html",
@@ -29,6 +29,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": "simulation",
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.168
@@ -86,6 +87,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": "simulation",
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.14
@@ -143,6 +145,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": "simulation",
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.046
@@ -200,6 +203,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": "simulation",
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.11
@@ -257,6 +261,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.112
@@ -314,6 +319,7 @@
         "payout": 5060,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.241
@@ -371,6 +377,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.216
@@ -428,6 +435,7 @@
         "payout": 620,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.046
@@ -485,6 +493,7 @@
         "payout": 750,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.247
@@ -542,6 +551,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.085
@@ -599,6 +609,7 @@
         "payout": 150,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.216
@@ -656,6 +667,7 @@
         "payout": 140,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.293
@@ -711,6 +723,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.192
@@ -768,6 +781,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.059
@@ -825,6 +839,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.161
@@ -882,6 +897,7 @@
         "payout": 180,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.14
@@ -939,6 +955,7 @@
         "payout": 1300,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.126
@@ -996,6 +1013,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.182
@@ -1053,6 +1071,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.128
@@ -1110,6 +1129,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.174
@@ -1167,6 +1187,7 @@
         "payout": 140,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.151
@@ -1224,6 +1245,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.153
@@ -1281,6 +1303,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.081
@@ -1338,6 +1361,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.119
@@ -1395,6 +1419,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.115
@@ -1430,6 +1455,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.044
@@ -1465,6 +1491,7 @@
         "payout": 240,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.112
@@ -1500,6 +1527,7 @@
         "payout": 170,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.1
@@ -1557,6 +1585,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.109
@@ -1614,6 +1643,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.075
@@ -1671,6 +1701,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.147
@@ -1728,6 +1759,7 @@
         "payout": 3260,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.05
@@ -1785,6 +1817,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.247
@@ -1842,6 +1875,7 @@
         "payout": 250,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.196
@@ -1899,6 +1933,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.167
@@ -1956,6 +1991,7 @@
         "payout": 1250,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.064
@@ -1991,6 +2027,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.098
@@ -2048,6 +2085,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": null,
       "race_shape_class": "",
       "betting_estimate": null
@@ -2080,6 +2118,7 @@
         "payout": 1860,
         "win": true
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや堅い",
         "gap_ratio": 0.273
@@ -2115,6 +2154,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": null,
       "race_shape_class": "",
       "betting_estimate": null
@@ -2147,6 +2187,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": null,
       "race_shape_class": "",
       "betting_estimate": null
@@ -2179,6 +2220,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": null,
       "race_shape_class": "",
       "betting_estimate": null
@@ -2211,6 +2253,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "やや荒れる",
         "gap_ratio": 0.127
@@ -2246,6 +2289,7 @@
         "payout": 0,
         "win": false
       },
+      "betting_basis_type": null,
       "race_shape": {
         "label": "荒れる",
         "gap_ratio": 0.096
